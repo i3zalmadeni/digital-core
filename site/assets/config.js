@@ -24,7 +24,7 @@ window.SYSTEM_COORDINATORS = {
 };
 
 // رابط تطبيق «لوح» (إدارة الصف والسبورة الذكية) لزر بطاقته في الرئيسية
-window.LAWH_URL = "";
+window.LAWH_URL = "https://i3zalmadeni.github.io/SB/";
 
 // بريد استقبال اقتراحات الأنظمة والأفكار (نموذج «اقترح نظاماً أو فكرة»). إن تُرك فارغاً يُستخدم بريد المدرسة المنشور.
 window.SUGGEST_EMAIL = "";
