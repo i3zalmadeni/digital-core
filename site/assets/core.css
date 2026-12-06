@@ -859,7 +859,7 @@ a.sys:hover .sy-go{transform:translateX(-4px)}
 
 /* بطاقات الأنظمة في الصفحة الرئيسية (بتصميم البطاقات المتمددة) */
 .pans.sysp{height:400px}
-/* ثلاث منصات في كل صف بعد صف النواة؛ لكل منصة لونها عبر data-sys */
+/* أربع منصات في كل صف مرتبة حسب الاستخدام (الإدارة، المعلمون، ثم البقية)؛ لكل منصة لونها عبر data-sys */
 .pans.sysp+.pans.sysp{margin-top:14px}
 .pans.sysp .pan[data-sys=core]{background:linear-gradient(160deg,#18a4ab,#0c6f82)}
 .pans.sysp .pan[data-sys=saas]{background:linear-gradient(160deg,#2f7388,#17414f)}
@@ -871,7 +871,6 @@ a.sys:hover .sy-go{transform:translateX(-4px)}
 .pans.sysp .pan[data-sys=mirat]{background:linear-gradient(160deg,#3d5a80,#1f3354)}
 .pans.sysp .pan[data-sys=athar]{background:linear-gradient(160deg,#18a4ab,#0c6f82)}
 .pans.sysp .pan[data-sys=lawh]{background:linear-gradient(160deg,#3f8f6e,#1f5a4a)}
-.pans.sysp.sysc{height:250px}
 .sysp .pan.soon{cursor:default}
 .sysp .pan .pt{font-size:clamp(1.55rem,2.1vw,2.05rem);line-height:1.3}
 .sysp .pan .ps{min-height:0;color:#fff;opacity:.95;font-size:1rem;font-weight:700;line-height:1.6}
