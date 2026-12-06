@@ -122,7 +122,7 @@ async function lbeedPage(m, o = {}) {
   let DOCS = [];
   function docsStrip(items) {
     DOCS = items;
-    const head = `<div class="dh"><div><h4>آخر التوثيقات</h4><p>ما نُفِّذ ووُثِّق في الخطط الذكية، اضغط على أي بطاقة ليظهر الخبر كاملاً هنا</p></div><a href="/smart-plans/">كل التوثيقات</a></div>`;
+    const head = `<div class="dh"><div><h4>آخر التوثيقات</h4><p>ما نُفِّذ ووُثِّق في الخطط الذكية، اضغط على أي بطاقة ليظهر الخبر كاملاً هنا</p></div><a href="/smart-plans/#reports">كل التوثيقات</a></div>`;
     if (!items.length) return `<section class="lb-p lb-docs" id="lbDocs">${head}${em("لا توجد توثيقات بصور بعد. تظهر هنا فور توثيق أي برنامج.", ["/smart-plans/", "فتح الخطط الذكية"])}</section>`;
     const one = (x, i) => `<button type="button" class="dc" data-dc="${i}" aria-pressed="false"><span class="im"><img loading="lazy" alt="" src="${esc(pub("sp-evidence", x.images[0]))}">${x.images.length > 1 ? `<i>${num(x.images.length)} صور</i>` : ""}<span class="dov"><b>${esc(x.title)}</b></span></span><span class="by"><span class="lb-av" style="--c:${hue(x.executor || "؟")[0]}">${esc(mono(x.executor))}</span><span><b>${esc(x.executor || "—")}</b><small>${x.date ? esc(fmt(x.date)) : esc(dt(x.at))}</small></span></span></button>`;
     const set = items.map(one).join("");
