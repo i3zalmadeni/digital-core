@@ -580,7 +580,7 @@ function fmtUpcoming(s){const d=new Date(s);if(isNaN(d))return {d:"—",m:s,t:""
   return {d:ar(d.getDate()),m:d.toLocaleDateString(GREG,{month:'long',weekday:'long'}),
     t:d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})+(days>0?` — بعد ${ar(days)} يوم`:days===0?' — اليوم':'')}}
 let COVERS=[];
-const avatar=(e,sz)=>`<div class="avatar" data-i="${initials(e.name)}"${e.photo?` style="background-image:url('${e.photo}')"`:''}>${e.photo?'':initials(e.name)}</div>`;
+const avatar=(e,sz)=>`<div class="avatar"${e.photo?` style="background-image:url('${e.photo}')"`:''}></div>`;
 
 /* ===================== بناء الشرائح (تصميم المجلة) ===================== */
 const TYPE={done:["نُفِّذ في لبيد","chip gold"],upcoming:["قريبًا في لبيد","chip up"],featured:["الأكثر تميزًا","chip gold"]};
