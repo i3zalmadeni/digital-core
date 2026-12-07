@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>يحدث في لبيد — شاشة العرض</title>
+<meta name="claude:search" content="شاشة عرض تلفزيونية 4K هادئة لمدرسة لبيد بن ربيعة بعنوان «يحدث في لبيد» ضمن النواة الرقمية. تنتقل شرائحها كل نصف دقيقة بين حصاد المدرسة وأنظمتها السبعة وفعاليات اليوم والبرامج المنفذة بصور التوثيق والبرامج القادمة والمميزة، مع الساعة والحصة الحالية. بألوان الأخضر والذهبي وخط تجوال.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-700.css">
+<style>
+:root{--g950:#072a20;--g900:#0a3d2e;--g800:#0d4a38;--g700:#0f5d46;--g500:#1b8a67;--g300:#5fc4a0;--gold:#c9a24a;--gold-l:#e6cf8f;--cream:#f7f4ea;--soft:#cfe2d6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06241b;font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;cursor:none}
+body.show-cursor{cursor:default}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;--mx:0;--my:0}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+/* خلفيات متدرجة بالهوية */
+.bgs{position:absolute;inset:0}
+.bg{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}.bg.on{opacity:1}
+.bg.a{background:radial-gradient(900px 600px at 25% 30%,#1f9a74,transparent 60%),linear-gradient(160deg,#0a3d2e,#0d4a38 60%,#0f5d46)}
+.bg.b{background:radial-gradient(900px 600px at 30% 40%,#3fb28b,transparent 62%),linear-gradient(160deg,#0a3d2e,#0f5d46 70%,#1b8a67)}
+.bg.c{background:radial-gradient(900px 600px at 30% 40%,#c9a24a,transparent 62%),linear-gradient(160deg,#1c2a14,#3d3a12 60%,#6b5a1c)}
+.bg.d{background:radial-gradient(900px 600px at 70% 70%,#0f5d46,transparent 60%),linear-gradient(160deg,#06241b,#0a3d2e 60%,#0d4a38)}
+#net{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;z-index:2}
+#prog{position:absolute;top:0;right:0;height:4px;background:var(--gold);z-index:20;transition:width .6s ease;width:0}
+/* الشرائح */
+#slides{position:absolute;inset:0;z-index:3}
+.slide{position:absolute;inset:0;padding:150px 110px 130px;display:flex;flex-direction:column;gap:28px;opacity:0;visibility:hidden;transform:translateY(80px) scale(.985);filter:blur(6px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),filter .9s,visibility 0s .9s}
+.slide.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),filter .9s}
+.slide.past{transform:translateY(-80px) scale(1.01)}
+.r{opacity:0}.slide.on .r{animation:rise 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*1s + .45s)}
+@keyframes rise{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
+@keyframes floaty{50%{transform:translateY(-14px)}}
+@keyframes breathe{50%{transform:scale(1.12)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.sec{position:absolute;top:84px;inset-inline-start:110px;font-size:20px;font-weight:700;color:var(--gold-l);display:flex;align-items:center;gap:12px;z-index:4}
+.sec::before{content:"";width:34px;height:4px;border-radius:2px;background:var(--gold)}
+em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-self:flex-start;padding:8px 24px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);font-size:22px;font-weight:700;color:#f3e3a8}
+.chip.gold{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2a2208;border:0}
+.chip.up{background:#fbfaf4;color:var(--g700);border:0}.chip.livec{background:var(--g500);color:#fff;border:0}
+.title{font-size:66px;line-height:1.2;font-weight:800;text-wrap:balance}
+.lead{font-size:28px;line-height:1.65;color:var(--soft);font-weight:500}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:34px 34px 34px 10px;padding:24px 30px;display:flex;flex-direction:column;gap:6px}
+.card small{font-size:22px;color:var(--soft);font-weight:500}
+.num{display:block;font-size:76px;line-height:1.1;font-weight:800;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 24px;border-radius:999px;font-size:22px;font-weight:700}
+.p0{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2a2208}.p1{background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff}.p2{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.avatar{width:92px;height:92px;border-radius:50%;border:5px solid var(--gold);background:var(--g700) center/cover;display:grid;place-items:center;font-size:38px;font-weight:800;flex:none;color:#fff}
+/* الغلاف */
+.cover{padding:150px 110px 110px}
+.cvg{flex:1;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}
+.cvt{display:flex;flex-direction:column;gap:26px}
+.cvt h1{font-size:112px;line-height:1.15;font-weight:800}
+.cvt .lead{font-size:34px}
+.hint{display:flex;align-items:center;gap:12px;font-size:20px;color:#a9cfbb}.hint i{width:40px;height:4px;border-radius:2px;background:var(--gold);animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-14px)}}
+.art{position:relative;height:640px;display:grid;place-items:center;transform:translate(calc(var(--mx)*-22px),calc(var(--my)*-16px));transition:transform .25s ease-out}
+.halo{position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,74,.5),rgba(27,138,103,.18) 55%,transparent 70%);filter:blur(8px);animation:breathe 6s ease-in-out infinite}
+.lgc{position:relative;width:340px;height:340px;border-radius:40px;background:#fbfaf4;display:grid;place-items:center;box-shadow:0 40px 80px -28px rgba(0,0,0,.6);animation:floaty 6s ease-in-out infinite;color:var(--g700)}
+.lgc b{font-size:250px;font-weight:800;line-height:1;margin-top:-26px}
+.lgc small{position:absolute;bottom:22px;font-size:22px;font-weight:700;color:var(--gold)}
+.orb{position:absolute;padding:12px 28px;border-radius:999px;font-size:24px;font-weight:700;box-shadow:0 18px 36px -14px rgba(0,0,0,.5);animation:floaty 5s ease-in-out infinite}
+.o1{top:36px;inset-inline-start:0;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2a2208}.o2{top:150px;inset-inline-end:-6px;background:#fbfaf4;color:var(--g700);animation-delay:-1.2s}
+.o3{bottom:120px;inset-inline-start:-14px;background:linear-gradient(135deg,var(--g500),var(--g700));animation-delay:-2.4s}.o4{bottom:20px;inset-inline-end:24px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);animation-delay:-3.4s}
+/* الحصاد */
+.hv{flex:1;display:flex;flex-direction:column;gap:24px}
+.hv h2{font-size:58px;font-weight:800}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.kc{flex-direction:row;align-items:center;gap:22px;padding:20px 28px}
+.kc .ci{width:84px;height:84px;border-radius:50%;border:4px solid var(--gold);display:grid;place-items:center;font-size:44px;color:var(--gold-l);flex:none}
+.kc .num{font-size:78px}.kc b.l{display:block;font-size:26px;font-weight:700;color:#f3e3a8}
+.cr{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:22px;min-height:0}
+.ch{padding:22px 30px;min-height:0}.ch h4{font-size:30px;color:#f3e3a8;font-weight:800}.ch svg{flex:1;width:100%;min-height:0;overflow:visible}
+.ln{fill:none;stroke:#f3e3a8;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 3s ease}
+.ar{opacity:0;transition:opacity 2s ease}.dt2{opacity:0;transition:opacity 1s ease}
+.bl{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.bl li{display:grid;grid-template-columns:340px 1fr 80px;align-items:center;gap:18px;font-size:26px;font-weight:500}
+.bl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl .tr{height:18px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden}.bl .tr i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(270deg,var(--gold),var(--g500));transition:width 3.5s ease}
+.bl em{font-weight:800;text-align:left}
+/* فواصل الأقسام */
+.sect{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.stepper{position:absolute;top:0;inset-inline-start:0;display:flex;gap:10px}
+.stp{padding:6px 20px;border-radius:999px;font-size:19px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#a9cfbb}
+.stp.done{background:rgba(201,162,74,.25);color:#f3e3a8;border-color:rgba(201,162,74,.5)}.stp.cur{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2a2208;border-color:transparent}
+.ord,.gnum{direction:ltr}.ord{font-size:96px;font-weight:800;line-height:1.1;align-self:flex-start}
+.sect h1{font-size:128px;line-height:1.15;font-weight:800;max-width:1000px}.sect .lead{font-size:34px}
+.gnum{position:absolute;left:-30px;bottom:-110px;font-size:700px;font-weight:800;line-height:.8;color:rgba(255,255,255,.06)}
+.rings{position:absolute;left:260px;top:50%;width:0;height:0}.rings i{position:absolute;left:-190px;top:-190px;width:380px;height:380px;border-radius:50%;border:2px solid rgba(230,207,143,.45);animation:ripple 6s linear infinite}.rings i:nth-child(2){animation-delay:2s}.rings i:nth-child(3){animation-delay:4s}
+/* شريحة التقرير */
+.item{padding:0}
+.pbg{position:absolute;inset:0;overflow:hidden;background:var(--g900)}
+.pbg .img{position:absolute;inset:-3%;background-size:cover;background-position:center}
+.slide.on .pbg .img{animation:kb 40s linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-.6%)}}
+.veil{position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,36,27,.9) 0%,rgba(6,36,27,.74) 46%,rgba(6,36,27,.35) 100%),linear-gradient(0deg,rgba(6,36,27,.85),transparent 45%)}
+.ig{position:absolute;inset:150px 110px 130px;display:grid;grid-template-columns:1.25fr .75fr;gap:50px;align-items:end}
+.it{display:flex;flex-direction:column;gap:22px}
+.it .lead{font-size:27px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:#e6f0e9}
+.exe{display:flex;align-items:center;gap:20px}.exe .lb{font-size:20px;color:var(--gold-l);font-weight:700}.exe .nm{font-size:40px;font-weight:800;line-height:1.2}.exe .rl{font-size:22px;color:#cfe2d6}
+.il{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:16px}
+.gal{position:relative;height:340px;transform:translate(calc(var(--mx)*-20px),calc(var(--my)*-14px));transition:transform .4s ease-out}
+.pol{position:absolute;width:270px;height:200px;padding:9px 9px 28px;background:#fbfaf4;border-radius:6px;box-shadow:0 14px 36px rgba(0,0,0,.45);opacity:0}
+.pol i{display:block;width:100%;height:100%;background:var(--g700) center/cover}
+.pol:nth-child(1){left:0;top:0;--r:-5deg}.pol:nth-child(2){left:200px;top:36px;--r:4deg}.pol:nth-child(3){left:80px;top:120px;--r:-2deg}
+.slide.on .pol{animation:pol 1.4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(1.4s + var(--k,0)*.5s)}
+@keyframes pol{from{opacity:0;transform:rotate(var(--r)) translateY(40px)}to{opacity:1;transform:rotate(var(--r))}}
+.dc{text-align:center;align-items:center}.dc .d{font-size:120px;font-weight:800;line-height:1;color:var(--gold-l)}.dc .m{font-size:40px;font-weight:700}.dc .t{font-size:24px;color:var(--soft)}
+.dcard b{font-size:34px;font-weight:800;line-height:1.3}
+/* شريحة النظام */
+.sysg{flex:1;display:flex;align-items:center;gap:56px}
+.sn{flex:none;width:430px;position:relative;text-align:center}
+.sn .emb{width:120px;height:120px;border-radius:50%;border:5px solid var(--gold);background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:62px;color:var(--gold-l);margin:0 auto 6px;position:relative;overflow:hidden}
+.sn .emb.has{background:#fff}.sn .emb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:22px;background:#fff}
+.sn b.big{display:block;font-size:300px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.42);font-variant-numeric:tabular-nums}
+.sn .hl{font-size:36px;font-weight:800;color:var(--gold-l)}.sn .hs{font-size:22px;color:var(--soft);margin-top:4px}
+.sb{flex:1;display:flex;flex-direction:column;gap:20px}
+.sb .title{font-size:72px}
+.chk{list-style:none;display:flex;flex-direction:column;gap:10px}.chk li{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600}.chk li svg{flex:none;color:var(--gold-l);font-size:28px}
+.chk h4{font-size:22px;color:var(--gold-l);font-weight:800;margin-bottom:4px}
+.rg{display:flex;gap:26px;align-items:center}
+.ring{position:relative;width:130px;height:130px;flex:none}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rb{fill:none;stroke:rgba(255,255,255,.16);stroke-width:12}.rf{fill:none;stroke:var(--gold-l);stroke-width:12;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.5s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800}
+.rg span{font-size:24px;color:var(--soft)}
+.sts{display:flex;gap:14px;flex-wrap:wrap}
+.co{display:flex;align-items:center;gap:18px;padding:14px 26px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);align-self:flex-start}
+.co .avatar{width:68px;height:68px;font-size:28px;border-width:4px}.co .lb{font-size:18px;color:var(--gold-l);font-weight:700}.co .nm{font-size:28px;font-weight:800;line-height:1.2}.co .rl{font-size:18px;color:var(--soft)}
+/* اليوم */
+.agd{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.ag{display:flex;align-items:center;gap:26px;padding:16px 34px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18)}
+.ag[data-st=live]{background:linear-gradient(270deg,rgba(27,138,103,.5),rgba(255,255,255,.08));border-color:var(--g300)}.ag[data-st=done]{opacity:.5}
+.ag .tm2{font-size:38px;font-weight:800;min-width:230px;line-height:1.15}.ag .tm2 small{display:block;font-size:20px;color:var(--soft);font-weight:500}
+.ag .tx{flex:1;min-width:0}.ag .tt2{font-size:38px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag .mt2{font-size:22px;color:var(--soft)}.ag .mt2 b{color:#f3e3a8}
+.st{padding:8px 26px;border-radius:999px;font-size:24px;font-weight:800;white-space:nowrap}.st.live{background:var(--g500)}.st.soon{background:var(--gold-l);color:#2a2208}.st.done{background:#cfd6d1;color:#41504a}
+/* الإطار العلوي والسفلي */
+.brand{position:absolute;top:16px;inset-inline-end:30px;z-index:20;display:flex;align-items:center;gap:14px;padding:6px 22px 6px 8px;border-radius:999px;background:rgba(6,36,27,.62);border:1px solid rgba(255,255,255,.2)}
+.brand .lg{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2a2208;display:grid;place-items:center;font-size:40px;font-weight:800;line-height:1;padding-bottom:5px}
+.brand h3{font-size:26px;font-weight:800;line-height:1.1}.brand p{font-size:15px;color:var(--gold-l);font-weight:700}
+.org{padding-inline-start:16px;border-inline-start:1px solid rgba(255,255,255,.25);font-size:15px;line-height:1.3;color:var(--soft)}.org b{display:block;color:#fff}
+.per{position:absolute;top:16px;left:50%;translate:-50% 0;z-index:20;min-width:420px;text-align:center;padding:6px 36px 10px;border-radius:34px;background:rgba(6,36,27,.62);border:1px solid rgba(255,255,255,.2);overflow:hidden}
+.per b{display:block;font-size:26px;font-weight:800;line-height:1.2}.per span{font-size:17px;color:var(--soft)}
+.per i{position:absolute;bottom:0;right:0;height:4px;background:var(--gold);transition:width 2s}.per.brk i{background:var(--gold-l)}.per.off b{color:#a9cfbb}
+.clk{position:absolute;top:16px;inset-inline-start:30px;z-index:20;display:flex;align-items:center;gap:16px;padding:8px 26px;border-radius:999px;background:rgba(6,36,27,.62);border:1px solid rgba(255,255,255,.2)}
+.clk b{font-size:38px;font-weight:800;direction:ltr;line-height:1}.clk span{font-size:17px;color:var(--soft)}
+#live{display:none;position:absolute;top:84px;left:50%;translate:-50% 0;z-index:20;max-width:1100px;align-items:center;gap:16px;padding:8px 28px;border-radius:999px;background:rgba(27,138,103,.9);border:1px solid var(--g300);white-space:nowrap}
+#live.on{display:flex;animation:rise .8s both}
+#live .tag{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}#live .tag i{width:12px;height:12px;border-radius:50%;background:var(--gold-l)}
+#live .tt{font-size:26px;font-weight:800;overflow:hidden;text-overflow:ellipsis;max-width:480px}#live .mt{font-size:19px;color:#e6f0e9}
+.bar{position:absolute;bottom:14px;left:50%;translate:-50% 0;z-index:20;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:999px;background:rgba(6,36,27,.7);border:1px solid rgba(255,255,255,.2);max-width:1200px}
+.nb{height:42px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);font-size:18px;font-weight:700;transition:background .2s}.nb:hover{background:var(--gold);color:#2a2208}.nb svg{font-size:22px}
+.cnt{direction:ltr;font-size:16px;font-weight:700;min-width:60px;text-align:center;color:#cfe2d6;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;align-items:center}.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);position:relative;overflow:hidden;transition:width .3s}
+.dots i.done{background:rgba(230,207,143,.7)}.dots i.cur{width:30px;background:rgba(255,255,255,.25)}.dots i.cur::after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:right;animation:fill var(--dur,30s) linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+.next{position:absolute;bottom:24px;inset-inline-end:30px;z-index:20;font-size:19px;color:var(--soft);max-width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.next b{color:var(--gold-l)}
+#demo{position:absolute;bottom:56px;inset-inline-end:30px;z-index:20;font-size:14px;background:var(--gold-l);color:#3a2a00;padding:3px 14px;border-radius:20px;font-weight:700}
+.qr{position:absolute;bottom:14px;inset-inline-start:30px;z-index:20;display:flex;align-items:center;gap:12px}.qr[hidden]{display:none}
+.qr svg{width:96px;height:96px;border-radius:10px;border:2px solid rgba(255,255,255,.4)}.qr .qt{font-size:16px;color:var(--soft);line-height:1.35}.qr .qt b{display:block;font-size:19px;color:var(--gold-l)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bgs" id="bgs"><div class="bg a on"></div><div class="bg b"></div><div class="bg c"></div><div class="bg d"></div></div>
+  <div id="slides"></div>
+  <canvas id="net" width="1920" height="1080"></canvas>
+  <div id="prog"></div>
+  <div class="brand"><div class="lg">ن</div><div><h3>يحدث في لبيد</h3><p>لبيد تتحرك، وإنجازاتها تُرى</p></div><div class="org"><b>وزارة التعليم</b>النواة الرقمية</div></div>
+  <div class="per" id="per"><b>—</b><span></span><i></i></div>
+  <div class="clk"><b id="tm">--:--</b><span id="dt"></span></div>
+  <div id="live"></div>
+  <div class="qr" id="qr" hidden></div>
+  <div class="bar" id="nav">
+    <button class="nb" data-a="prev"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>السابق</button>
+    <button class="nb" data-a="home"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>الرئيسية</button>
+    <div class="dots" id="dots"></div><div class="cnt" id="cnt"></div>
+    <button class="nb" data-a="next">التالي<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  </div>
+  <div id="demo" hidden></div><div class="next" id="next"></div>
+</div>
+<script>
+/* ===== مولّد QR مدمج ===== */
+const QR=(()=>{
+const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24],BLK=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9];
+const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+const EXP=[],LOG=[];{let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]}
+const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+function gen(n){let g=[1];for(let i=0;i<n;i++){const h=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){h[j]^=g[j];h[j+1]^=mul(g[j],EXP[i])}g=h}return g}
+function rem(d,g){const n=g.length-1,r=new Array(n).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)}return r}
+function make(text){
+  const by=[...new TextEncoder().encode(text)];let ver=1;
+  for(;ver<=14;ver++){const cap=Math.floor(raw(ver)/8)-ECC[ver]*BLK[ver];if(4+(ver<10?8:16)+by.length*8<=cap*8)break}
+  if(ver>14)return null;
+  const cap=Math.floor(raw(ver)/8)-ECC[ver]*BLK[ver],bits=[];
+  const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+  put(4,4);put(by.length,ver<10?8:16);by.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+  for(let p=0xEC;bits.length<cap*8;p^=0xEC^0x11)put(p,8);
+  const dc=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];dc.push(b)}
+  const nb=BLK[ver],el=ECC[ver],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),g=gen(el),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const len=sl-el+(i<ns?0:1),d=dc.slice(k,k+len);k+=len;blocks.push({d,e:rem(d,g)})}
+  const all=[];for(let i=0;i<=sl-el;i++)blocks.forEach(b=>{if(i<b.d.length)all.push(b.d[i])});
+  for(let i=0;i<el;i++)blocks.forEach(b=>all.push(b.e[i]));
+  const N=ver*4+17,M=[],F=[];for(let i=0;i<N;i++){M.push(new Array(N).fill(false));F.push(new Array(N).fill(false))}
+  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N){M[y][x]=v;F[y][x]=true}};
+  for(let i=0;i<N;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+  [[3,3],[N-4,3],[3,N-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!=2&&d!=4)}});
+  if(ver>1){const na=Math.floor(ver/7)+2,st=Math.floor((ver*8+na*3+5)/(na*4-4))*2,ps=[6];for(let p=N-7;ps.length<na;p-=st)ps.splice(1,0,p);
+    ps.forEach((a,i)=>ps.forEach((b,j)=>{if((i==0&&j==0)||(i==0&&j==na-1)||(i==na-1&&j==0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}))}
+  const fmt=m=>{const d=m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)==1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const c=((b>>>i)&1)==1,a=N-11+i%3,q=Math.floor(i/3);set(a,q,c);set(q,a,c)}}
+  const data=[];all.forEach(c=>{for(let i=7;i>=0;i--)data.push((c>>>i)&1)});
+  let k=0;for(let r=N-1;r>=1;r-=2){if(r==6)r=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=r-j,y=((r+1)&2)==0?N-1-v:v;if(!F[y][x]&&k<data.length){M[y][x]=data[k]==1;k++}}}
+  const mk=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+  const flip=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0;for(let t=0;t<2;t++)for(let a=0;a<N;a++){let run=1;for(let b=1;b<N;b++){const c=t?M[b][a]:M[a][b],q=t?M[b-1][a]:M[a][b-1];if(c==q){run++;if(run==5)p+=3;else if(run>5)p++}else run=1}}
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++)if(M[y][x]==M[y][x+1]&&M[y][x]==M[y+1][x]&&M[y][x]==M[y+1][x+1])p+=3;
+    let d=0;M.forEach(r=>r.forEach(c=>d+=c));p+=Math.floor(Math.abs(d*20-N*N*10)/(N*N))*10;return p};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){flip(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}flip(m)}
+  flip(best);fmt(best);return M;
+}
+return {svg(text,fg='#0a3d2e'){const M=make(text);if(!M)return '';const n=M.length;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+4} ${y+4}h1v1h-1z`}));
+  return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="${fg}"/></svg>`},make};
+})();
+
+/* ===================== الإعدادات ===================== */
+const CONFIG = {
+  supabase: {             // مصدر البيانات الحقيقي: دالة tv_feed() في قاعدة النواة الرقمية (قراءة فقط، بيانات عامة معتمدة)
+    url: "https://kbhovmnvqzgihhyibqkq.supabase.co",
+    key: "sb_publishable_hfzNlh9tCpuC2zCf4T_2FA_42ujADOX"   // مفتاح عام (publishable) مخصص للواجهات الأمامية
+  },
+  dataUrl: "",            // بديل: رابط JSON جاهز بنفس الصيغة
+  reportUrl:"https://i3zalmadeni.github.io/smart-plans/",   // رابط صفحة التقارير (الباركود للتقارير فقط). إن وُجد حقل url في التقرير يُستخدم بدلًا منه
+  logos:{plans:"",pc:"",pr:"",se:"",fb:""},   // روابط شعارات الأنظمة المعتمدة (png/svg). تُترك فارغة فتظهر أيقونة بديلة
+  refreshMinutes: 10,     // تحديث البيانات كل 10 دقائق
+  slideSeconds: 30,       // نصف دقيقة بين كل انتقال وآخر
+  schoolDays: [0,1,2,3,4],
+  periods: [              // جدول الحصص (عدّله ليطابق جدول المدرسة)
+    {n:"الطابور الصباحي",s:"06:45",e:"07:00",brk:1},
+    {n:"الحصة الأولى",s:"07:00",e:"07:45"},{n:"الحصة الثانية",s:"07:45",e:"08:30"},
+    {n:"الحصة الثالثة",s:"08:30",e:"09:15"},{n:"الفسحة",s:"09:15",e:"09:35",brk:1},
+    {n:"الحصة الرابعة",s:"09:35",e:"10:20"},{n:"الحصة الخامسة",s:"10:20",e:"11:05"},
+    {n:"الحصة السادسة",s:"11:05",e:"11:50"},{n:"صلاة الظهر",s:"11:50",e:"12:20",brk:1},
+    {n:"الحصة السابعة",s:"12:20",e:"13:05"}
+  ]
+};
+
+/* ===================== بيانات تجريبية =====================
+ صيغة البيانات: { stats:{executed,participants,communities,practices,byCategory:[[اسم,عدد]]},
+   systems:[{key,name,coordinator:{name,role,photo},metrics:[[اسم,قيمة]],rates:[[اسم,نسبة]],latest:[نص]}],
+   items:[{type:done|upcoming|featured,title,desc,date(ISO),end,place,metrics,rating,executor:{name,role,photo},images:[روابط صور التوثيق]}] } */
+const P=(n,r,p)=>({name:n,role:r,photo:p||""});
+const SAMPLE = {
+  stats:{executed:48,participants:612,communities:4,practices:8,
+    byCategory:[["ورش عمل",18],["لقاءات تربوية",11],["دروس تطبيقية",9],["مبادرات",6],["زيارات تبادلية",4]]},
+  systems:[
+    {key:"plans",name:"الخطط الذكية",logo:"",desc:"تخطيط برامج المدرسة ومتابعة تنفيذها وتوثيقها بالشواهد والصور.",coordinator:P("أ. محمد العتيبي","منسق الخطط الذكية"),
+     hero:{v:259,l:"برنامجًا منفذًا",s:"سُجّل تنفيذه في الخطط الذكية هذا العام"},rings:[["توثيق معتمد بالصور",13]],
+     stats:[["خطط معتمدة","8"],["برنامج موثق ومعتمد","33"],["مستفيد من البرامج","2674"]],
+     list:{t:"الخطط ونسب تقدمها",items:[["خطة الإذاعة المدرسية",72],["خطة النشاط الطلابي",64],["خطة الموهوبين",48],["خطة الموجه الطلابي",81]]}},
+    {key:"pc",name:"المجتمعات المهنية",logo:"",desc:"مجتمعات تعلم للمعلمين: اجتماعات ومهام ومخرجات وحضور موثق.",coordinator:P("أ. ناصر الحربي","منسق النمو المهني"),
+     hero:{v:39,l:"عضوًا",s:"في مجتمعات التعلم المهنية"},rings:[["حضور الاجتماعات",86]],
+     stats:[["مجتمعات نشطة","4"],["اجتماعات","10"],["مهام","10"]],
+     list:{t:"المجتمعات النشطة",items:[["مجتمع نافس"],["المعلم الرقمي"],["تعليم AI"],["التقويم الذاتي"]]}},
+    {key:"pr",name:"الممارسات التعليمية",logo:"",desc:"بنك للممارسات الناجحة يوثقها المعلمون ويطبقها زملاؤهم.",coordinator:P("أ. عبدالله المالكي","مشرف الممارسات"),
+     hero:{v:8,l:"ممارسات موثقة",s:"في بنك الممارسات التعليمية"},rings:[["مشاركة المعلمين",70]],
+     stats:[["مشارك","41"],["خبير","15"],["مورد تعليمي","4"]],
+     list:{t:"آخر الممارسات",items:[["الصف المقلوب"],["التعلم التعاوني"],["التقويم التكويني السريع"]]}},
+    {key:"se",name:"التقويم الذاتي الذكي",logo:"",desc:"قياس جودة الأداء المدرسي بمجالات ومؤشرات وجمع شواهدها.",coordinator:P("أ. خالد الدوسري","منسق التقويم الذاتي"),
+     hero:{v:52,l:"مؤشرًا",s:"موزعة على أربعة مجالات"},rings:[["اكتمال الشواهد",4],["توزيع المؤشرات",100]],
+     stats:[["مجالات","4"],["معيارًا","11"],["أعضاء الفريق","6"]],
+     list:{t:"آخر ما حدث",items:[["إعلان بدء دورة التقويم"],["توزيع المؤشرات على الفريق"],["رفع أول شاهدين"]]}},
+    {key:"fb",name:"حجز المرافق",logo:"",desc:"حجز قاعات ومعامل وساحات المدرسة بجدول واضح دون تعارض.",coordinator:P("أ. فهد الشمري","منسق المرافق"),
+     hero:{v:20,l:"حجزًا",s:"للمرافق خلال هذا العام"},rings:[["استخدام قاعة التنمية المهنية",55]],
+     stats:[["مرفقًا متاحًا","23"],["فترات حجز","8"],["نوع مرفق","16"]],
+     list:{t:"المرافق الأكثر طلبًا",items:[["قاعة التنمية المهنية"],["معمل العلوم"],["المكتبة"]]}}
+  ],
+  items:[
+    {type:"done",title:"ورشة التعلم النشط في الصف",desc:"تطبيق خمس استراتيجيات للتعلم النشط بمشاركة معلمي المرحلة، مع نماذج صفية وتغذية راجعة فورية.",date:"2026-11-24T10:00",place:"قاعة التنمية المهنية",metrics:[["مشاركون","32"]],executor:P("أ. خالد الدوسري","معلم الرياضيات"),images:[]},
+    {type:"upcoming",title:"لقاء توظيف الذكاء الاصطناعي في التدريس",desc:"لقاء تطبيقي يستعرض أدوات الذكاء الاصطناعي لإعداد الدروس وتصميم الأنشطة وتحليل نتائج الطلاب.",date:"2026-12-14T11:00",place:"قاعة التنمية المهنية",metrics:[],executor:P("أ. محمد العتيبي","منسق النمو المهني"),images:[]},
+    {type:"featured",title:"مبادرة «قارئ لبيد»",desc:"مبادرة قرائية شارك فيها أكثر من نصف الطلاب، وحققت أعلى أثر موثق هذا الفصل في تحسين مهارات القراءة.",date:"2026-10-05T09:00",place:"مكتبة المدرسة",metrics:[["أثر موثق","92%"],["مشاركة","58%"]],rating:5,executor:P("أ. فهد الشمري","معلم اللغة العربية"),images:[]},
+    {type:"done",title:"درس تطبيقي: التعلم القائم على المشروعات",desc:"درس تطبيقي في مادة العلوم نفّذه الفريق مع حضور زملاء التخصص وتوثيق الشواهد.",date:"2026-11-20T09:35",place:"معمل العلوم",metrics:[["حضور","21"]],executor:P("أ. سلطان القحطاني","معلم العلوم"),images:[]},
+    {type:"upcoming",title:"اجتماع مجتمع التعلم: التقويم من أجل التعلم",desc:"الاجتماع الأول للمجتمع لوضع خطة العمل وتوزيع المهام وتحديد مخرجات الفصل.",date:"2026-12-16T09:30",place:"غرفة المعلمين",metrics:[],executor:P("أ. ناصر الحربي","قائد المجتمع"),images:[]},
+    {type:"featured",title:"ممارسة «الصف المقلوب» الأكثر تطبيقًا",desc:"طبّقها سبعة معلمين في تخصصات مختلفة، ووثّقوا نتائجها في بنك الممارسات التعليمية.",date:"2026-11-10T08:00",place:"بنك الممارسات",metrics:[["تطبيقات","7"],["تخصصات","5"]],rating:5,executor:P("أ. عبدالله المالكي","معلم الدراسات الاجتماعية"),images:[]}
+  ]
+};
+const SNAPSHOT = /*SNAPSHOT*/{"items": [{"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «أنا مهيأ»، الهادف إلى تهيئة طلاب الصف الأول المتوسط في المهارات الأساسية لمادة الرياضيات، من خلال التعلم باللعب عبر اللعبة التعليمية التفاعلية «مهمة أساس» . وتقوم فكرة اللعبة على رحلة فضائية لإنقاذ…", "type": "done", "place": "القاعة الدراسية", "title": "أنا مهيأ", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmveg12zus608h.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmvgbhrq8hrv4n.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmvhqt4q8oklu3.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmvijshe9v7zjj.jpg"], "metrics": [["مستفيد", "93"]], "executor": {"name": "أ. عبدالعزيز المديني", "role": "معلم", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/826c620d-3e13-4117-a4e8-0fde2cdaa456/1795084838978.jpeg"}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة حصص دعم تعليمي تستهدف تعزيز المهارات الأساسية في الرياضيات ، ومعالجة الفجوات التعليمية لدى الطلاب، ، وتقديم تدريبات تطبيقية تسهم في رفع مستوى الإتقان وتحسين نواتج التعلم", "type": "done", "place": "القاعة الدراسية", "title": "حصص دعم تعليمي: الرياضيات", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdnabe01hhsh87d.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdnacyujrcyprlu.jpg"], "metrics": [["مستفيد", "109"]], "executor": {"name": "أ. عبدالله الهقيش", "role": "معلم", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/f281ef9b-029d-4acb-b6f5-9bccb40ef0a6/1795084843245.png"}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «الألعاب الرياضية المختلفة»، بهدف تعزيز اللياقة البدنية لدى الطلاب وتنمية مهاراتهم الحركية، من خلال ممارسة مجموعة متنوعة من الألعاب والأنشطة الرياضية التي تسهم في تعزيز روح التعاون والمنافسة…", "type": "done", "place": "الملعب الخارجي", "title": "الألعاب الرياضية المختلفة", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxcv5d1wr4kg2fzl.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxcv5e81ietbanbh.jpg"], "metrics": [], "executor": {"name": "أ. صالح ظفر", "role": "معلم", "photo": null}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «التطوع الطلابي»، بهدف تعريف الطلاب بمفهوم العمل التطوعي وأهدافه وفوائده، وتعزيز الوعي بأهمية المبادرات التطوعية في خدمة المجتمع. كما يسعى البرنامج إلى تحفيز الطلاب على المشاركة في الأعمال التطوعية،…", "type": "done", "place": "القاعة الدراسية", "title": "التطوع الطلابي", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdisitlamrusef9.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdisqotxano9nhc.jpg"], "metrics": [["مستفيد", "25"]], "executor": {"name": "أ. طارق الهزاع", "role": "معلم", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/f2f9ee09-f8c7-4ef9-87a8-3f5e58f32fce/1795085489826.png"}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «مدرستي آمنة»، الذي يهدف إلى تعزيز الأمن والسلامة داخل البيئة المدرسية، من خلال تطبيق إجراءات السلامة والتحقق من جاهزية مرافق المدرسة ومكوناتها، والتأكد من سلامة التجهيزات ووسائل الوقاية، بما يسهم…", "type": "done", "place": "المبنى المدرسي", "title": "مدرستي آمنة", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdipf1loyee6gdm.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdipklpf6da89x8.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdipnzssdo3ang8.jpg"], "metrics": [], "executor": {"name": "أ. وليد الفريدان", "role": "معلم", "photo": null}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة حصص دعم تعليمي تستهدف تعزيز المهارات الأساسية في اللغة العربية، ومعالجة الفجوات التعليمية لدى الطلاب، من خلال تنمية مهارات الفهم القرائي وتحليل النصوص والاستنتاج وفهم المفردات، وتقديم تدريبات تطبيقية تسهم…", "type": "done", "place": "القاعة الدراسية", "title": "حصص دعم تعليمي: اللغة", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdn6fgz6le9fzvg.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdn6h48w562sn0o.jpg"], "metrics": [["مستفيد", "109"]], "executor": {"name": "أ. نايف العرفج", "role": "معلم", "photo": null}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «كن واعيًا»، الذي يهدف إلى تعزيز الوعي الذاتي لدى الطلاب، وتنمية قدرتهم على فهم ذواتهم والتعرف على مشاعرهم وقدراتهم، واتخاذ القرارات الإيجابية. كما يسعى البرنامج إلى تعزيز الثقة بالنفس، وتحمل…", "type": "done", "place": "القاعة الدراسية", "title": "كن واعيًا", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmksyj2pheka9t.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdmkuophss3nfdf.jpg"], "metrics": [["مستفيد", "32"]], "executor": {"name": "أ. عبدالعزيز الحمدان", "role": "معلم", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/64ebf2b3-f2ae-44e2-b9ed-d60aef5183fb/1795085302728.png"}}, {"date": "2026-12-07", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة حصص دعم تعليمي تستهدف تعزيز المهارات الأساسية في العلوم ، ومعالجة الفجوات التعليمية لدى الطلاب، ، وتقديم تدريبات تطبيقية تسهم في رفع مستوى الإتقان وتحسين نواتج التعلم.", "type": "done", "place": "القاعات الدراسية", "title": "حصص دعم تعليمي: العلوم", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdnbttoy43vubxv.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxdnbvhfvspzqzee.jpg"], "metrics": [["مستفيد", "109"]], "executor": {"name": "أ. عبدالعزيز الحمدان", "role": "معلم", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/64ebf2b3-f2ae-44e2-b9ed-d60aef5183fb/1795085302728.png"}}, {"date": "2026-12-03", "desc": "نفذت مدرسة لبيد بن ربيعة المتوسطة برنامج «الفن السابع والسينما»، الذي قدمه الأستاذ عبد الله بن جرمان السبيعي في القاعة الدراسية، بهدف تعريف الطلاب بفن السينما وتطورها، وتسليط الضوء على مسيرة السينما السعودية وما شهدته من تطور في الإنتاج…", "type": "done", "place": "القاعة الدراسية", "title": "الفن السابع والسينما", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxcv019b8jwr9tl3.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mxcv02sjygk9bk6l.jpg"], "metrics": [["مستفيد", "30"]], "executor": {"name": "أ. عبدالله السبيعي", "role": "معلم", "photo": null}}, {"date": "2026-12-03", "desc": "يهدف برنامج «الكشف عن الموهوبين» إلى نشر ثقافة اكتشاف الموهبة والإبداع بين الطلاب، وتحفيزهم على التسجيل في موقع مؤسسة الملك عبدالعزيز ورجاله للموهبة والإبداع (موهبة)، بما يسهم في التعرف على قدراتهم وقياس مواهبهم، واكتشاف الطلاب المتميزين…", "type": "featured", "place": "داخل المدرسة ومنصات التواصل الاجتماعي", "title": "الكشف عن الموهوبين", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx74c8l3g5b78320.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx74c97vg6x2dp92.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx74cad2eil09bhv.jpg"], "metrics": [["مستفيد", "350"]], "executor": {"name": "أ. صالح السندي", "role": "معلم", "photo": null}}, {"date": "2026-12-03", "desc": "وصف تنفيذ برنامج الأولمبياد الوطني – مسار البحث العلمي اسم البرنامج: الأولمبياد الوطني – مسار البحث العلمي (إبداع). الفئة المستهدفة: الطلاب الراغبون في تنمية مهارات البحث العلمي والابتكار. وصف البرنامج وآلية تنفيذه: يهدف البرنامج إلى…", "type": "featured", "place": "داخل المدرسة ومنصات التواصل الاجتماعي", "title": "الأولمبياد الوطني – مسار البحث العلمي", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx75xl0eyxoi84aw.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx75xm82pj2y8uxk.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx75xmvyxet1q9oc.jpg"], "metrics": [["مستفيد", "350"]], "executor": {"name": "أ. صالح السندي", "role": "معلم", "photo": null}}, {"date": "2026-10-29", "desc": "عمل اذاعة عن يوم الموهبة الخليجي", "type": "featured", "place": "الاذاعة المدرسية", "title": "عمل اذاعة عن يوم الموهبة الخليجي", "images": ["https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx76cfsi7hpr8ha7.jpg", "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/sp-evidence/2026-12/mx76ch1u24ghyeyj.jpg"], "metrics": [["مستفيد", "350"]], "executor": {"name": "أ. صالح السندي", "role": "معلم", "photo": null}}], "stats": {"catTitle": "البرامج الموثقة حسب الشهر", "executed": 30, "practices": 8, "byCategory": [["سبتمبر", 3], ["أكتوبر", 2], ["نوفمبر", 11], ["ديسمبر", 14]], "communities": 4, "participants": 2698}, "systems": [{"key": "plans", "desc": "تخطيط برامج المدرسة ومتابعة تنفيذها وتوثيقها بالشواهد والصور.", "hero": {"l": "برنامجًا منفذًا", "s": "معتمدًا ومسجلًا في الخطط الذكية", "v": 30}, "list": {"t": "آخر البرامج المنفذة", "items": [["مدرستي آمنة"], ["التطوع الطلابي"], ["الألعاب الرياضية المختلفة"], ["كن واعيًا"]]}, "logo": null, "name": "الخطط الذكية", "rings": [["برامج موثقة بالصور", 100]], "stats": [["برنامجًا هذا الشهر", "14"], ["مستفيد", "2698"], ["موثق بالصور", "30"]], "coordinator": {"name": "أ. عبدالعزيز المديني", "role": "منسق نظام الخطط الذكية", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/826c620d-3e13-4117-a4e8-0fde2cdaa456/1795084838978.jpeg"}}, {"key": "pc", "desc": "مجتمعات تعلم للمعلمين: اجتماعات ومهام ومخرجات وحضور موثق.", "hero": {"l": "عضوية", "s": "في مجتمعات التعلم المهنية", "v": 39}, "list": {"t": "المجتمعات النشطة", "items": [["المعلم الرقمي"], ["التقويم الذاتي"], ["تعليم AI"], ["مجتمع نافس"]]}, "logo": null, "name": "المجتمعات المهنية", "rings": [["اجتماعات منعقدة", 30]], "stats": [["مجتمعات نشطة", "4"], ["اجتماعات", "10"], ["مهام", "10"]], "coordinator": {"name": "أ. عبدالعزيز المديني", "role": "منسق مجتمع لبيد المهني", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/826c620d-3e13-4117-a4e8-0fde2cdaa456/1795084838978.jpeg"}}, {"key": "pr", "desc": "بنك للممارسات الناجحة يوثقها المعلمون ويطبقها زملاؤهم.", "hero": {"l": "ممارسات تعليمية", "s": "في بنك الممارسات", "v": 8}, "list": {"t": "آخر الممارسات", "items": [["الاختبارات القصيرة"], ["التقويم بالملاحظة المنظم"], ["خرائط المفاهيم"]]}, "logo": null, "name": "الممارسات التعليمية", "rings": [], "stats": [["مشارك", "41"], ["خبير", "15"], ["مورد تعليمي", "4"]], "coordinator": {"name": "أ. عبدالعزيز المديني", "role": "منسق مجتمع لبيد المهني", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/826c620d-3e13-4117-a4e8-0fde2cdaa456/1795084838978.jpeg"}}, {"key": "se", "desc": "قياس جودة الأداء المدرسي بمجالات ومؤشرات وجمع شواهدها.", "hero": {"l": "مؤشرًا", "s": "موزعة على مجالات التقويم", "v": 52}, "list": {"t": "دورات التقويم", "items": [["الدورة الثانية"]]}, "logo": null, "name": "التقويم الذاتي الذكي", "rings": [["شواهد مرفوعة", 4]], "stats": [["مجالات", "4"], ["معيارًا", "11"], ["أعضاء الفريق", "6"]], "coordinator": {"name": "أ. عبدالعزيز المديني", "role": "منسق نظام التقويم الذاتي الذكي", "photo": "https://kbhovmnvqzgihhyibqkq.supabase.co/storage/v1/object/public/public-photos/personnel/826c620d-3e13-4117-a4e8-0fde2cdaa456/1795084838978.jpeg"}}, {"key": "fb", "desc": "حجز قاعات ومعامل وساحات المدرسة بجدول واضح دون تعارض.", "hero": {"l": "حجزًا معتمدًا", "s": "للمرافق هذا العام", "v": 12}, "list": {"t": "المرافق الأكثر طلبًا", "items": [["قاعة التنمية المهنية"], ["المكتبة"], ["العيادة المدرسية"]]}, "logo": null, "name": "حجز المرافق", "rings": [], "stats": [["مرفقًا", "23"], ["فترات حجز", "7"], ["أنواع المرافق", "16"]], "coordinator": {"name": "—", "role": "منسق النظام", "photo": null}}], "generated_at": "2026-12-07T23:00"};
+(function(){const n=Date.now(),at=m=>iso(new Date(n+m*6e4));
+  SAMPLE.items.push(
+   {type:"upcoming",title:"ورشة بناء الاختبارات الإلكترونية",desc:"تدريب عملي على إعداد اختبارات إلكترونية وتحليل نتائجها بأدوات مجانية.",date:at(-20),end:at(25),place:"قاعة التنمية المهنية",metrics:[],executor:P("أ. يوسف الغامدي","معلم الحاسب"),images:[]},
+   {type:"upcoming",title:"لقاء مجتمع التعلم: القراءة الناقدة",desc:"مناقشة نتائج التطبيق وتوثيق الممارسات المشتركة بين معلمي اللغة العربية.",date:at(95),end:at(155),place:"غرفة المعلمين",metrics:[],executor:P("أ. فهد الشمري","قائد المجتمع"),images:[]});
+})();
+
+/* ===================== أدوات ===================== */
+const $=(s,r=document)=>r.querySelector(s);
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function p2(n){return String(n).padStart(2,'0')}
+function iso(d){return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`}
+const hm=s=>{const [h,m]=s.split(':');return +h*60+ +m};
+const tfmt=d=>new Date(d).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'});
+const GREG='ar-SA-u-ca-gregory';
+const ISO=/^\d{4}-\d\d-\d\dT/;
+function evRange(it){if(!ISO.test(it.date||''))return null;const s=new Date(it.date);if(isNaN(s))return null;
+  const e=it.end?new Date(it.end):new Date(+s+(it.duration||60)*6e4);return {s,e}}
+function todayEvents(items){const n=new Date().toDateString();
+  return items.map(it=>({it,r:evRange(it)})).filter(x=>x.r&&x.r.s.toDateString()===n).sort((a,b)=>a.r.s-b.r.s)}
+function fmtDate(s){return /^\d{4}-\d\d-\d\d/.test(s||'')?new Date(s).toLocaleDateString(GREG,{day:'numeric',month:'long',year:'numeric'}):(s||'')}
+function initials(n){const p=n.replace(/^(أ\.|د\.|م\.)\s*/,'').trim().split(/\s+/);return (p[0]||'')[0]+(p[1]?p[1][0]:'')}
+const ICON={
+ plans:'<path d="M4 5h16M4 12h10M4 19h7"/><path d="M17 15l2 2 3-4"/>',
+ pc:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.5 6 5.5"/>',
+ pr:'<path d="M4 5.5C7 4 10 4 12 6c2-2 5-2 8-.5V19c-3-1.500-6-1.500-8 .5-2-2-5-2-8-.5z"/><path d="M12 6v13.500"/>',
+ se:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',
+ fb:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/>'};
+const icon=k=>`<svg class="ic" viewBox="0 0 24 24">${ICON[k]||ICON.home}</svg>`;
+const HUES={done:[160,140],upcoming:[44,160],featured:[40,150]};
+function scene(seed,type,k=0){
+  const [h1,h2]=HUES[type]||[160,140];const r=i=>{const x=Math.sin(seed*97+k*31+i*13.7)*10000;return x-Math.floor(x)};
+  let c='';for(let i=0;i<9;i++)c+=`<circle cx="${r(i)*3840}" cy="${r(i+20)*2160}" r="${300+r(i+40)*700}" fill="hsl(${h1+r(i+60)*40},55%,${34+r(i+80)*22}%)" opacity="${.14+r(i+99)*.2}"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1},55%,18%)"/><stop offset="1" stop-color="hsl(${h2},50%,26%)"/></linearGradient></defs><rect width="3840" height="2160" fill="url(#g)"/>${c}</svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function fmtUpcoming(s){const d=new Date(s);if(isNaN(d))return {d:"—",m:s,t:""};
+  const days=Math.round((d-Date.now())/864e5);
+  return {d:ar(d.getDate()),m:d.toLocaleDateString(GREG,{month:'long',weekday:'long'}),
+    t:d.toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})+(days>0?` — بعد ${ar(days)} يوم`:days===0?' — اليوم':'')}}
+let COVERS=[];
+const avatar=(e,sz)=>`<div class="avatar" data-i="${initials(e.name)}"${e.photo?` style="background-image:url('${e.photo}')"`:''}>${e.photo?'':initials(e.name)}</div>`;
+
+/* ===================== بناء الشرائح (تصميم المجلة) ===================== */
+const TYPE={done:["نُفِّذ في لبيد","chip gold"],upcoming:["قريبًا في لبيد","chip up"],featured:["الأكثر تميزًا","chip gold"]};
+const MON=()=>new Date().toLocaleDateString(GREG,{month:'long',year:'numeric'});
+const sec=t=>`<div class="sec r" style="--d:0">${t}</div>`;
+const CHECK='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
+function lineChart(arr){
+  const W=700,H=300,pl=50,pr=50,top=50,bot=235,mx=Math.max(1,...arr.map(c=>c[1])),n=arr.length;
+  const pts=arr.map((c,i)=>[n>1?W-pr-i*(W-pl-pr)/(n-1):W/2,bot-c[1]/mx*(bot-top)]);
+  let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],m=(x0+x1)/2;d+=` C${m} ${y0} ${m} ${y1} ${x1} ${y1}`}
+  const area=d+` L${pts[n-1][0]} ${bot} L${pts[0][0]} ${bot} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6cf8f" stop-opacity=".5"/><stop offset="1" stop-color="#e6cf8f" stop-opacity="0"/></linearGradient></defs>
+   <line x1="${pl-20}" x2="${W-pr+20}" y1="${bot}" y2="${bot}" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+   <path class="ar" d="${area}" fill="url(#ag)"/><path class="ln" pathLength="1" d="${d}"/>
+   ${pts.map((q,i)=>`<g class="dt2"><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#c9a24a" stroke="#fff" stroke-width="3"/><text x="${q[0]}" y="${q[1]-18}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${ar(arr[i][1])}</text><text x="${q[0]}" y="${bot+40}" text-anchor="middle" font-size="22" fill="#cfe2d6">${arr[i][0]}</text></g>`).join('')}</svg>`;
+}
+function coverSlide(d){
+  const s=d.stats;
+  return {bg:'a',dur:CONFIG.slideSeconds,title:'يحدث في لبيد',html:`<section class="slide cover"><div class="cvg">
+   <div class="cvt"><span class="chip r" style="--d:0">${MON()} — متوسطة لبيد بن ربيعة</span>
+    <h1 class="r" style="--d:.2">يحدث في <em>لبيد</em></h1>
+    <p class="lead r" style="--d:.4">وثّقت المدرسة <b style="color:#f3e3a8">${ar(s.executed)}</b> برنامجًا استفاد منها <b style="color:#f3e3a8">${ar(s.participants.toLocaleString('en'))}</b> مستفيدًا، في بيئة مهنية تتعلم وتتشارك وتنجز.</p>
+    <div class="hint r" style="--d:.6"><i></i>تنقّل تلقائي كل ${ar(CONFIG.slideSeconds)} ثانية</div></div>
+   <div class="art r" style="--d:.3"><div class="halo"></div><div class="lgc"><b>ن</b><small>النواة الرقمية</small></div>
+    <div class="orb o1">تعلّم مستمر</div><div class="orb o2">ممارسات مُلهمة</div><div class="orb o3">أثر يُقاس</div><div class="orb o4">مجتمع يتعلّم</div></div></div></section>`};
+}
+function harvestSlide(d,items){
+  const s=d.stats,seen={},top=(items||[]).map(it=>({t:it.title,v:+((it.metrics||[]).find(m=>/مستفيد/.test(m[0]))||[0,0])[1]})).filter(x=>x.v&&!seen[x.t]&&(seen[x.t]=1)).sort((a,b)=>b.v-a.v).slice(0,5);
+  const mx=Math.max(1,...top.map(x=>x.v));
+  const K=[[s.executed,"برنامجًا منفذًا",'plans'],[s.participants,"مستفيدًا",'pc'],[s.communities,"مجتمعات نشطة",'pc'],[s.practices,"ممارسة موثقة",'pr']];
+  return {bg:'b',dur:CONFIG.slideSeconds,title:'حصاد لبيد',html:`<section class="slide">${sec('حصاد '+MON())}
+   <div class="hv"><h2 class="r">أرقام تحكي ما يحدث في مدرستنا</h2>
+   <div class="kp">${K.map((k,i)=>`<div class="card kc r" style="--d:${.2+i*.15}"><div class="ci">${icon(k[2])}</div><div><span class="num" data-n="${k[0]}">٠</span><b class="l">${k[1]}</b></div></div>`).join('')}</div>
+   <div class="cr"><div class="card ch r" style="--d:.9"><h4>${s.catTitle||'البرامج حسب الشهر'}</h4>${lineChart(s.byCategory)}</div>
+    <div class="card ch r" style="--d:1.1"><h4>الأكثر استفادة</h4><ul class="bl">${top.map(x=>`<li><span>${x.t}</span><div class="tr"><i data-w="${Math.round(x.v/mx*100)}"></i></div><em>${ar(x.v)}</em></li>`).join('')}</ul></div></div></div></section>`};
+}
+function sectionSlide(meta,i,n,count){
+  const steps=meta.all.map((m,j)=>`<span class="stp ${j<i?'done':j===i?'cur':''}">${m}</span>`).join('');
+  return {bg:'c',dur:15,title:meta.name,html:`<section class="slide"><div class="sect"><div class="stepper r">${steps}</div>
+   <div class="gnum">${ar(String(i+1).padStart(2,'0'))}</div><div class="rings"><i></i><i></i><i></i></div>
+   <div class="ord r" style="--d:.2"><em>${ar(String(i+1).padStart(2,'0'))}</em></div>
+   <h1 class="r" style="--d:.4">${meta.name}</h1><p class="lead r" style="--d:.6">${meta.lead}${count?` — ${ar(count)} ${meta.unit}`:''}</p></div></section>`};
+}
+function itemSlide(it,i,idx,total,secName){
+  const [lbl,cls]=TYPE[it.type]||TYPE.done,e=it.executor||{name:'—'};
+  const lb=it.type==='upcoming'?'يقدّمه':it.type==='featured'?'صاحب الممارسة':'نفّذه';
+  const cover=(it.images&&it.images[0])||scene(i+1,it.type,0);
+  const rg=it.type==='upcoming'?evRange(it):null,dat=rg?` data-s="${iso(rg.s)}" data-e="${iso(rg.e)}" data-up="1"`:'';
+  const gal=(it.images||[]).slice(1,4).map((u,k)=>`<div class="pol" style="--k:${k}"><i data-src="${u}" data-fb="${scene(i+2+k,it.type,1)}" style="background-image:url('${u}')"></i></div>`).join('');
+  const mets=(it.metrics||[]).map(([k,v])=>`<div class="card r" style="--d:1"><small>${k}</small><span class="num" data-n="${v}">٠</span></div>`).join('');
+  let dc;
+  if(it.type==='upcoming'){const f=fmtUpcoming(it.date);dc=`<div class="card dc r" style="--d:1.2"><div class="d">${f.d}</div><div class="m">${f.m}</div><div class="t">${f.t}</div><small>${it.place||''}</small></div>`}
+  else dc=`<div class="card dcard r" style="--d:1.2"><small>${it.type==='done'?'نُفّذ بتاريخ':'التاريخ'}</small><b>${fmtDate(it.date)}</b><small>${it.place||''}</small></div>`;
+  const qurl=it.type!=='upcoming'?(it.url||CONFIG.reportUrl||''):'';
+  return {bg:'photo',dur:CONFIG.slideSeconds,title:it.title,html:`<section class="slide item"${qurl?` data-qr="${qurl}"`:''}>
+   <div class="pbg"><div class="img" data-src="${cover}" data-fb="${scene(i+1,it.type,0)}" style="background-image:url('${cover}')"></div></div><div class="veil"></div>
+   ${sec(secName+' — '+ar(idx)+' من '+ar(total))}
+   <div class="ig"><div class="it"><span class="${cls} r" style="--d:0"${dat}><span>${lbl}</span></span>
+     <h1 class="title r" style="--d:.2">${it.title}</h1><p class="lead r" style="--d:.4">${it.desc||''}</p>
+     <div class="exe r" style="--d:.7">${avatar(e)}<div><div class="lb">${lb}</div><div class="nm">${e.name}</div><div class="rl">${e.role||''}</div></div></div></div>
+    <div class="il"><div class="gal">${gal}</div>${mets}${dc}</div></div></section>`};
+}
+function ringHTML(k,v){return `<div class="rg"><div class="ring"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="50"/><circle class="rf" cx="60" cy="60" r="50" pathLength="1" data-p="${v}"/></svg><b>${ar(v)}٪</b></div><span>${k}</span></div>`}
+function systemSlide(s,i,idx,total){
+  const c=s.coordinator||{name:'—'},h=s.hero||{v:0,l:'',s:''},L=s.list||{t:'',items:[]};
+  const lg=s.logo||(CONFIG.logos||{})[s.key]||'',emb=icon(s.key)+(lg?`<img src="${lg}" alt="" onerror="this.parentNode.classList.remove('has');this.remove()">`:'');
+  return {bg:['a','d','b'][i%3],dur:CONFIG.slideSeconds,title:s.name,html:`<section class="slide">${sec('أنظمة النواة الرقمية — '+ar(idx)+' من '+ar(total))}
+   <div class="sysg"><div class="sn r" style="--d:.1"><div class="emb${lg?' has':''}">${emb}</div><b class="big" data-n="${h.v}">٠</b><div class="hl">${h.l}</div><div class="hs">${h.s||''}</div></div>
+   <div class="sb"><h1 class="title r" style="--d:.2">${s.name}</h1><p class="lead r" style="--d:.4">${s.desc||''}</p>
+    ${(s.rings||[]).length?`<div class="r" style="--d:.6;display:flex;gap:40px">${s.rings.map(r=>ringHTML(r[0],r[1])).join('')}</div>`:''}
+    <div class="sts r" style="--d:.8">${(s.stats||[]).map(([k,v],j)=>`<span class="pill ${['p0','p1','p2'][j%3]}"><b data-n="${v}">٠</b> ${k}</span>`).join('')}</div>
+    ${L.items.length?`<ul class="chk r" style="--d:1"><h4>${L.t}</h4>${L.items.slice(0,4).map(([t])=>`<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>`:''}
+    <div class="co r" style="--d:1.2">${avatar(c)}<div><div class="lb">المنسق</div><div class="nm">${c.name}</div><div class="rl">${c.role||''}</div></div></div></div></div></section>`};
+}
+function todaySlide(list){
+  const show=list.slice(0,4),more=list.length-show.length;
+  const d=new Date().toLocaleDateString(GREG,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return {bg:'d',dur:CONFIG.slideSeconds,title:'اليوم في لبيد',html:`<section class="slide">${sec('اليوم في لبيد')}
+   <div class="hv"><h2 class="r">${d} — ${ar(list.length)} ${list.length>2?'فعاليات':list.length===2?'فعاليتان':'فعالية'}</h2>
+   <div class="agd">${show.map(({it,r},k)=>`<div class="ag r" style="--d:${.2+k*.2}" data-s="${iso(r.s)}" data-e="${iso(r.e)}"><span class="st soon">لاحقًا اليوم</span>
+    <div class="tm2">${tfmt(r.s)}<small>حتى ${tfmt(r.e)}</small></div><div class="tx"><div class="tt2">${it.title}</div><div class="mt2">المكان: <b>${it.place||'—'}</b> — المنفذ: <b>${(it.executor||{}).name||'—'}</b></div></div></div>`).join('')}</div>
+   ${more>0?`<div class="lead">+ ${ar(more)} فعاليات أخرى اليوم</div>`:''}</div></section>`};
+}
+
+/* ===================== الحصة والحالة ===================== */
+function periodNow(){
+  const n=new Date(),m=n.getHours()*60+n.getMinutes(),P=CONFIG.periods;
+  if(!CONFIG.schoolDays.includes(n.getDay()))return {t:'اليوم إجازة',s:'',cls:'off',p:0};
+  const first=hm(P[0].s),last=hm(P[P.length-1].e);
+  if(m<first)return {t:'قبل بدء الدوام',s:`يبدأ ${tfmt('2000-01-01T'+P[0].s)}`,cls:'off',p:0};
+  if(m>=last)return {t:'انتهى الدوام',s:'نراكم غدًا',cls:'off',p:100};
+  const p=P.find(x=>m>=hm(x.s)&&m<hm(x.e));if(!p)return {t:'بين الحصص',s:'',cls:'',p:0};
+  const a=hm(p.s),b=hm(p.e);
+  return {t:p.n,s:`متبقي ${ar(b-m)} دقيقة — تنتهي ${tfmt('2000-01-01T'+p.e)}`,cls:p.brk?'brk':'',p:Math.round((m-a)/(b-a)*100)};
+}
+function paintStatus(){
+  const now=Date.now(),L={live:'يحدث الآن',soon:'لاحقًا اليوم',done:'انتهى'};
+  document.querySelectorAll('[data-s]').forEach(el=>{
+    const s=+new Date(el.dataset.s),e=+new Date(el.dataset.e),st=now>=s&&now<e?'live':now<s?'soon':'done';
+    if(el.classList.contains('ag')){el.dataset.st=st;const b=el.querySelector('.st');b.className='st '+st;b.textContent=L[st]}
+    else if(el.dataset.up){el.classList.toggle('livec',st==='live');el.querySelector('span').textContent=st==='live'?'يحدث الآن في لبيد':st==='done'?'انتهى اليوم':'قريبًا في لبيد'}});
+  const live=DATA?todayEvents(DATA.items).filter(x=>now>=+x.r.s&&now<+x.r.e):[],box=$('#live');
+  if(live.length){const {it,r}=live[0];
+    box.innerHTML=`<div class="tag"><i></i>يحدث الآن${live.length>1?` (${ar(live.length)})`:''}</div><div class="tt">${it.title}</div><div class="mt">${it.place||'—'} — ${tfmt(r.s)} – ${tfmt(r.e)} — ${(it.executor||{}).name||'—'}</div>`;box.classList.add('on')}else box.classList.remove('on');
+  const pr=periodNow(),per=$('#per');per.className='per '+pr.cls;per.innerHTML=`<b>${pr.t}</b><span>${pr.s}</span><i style="width:${pr.p}%"></i>`;
+}
+
+/* ===================== المحرك ===================== */
+let slides=[],order=[],cur=-1,timer=null,pending=null,DATA=null;
+function build(data){
+  DATA=data;COVERS=[];
+  const it=data.items,list=[coverSlide(data),harvestSlide(data,it)];
+  const te=todayEvents(it);if(te.length)list.push(todaySlide(te));
+  const G=[['done','نُفِّذ في لبيد','برامج نفّذتها المدرسة ووثّقتها بالصور','برنامجًا'],['featured','الأكثر تميزًا','ممارسات وبرامج متميزة اختارتها المدرسة','برنامجًا'],['upcoming','قريبًا في لبيد','برامج وفعاليات قادمة','برنامجًا']]
+    .map(g=>({k:g[0],name:g[1],lead:g[2],unit:g[3],items:it.filter(x=>x.type===g[0])})).filter(g=>g.items.length);
+  const sys=data.systems||[];
+  const metas=G.map(g=>g.name).concat(sys.length?['أنظمة النواة الرقمية']:[]);
+  let n=0;
+  G.forEach((g,gi)=>{list.push(sectionSlide({name:g.name,lead:g.lead,unit:g.unit,all:metas},gi,metas.length,g.items.length));
+    g.items.forEach((x,k)=>list.push(itemSlide(x,n++,k+1,g.items.length,g.name)))});
+  if(sys.length){const gi=G.length;list.push(sectionSlide({name:'أنظمة النواة الرقمية',lead:'منظومة مترابطة تعمل معًا لخدمة المدرسة',unit:'أنظمة',all:metas},gi,metas.length,sys.length));
+    sys.forEach((s,k)=>list.push(systemSlide(s,k,k+1,sys.length)))}
+  order=list;$('#slides').innerHTML=list.map(x=>x.html).join('');
+  slides=[...document.querySelectorAll('#slides>.slide')];paintStatus();
+  document.querySelectorAll('[data-src]').forEach(el=>{const im=new Image();im.onerror=()=>{el.style.backgroundImage=`url('${el.dataset.fb}')`};im.src=el.dataset.src});
+  document.querySelectorAll('.avatar[style*="url"]').forEach(el=>{const u=(el.getAttribute('style').match(/url\('([^']+)'\)/)||[])[1];if(!u)return;const im=new Image();im.onerror=()=>{el.style.backgroundImage='none';el.textContent=el.dataset.i};im.src=u});
+  $('#dots').innerHTML=list.map(()=>'<i></i>').join('');
+}
+function countUp(el){const to=parseFloat(el.dataset.n),t0=performance.now(),D=3500;if(isNaN(to))return;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('ar-SA');if(p<1)requestAnimationFrame(f)})(t0)}
+function show(i){
+  clearTimeout(timer);
+  if(pending){build(pending);pending=null;i=0;cur=-1}
+  const prev=slides[cur];slides.forEach(x=>x.classList.remove('past'));if(prev){prev.classList.remove('on');prev.classList.add('past')}
+  cur=((i%slides.length)+slides.length)%slides.length;const s=slides[cur],o=order[cur];
+  s.style.transition='none';s.classList.remove('on','past');void s.offsetWidth;s.style.transition='';s.classList.add('on');
+  document.querySelectorAll('#bgs .bg').forEach(b=>b.classList.toggle('on',o.bg!=='photo'&&b.classList.contains(o.bg)));
+  s.querySelectorAll('[data-n]').forEach(countUp);
+  s.querySelectorAll('.bl .tr i').forEach(b=>{b.style.width='0';setTimeout(()=>b.style.width=b.dataset.w+'%',1800)});
+  s.querySelectorAll('.ln').forEach(l=>{l.style.strokeDashoffset=1;setTimeout(()=>l.style.strokeDashoffset=0,1800)});
+  s.querySelectorAll('.ar').forEach(l=>{l.style.opacity=0;setTimeout(()=>l.style.opacity=1,3200)});
+  s.querySelectorAll('.dt2').forEach((g,j)=>{g.style.opacity=0;setTimeout(()=>g.style.opacity=1,2000+j*500)});
+  s.querySelectorAll('.rf').forEach(c=>{c.style.strokeDashoffset=1;setTimeout(()=>c.style.strokeDashoffset=1-c.dataset.p/100,1600)});
+  const dots=$('#dots');dots.style.setProperty('--dur',o.dur+'s');
+  [...dots.children].forEach((d,j)=>{d.className=j<cur?'done':j===cur?'cur':'';if(j===cur){d.style.animation='none';void d.offsetWidth;d.style.animation=''}});
+  $('#prog').style.width=((cur+1)/slides.length*100)+'%';$('#cnt').textContent=`${cur+1} / ${slides.length}`;
+  const qb=$('#qr'),qu=s.dataset.qr;if(qu){qb.innerHTML=`<div class="qt"><b>امسح لقراءة التقرير</b>صفحة التقرير في الخطط الذكية</div>`+QR.svg(qu);qb.hidden=false}else qb.hidden=true;
+  const nx=order[(cur+1)%order.length];$('#next').innerHTML=`التالي: <b>${nx.title}</b>`;
+  timer=setTimeout(()=>show(cur+1),o.dur*1000);
+}
+
+/* ===================== البيانات والتحديث ===================== */
+async function load(){
+  const demo=$('#demo');
+  const C=CONFIG.supabase;
+  if(C&&C.url){
+    try{const r=await fetch(C.url+'/rest/v1/rpc/tv_feed',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+        if(!r.ok)throw 0;const d=await r.json();if(!d||!d.items||!d.stats)throw 0;d.systems=d.systems||[];demo.hidden=true;return d}catch(e){}
+  }
+  if(CONFIG.dataUrl){
+    try{const r=await fetch(CONFIG.dataUrl+(CONFIG.dataUrl.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+        if(!r.ok)throw 0;const d=await r.json();if(!d.items||!d.stats)throw 0;d.systems=d.systems||[];demo.hidden=true;return d}catch(e){}
+  }
+  if(SNAPSHOT){demo.textContent='نسخة محفوظة من بيانات القاعدة — '+(SNAPSHOT.generated_at||'').replace('T',' ');demo.hidden=false;return SNAPSHOT}
+  demo.hidden=false;return SAMPLE;
+}
+async function refresh(){const d=await load();if(d){if(!slides.length){build(d);show(0)}else pending=d}}
+
+/* ===================== الشاشة والساعة ===================== */
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+function tick(){const n=new Date();$('#tm').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  $('#dt').textContent=n.toLocaleDateString(GREG,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+tick();setInterval(()=>{tick();paintStatus()},15000);
+const go=d=>show(cur+d);
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;a==='home'?show(0):go(a==='prev'?-1:1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1);else if(e.key==='Home')show(0);else if(e.key==='f')document.documentElement.requestFullscreen().catch(()=>{})});
+addEventListener('mousemove',e=>{const st=$('#stage');st.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*2);st.style.setProperty('--my',((e.clientY/innerHeight)-.5)*2)});
+(function(){const c=$('#net'),x=c.getContext('2d'),W=1920,H=1080,N=60,P=[...Array(N)].map(()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:2+Math.random()*3}));
+function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<230){x.strokeStyle=`rgba(230,207,143,${.24*(1-d/230)})`;x.lineWidth=1.2;x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+for(const p of P){x.fillStyle='rgba(230,207,143,.5)';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(f)}f()})();
+let ct;addEventListener('mousemove',()=>{document.body.classList.add('show-cursor');clearTimeout(ct);ct=setTimeout(()=>document.body.classList.remove('show-cursor'),2500)});
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+refresh();setInterval(refresh,CONFIG.refreshMinutes*60*1000);
+</script>
+</body>
+</html>
