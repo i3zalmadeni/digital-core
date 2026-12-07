@@ -1810,3 +1810,5 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
 :root:not([data-theme=light]) .pk-empty{color:var(--muted);border:1px dashed #325b67}
 }
 /* ===== نهاية النمط الداكن المولَّد ===== */
+
+.intro-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.intro-row .intro-l{margin-top:0;flex:1 1 320px}
