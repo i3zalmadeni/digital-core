@@ -19,7 +19,10 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 20p
 .st{display:flex;align-items:center;gap:12px}.st .i{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff}
 .st.ok .i{background:var(--ok)}.st.bad .i{background:var(--bad)}.st h1{margin:0;font-size:1.25rem}.st.ok h1{color:var(--ok)}.st.bad h1{color:var(--bad)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:14px}.kv div{background:var(--soft);border-radius:12px;padding:8px 12px}.kv span{display:block;color:var(--muted);font-size:.82rem}.kv b{word-break:break-word}
-.doc{width:100%;height:80vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.docbox{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#e9eff2}
+.doc{display:block;width:100%;height:80vh;border:0;background:#e9eff2}
+.dl{margin-top:14px;text-align:center}.dl button{width:100%;max-width:360px;padding:13px 20px;font-size:1.05rem}.dl .meta{margin:8px 0 0;font-size:.85rem}
+@media (max-width:600px){main{padding:0 8px}.card{padding:14px}.docard{padding:12px 8px}.kv{grid-template-columns:1fr}form input{min-width:0}form button{flex:1}}
 .meta{color:var(--muted);font-size:.9rem}
 @media (prefers-color-scheme:dark){
 :root{--ink:#e3f0f5;--ink2:#b5c9d4;--muted:#8aa1b0;--line:#1f3a48;--brand:#3cc4c9;--soft:#0f2230;--ok:#4cc38a;--bad:#f0909a;color-scheme:dark}
@@ -47,6 +50,41 @@ input{background:#0f2230;color:var(--ink)}
   var fmt = function (c) { return c.replace(/(.{4})(?=.)/g, "$1-"); };
   var clean = function (v) { return String(v || "").replace(/[^0-9A-Fa-f]/g, "").toUpperCase(); };
   var sb = supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseKey, );
+  /* عرض النسخة: الإطار allow-same-origin دون allow-scripts، فلا تُنفَّذ فيه نصوص برمجية، ويقرؤه هذا الصفحة لتصغير الورقة (A4) على عرض الشاشة */
+  function showDoc(fr, d) {
+    var fit = function () {
+      try {
+        var doc = fr.contentDocument, root = doc && doc.getElementById("rkRoot"); if (!root) return;
+        var pg = root.querySelector(".rk-page"), natural = (pg ? pg.offsetWidth : 756) + 40;   // عرض الورقة + إطارها الأبيض
+        var z = Math.min(1, fr.parentNode.clientWidth / natural);
+        doc.documentElement.style.setProperty("--z", z);
+        fr.style.height = "10px"; fr.style.height = Math.ceil(Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight)) + "px";   // القياس بعد التصغير مباشرة (يختلف تعامل المتصفحات مع zoom في getBoundingClientRect)
+      } catch (e) { fr.style.height = "80vh"; fr.setAttribute("scrolling", "yes"); }
+    };
+    fr.onload = function () {
+      try {
+        var doc = fr.contentDocument, st = doc.createElement("style");
+        st.textContent = "@media screen{html{overflow:hidden}#rkRoot{zoom:var(--z,1)}}";   // للعرض فقط؛ الطباعة بحجمها الأصلي
+        doc.head.appendChild(st);
+      } catch (e) { /* */ }
+      fit(); setTimeout(fit, 400); setTimeout(fit, 1500);
+      if (fr.contentDocument && fr.contentDocument.fonts && fr.contentDocument.fonts.ready) fr.contentDocument.fonts.ready.then(fit);
+    };
+    window.addEventListener("resize", fit);
+    fr.srcdoc = d.html;
+    var b = document.getElementById("dl");
+    if (b) b.onclick = function () {
+      // نافذة مستقلة تطبع التقرير وحده بحجمه الأصلي؛ وإن مُنعت النوافذ فنطبع الإطار نفسه
+      var w = null; try { w = window.open("", "_blank"); } catch (e) { w = null; }
+      if (w) {
+        var title = (d.title || "report").replace(/[\\/:*?"<>|]/g, " ").trim();
+        w.document.open(); w.document.write(d.html); w.document.close(); w.document.title = title + " - " + fmt(d.code);
+        var go = function () { try { w.focus(); w.print(); } catch (e) { /* */ } };
+        var ready = function () { var done = false, run = function () { if (!done) { done = true; setTimeout(go, 300); } }; (w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready : Promise.resolve()).then(run); setTimeout(run, 4000); };
+        if (w.document.readyState === "complete") ready(); else w.addEventListener("load", ready);
+      } else { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert("تعذّر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة."); } }
+    };
+  }
   function check(code) {
     code = clean(code); inp.value = code ? fmt(code) : "";
     if (code.length !== 16) { out.innerHTML = '<section class="card st bad"><span class="i">!</span><div><h1>رقم التحقق غير مكتمل</h1><p class="meta" style="margin:0">رقم التحقق 16 خانة (أرقام وحروف من A إلى F).</p></div></section>'; return; }
@@ -56,14 +94,15 @@ input{background:#0f2230;color:var(--ink)}
       var d = r.data;
       if (!d) { out.innerHTML = '<section class="card st bad"><span class="i">✕</span><div><h1>لم يُعثر على تقرير بهذا الرقم</h1><p class="meta" style="margin:0">تأكد من الرقم. التقرير غير المسجل لا يُعدّ صادرًا من أنظمة النواة الرقمية.</p></div></section>'; return; }
       var at = new Date(d.issued_at).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "long", timeStyle: "short" });
-      out.innerHTML = '<section class="card"><div class="st ok"><span class="i">✓</span><div><h1>تقرير صحيح وموثّق</h1><p class="meta" style="margin:0">صدر هذا التقرير من ' + esc(d.kind) + '، وهذه نسخته كما صدرت دون تعديل.</p></div></div>' +
+      out.innerHTML = '<section class="card"><div class="st ok"><span class="i">✓</span><div><h1>تقرير صحيح وموثّق</h1><p class="meta" style="margin:0">صدر هذا التقرير من ' + esc(d.system_name || "أنظمة النواة الرقمية") + '، وهذه نسخته كما صدرت دون تعديل.</p></div></div>' +
         '<div class="kv"><div><span>عنوان التقرير</span><b>' + esc(d.title) + '</b></div>' + (d.subtitle ? '<div><span>البيان</span><b>' + esc(d.subtitle) + '</b></div>' : "") +
         '<div><span>النظام</span><b>' + esc(d.system_name || "—") + '</b></div>' + (d.pages ? '<div><span>عدد الصفحات</span><b>' + d.pages + '</b></div>' : "") + '<div><span>صدر بواسطة</span><b>' + esc(d.issuer || "—") + '</b></div><div><span>تاريخ الإصدار</span><b>' + esc(at) + '</b></div><div><span>رقم التحقق</span><b dir="ltr">' + esc(fmt(d.code)) + '</b></div></div></section>' +
-        (d.full && d.html ? '<section class="card"><h2 style="margin:0 0 10px;font-size:1.05rem">نسخة التقرير كما صدرت</h2><iframe class="doc" sandbox title="نسخة التقرير"></iframe>' +
-        '<p class="meta" style="margin:8px 0 0">قارن هذه النسخة بالورقة التي بين يديك: أي اختلاف يعني أن الورقة عُدّلت بعد إصدارها.</p></section>'
+        (d.full && d.html ? '<section class="card docard"><h2 style="margin:0 0 10px;font-size:1.05rem">نسخة التقرير كما صدرت</h2><div class="docbox"><iframe class="doc" sandbox="allow-same-origin" scrolling="no" title="نسخة التقرير"></iframe></div>' +
+        '<p class="meta" style="margin:8px 0 0">قارن هذه النسخة بالورقة التي بين يديك: أي اختلاف يعني أن الورقة عُدّلت بعد إصدارها.</p>' +
+        '<div class="dl"><button type="button" id="dl">⬇ تحميل التقرير PDF</button><p class="meta">تُفتح نافذة الطباعة: اختر «حفظ بصيغة PDF» لحفظ نسخة التقرير في جهازك.</p></div></section>'
         : '<section class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">نسخة التقرير الكاملة</h2><p class="meta" style="margin:0">' + (d.signed_in ? 'حسابك لا يملك صلاحية الاطلاع على تقارير هذا النظام. البيانات أعلاه تكفي للتأكد من صحة التقرير.' : 'يحتوي هذا التقرير على بيانات خاصة، وتُعرض نسخته الكاملة لمنسوبي المدرسة المصرّح لهم فقط. البيانات أعلاه تكفي للتأكد من صحة التقرير.') + '</p>' +
           (d.signed_in ? '' : '<p style="margin:10px 0 0"><a href="../login.html?next=' + encodeURIComponent(location.href) + '" style="font-weight:800;color:var(--brand2)">تسجيل الدخول بحساب النواة لعرض النسخة الكاملة</a></p>') + '</section>');
-      var fr = out.querySelector("iframe"); if (fr) fr.srcdoc = d.html;   // معزولة تمامًا: لا تُنفَّذ فيها أي نصوص برمجية
+      var fr = out.querySelector("iframe"); if (fr) showDoc(fr, d);
     }).catch(function () { out.innerHTML = '<section class="card st bad"><span class="i">!</span><div><h1>تعذّر التحقق الآن</h1><p class="meta" style="margin:0">تحقق من الاتصال وأعد المحاولة.</p></div></section>'; });
   }
   document.getElementById("f").onsubmit = function (e) { e.preventDefault(); check(inp.value); history.replaceState(null, "", "?c=" + clean(inp.value)); };
