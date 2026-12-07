@@ -340,6 +340,8 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 body.paused #pl::after{content:" ⏸"}
 /* الخطط */
 .sect.pin .ring.big{width:300px;height:300px;margin-bottom:10px}.sect.pin .ring.big b{font-size:80px}
+.sect.co{background:none!important;border:0!important;box-shadow:none!important;align-items:center;text-align:center}.sect.co .pn{justify-content:center}
+.sect.co h1{font-size:190px;line-height:1.05;max-width:1500px}
 .sect.pin h1{font-size:200px}.pn{display:flex;gap:70px;margin-top:20px}.pn span{font-size:30px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.pn b{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;font-size:100px;color:var(--gold-l);line-height:1}
 .ov8 .plc{border-radius:34px!important}.ov8 .ow{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px}.ov8 .ow .avatar{width:54px;height:54px;font-size:22px;border-width:3px!important}
 .pside{align-items:center;text-align:center;gap:14px}.own{display:flex;align-items:center;gap:20px;text-align:start}.own .avatar{width:130px;height:130px;font-size:52px}.own small{display:block;font-size:20px;color:var(--soft)}.own b{font-size:32px;line-height:1.2}
@@ -647,7 +649,7 @@ function ringHTML(k,v){return `<div class="rg"><div class="ring"><svg viewBox="0
 function systemSlide(s,i,idx,total){
   const c=s.coordinator||{name:'—'},h=s.hero||{v:0,l:'',s:''},L=s.list||{t:'',items:[]};
   const lg=s.logo||(CONFIG.logos||{})[s.key]||'',emb=icon(s.key)+(lg?`<img src="${lg}" alt="" onerror="this.parentNode.classList.remove('has');this.remove()">`:'');
-  return {bg:['a','d','b'][i%3],dur:CONFIG.slideSeconds,title:s.name,html:`<section class="slide">${sec('أنظمة النواة الرقمية — '+ar(idx)+' من '+ar(total))}
+  return {bg:['a','d','b'][i%3],dur:CONFIG.slideSeconds,title:s.name,html:`<section class="slide">${sec('البوابات الرقمية — '+ar(idx)+' من '+ar(total))}
    <div class="sysg"><div class="sn r" style="--d:.1"><div class="emb${lg?' has':''}">${emb}</div><b class="big" data-n="${h.v}">0</b><div class="hl">${h.l}</div><div class="hs">${h.s||''}</div></div>
    <div class="sb"><h1 class="title r" style="--d:.2">${s.name}</h1><p class="lead r" style="--d:.4">${s.desc||''}</p>
     ${(s.rings||[]).length?`<div class="r" style="--d:.6;display:flex;gap:40px">${s.rings.map(r=>ringHTML(r[0],r[1])).join('')}</div>`:''}
@@ -673,14 +675,19 @@ const ORD=n=>ar(n);
 
 function schoolSlide(d){
   const S=d.stats||{},C=d.core||{},pl=d.plans||[];
-  const st=[[SYSCAT.length,'نظامًا مترابطًا'],[C.reports||0,'تقريرًا موثقًا'],[S.executed||0,'برنامجًا منفذًا'],[pl.length,'خطط ذكية'],
+  const st=[[SYSCAT.length,'بوابة رقمية'],[C.reports||0,'تقريرًا موثقًا'],[S.executed||0,'برنامجًا منفذًا'],[pl.length,'خطط ذكية'],
    [S.communities||0,'مجتمعات مهنية'],[S.practices||0,'ممارسات تعليمية'],[S.participants||0,'مشاركة مسجلة'],[(d.school||{}).staff||0,'منسوبًا ومنسوبة']];
   return {dur:CONFIG.slideSeconds,title:'النواة الرقمية في أرقام',html:`<section class="slide">${sec('النواة الرقمية — مدرسة لبيد بن ربيعة المتوسطة')}
    <div class="hv"><h2 class="r">النواة الرقمية في أرقام</h2><div class="sch"><div class="snx" style="grid-template-rows:1fr 1fr;flex:1">${st.map((x,i)=>`<div class="card r" style="--d:${.2+i*.1}"><span class="num" data-n="${x[0]}">0</span><small>${x[1]}</small></div>`).join('')}</div></div></div></section>`};
 }
 
-const CHS=[['يحدث في لبيد','e','#2fa6c4'],['أسرة لبيد','f','#4a8fe0'],['الخطط','a','#2fae86'],['البرامج','c','#d2ab4e'],['المجتمع','b','#38c595'],['الأنظمة','d','#7aa8a0']];
+const CHS=[['يحدث في لبيد','e','#2fa6c4'],['أسرة لبيد','f','#4a8fe0'],['الخطط','a','#2fae86'],['البرامج','c','#d2ab4e'],['مجتمعات التعلم','b','#38c595'],['البوابات الرقمية','d','#7aa8a0']];
 const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•\s]+/,'').trim()).filter(Boolean);
+function chapterOpener(t,lead,stats,fs){
+  return {dur:CONFIG.slideSeconds-8,title:t,html:`<section class="slide"><div class="sect co">
+   <h1 class="r" style="--d:.2;${fs?'font-size:'+fs+'px;':''}">${t}</h1><p class="lead r" style="--d:.5">${lead}</p>
+   ${stats&&stats.length?`<div class="pn r" style="--d:.8">${stats.map(x=>`<span><b data-n="${x[0]}">0</b>${x[1]}</span>`).join('')}</div>`:''}</div></section>`};
+}
 function plansIntro(pl){
   const T=pl.reduce((a,p)=>a+p.total,0),D=pl.reduce((a,p)=>a+p.done,0),pc=Math.round(100*D/Math.max(1,T));
   return {dur:CONFIG.slideSeconds,title:'الخطط الذكية',html:`<section class="slide"><div class="sect pin">
@@ -771,12 +778,12 @@ const SYSCAT=[
  ['athar','أثر','قياس الأثر وإدارة الاستبانات','استبانات للمتعلم والمعلم وولي الأمر والإدارة والجهة المشرفة، ثم دراسة بتقرير وتوصيات.',['استبانات لخمس فئات','دراسة الأثر','تقرير وتوصيات']],
  ['mirat','مرآة | الملف الشامل','ملف شامل للمتعلم والمعلم','تجمع سجلات المتعلم والمعلم من كل الأنظمة في ملف واحد.',['الملف الشامل','سجلات من كل الأنظمة','تقرير قابل للتوثيق']]];
 function sysCatalog(){
-  return [0,5].map((a,k)=>({dur:CONFIG.slideSeconds+8,title:'أنظمة النواة الرقمية',html:`<section class="slide">${sec('أنظمة النواة الرقمية — '+(k+1)+' من 2')}
-   <div class="hv"><h2 class="r">${k?'بقية أنظمة النواة':'أنظمة النواة الرقمية'}</h2><div class="sc5">${SYSCAT.slice(a,a+5).map((x,i)=>`<div class="card sct r" style="--d:${.15+i*.12}"><div class="emb">${icon(x[0])}</div><h3>${x[1]}</h3><em>${x[2]}</em><p>${x[3]}</p><div class="svc">${x[4].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}</div></div></section>`}));
+  return [0,5].map((a,k)=>({dur:CONFIG.slideSeconds+8,title:'البوابات الرقمية',html:`<section class="slide">${sec('البوابات الرقمية — '+(k+1)+' من 2')}
+   <div class="hv"><h2 class="r">${k?'بقية البوابات الرقمية':'البوابات الرقمية'}</h2><div class="sc5">${SYSCAT.slice(a,a+5).map((x,i)=>`<div class="card sct r" style="--d:${.15+i*.12}"><div class="emb">${icon(x[0])}</div><h3>${x[1]}</h3><em>${x[2]}</em><p>${x[3]}</p><div class="svc">${x[4].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}</div></div></section>`}));
 }
 function systemsOverview(sys){
-  return {dur:CONFIG.slideSeconds,title:'منظومة النواة',html:`<section class="slide">${sec('أنظمة النواة الرقمية — نظرة عامة')}
-   <div class="hv"><h2 class="r">منظومة واحدة تجمع أنظمة المدرسة</h2><div class="so">${sys.map((x,i)=>`<div class="card r" style="--d:${.15+i*.12}"><div class="emb">${icon(x.key)}</div><h3>${x.name}</h3><b data-n="${(x.hero||{}).v||0}">0</b><small>${(x.hero||{}).l||''}</small></div>`).join('')}</div></div></section>`};
+  return {dur:CONFIG.slideSeconds,title:'منظومة النواة',html:`<section class="slide">${sec('البوابات الرقمية — نظرة عامة')}
+   <div class="hv"><h2 class="r">منظومة واحدة تجمع بوابات المدرسة الرقمية</h2><div class="so">${sys.map((x,i)=>`<div class="card r" style="--d:${.15+i*.12}"><div class="emb">${icon(x.key)}</div><h3>${x.name}</h3><b data-n="${(x.hero||{}).v||0}">0</b><small>${(x.hero||{}).l||''}</small></div>`).join('')}</div></div></section>`};
 }
 function upcomingPlans(up,evs){
   const rows=up.map(x=>({n:x.name,s:'now',o:x.owner,e:x.end,p:x.plan}));
@@ -855,11 +862,12 @@ function build(data){
   const te=todayEvents(it);if(te.length)list.push(todaySlide(te));
   const add=x=>{if(x)list.push(...[].concat(x))};
   const pl=data.plans||[],sys=data.systems||[];
-  MK.push(list.length);add(teamSlide(data.team||[]));add(specSlides(data.specialties||[]));
+  MK.push(list.length);add(chapterOpener('أسرة لبيد','قيادة المدرسة ومعلموها وإداريوها، وجوه تصنع الفرق كل يوم',[[(data.school||{}).staff||0,'منسوبًا ومنسوبة'],[(data.school||{}).teachers||0,'معلمًا']]));add(teamSlide(data.team||[]));add(specSlides(data.specialties||[]));
   MK.push(list.length);
   if(pl.length){add(plansIntro(pl));add(planOverview(pl));pl.forEach((p,k)=>{add(planSlide(p,k,k,pl.length));add(latestSlide(p,k,pl.length))});}
   if((data.plansUpcoming||[]).length)add(upcomingPlans(data.plansUpcoming,it.filter(x=>x.type==='upcoming')));
   MK.push(list.length);
+  add(chapterOpener('البرامج','ما نفّذته المدرسة، وما تميّز منها، وما هو قادم',[[data.stats.executed||0,'برنامجًا موثقًا'],[data.stats.participants||0,'مشاركة مسجلة']]));
   const G=[['done','نُفِّذ في لبيد','برامج نفّذتها المدرسة ووثّقتها بالصور','برنامجًا','c'],['featured','الأكثر تميزًا','ممارسات وبرامج متميزة اختارتها المدرسة','برنامجًا','g'],['upcoming','قريبًا في لبيد','برامج وفعاليات قادمة','برنامجًا','e']]
     .map(g=>({k:g[0],name:g[1],lead:g[2],unit:g[3],bg:g[4],items:it.filter(x=>x.type===g[0])})).filter(g=>g.items.length);
   const metas=G.map(g=>g.name);
@@ -867,8 +875,9 @@ function build(data){
   G.forEach((g,gi)=>{const d=sectionSlide({name:g.name,lead:g.lead,unit:g.unit,all:metas},gi,metas.length,g.items.length);list.push(d);
     g.items.forEach((x,k)=>list.push(itemSlide(x,n++,k+1,g.items.length,g.name)))});
   add(leaderGrowth(data.leadGrowth||[],data.growth||{}));add(leaderExec(data.leadExec||[]));
-  MK.push(list.length);add(pcSlide(data.pcx));(data.comms||[]).forEach((c,k,a)=>add(commSlide(c,k,a.length)));reportsSlides(data.prReports).forEach(add);
+  MK.push(list.length);add(chapterOpener('مجتمعات التعلم المهنية','معلمون يتعلمون معًا، ويتبادلون ممارساتهم، ويوثّقون أثر عملهم',[[(data.stats||{}).communities||0,'مجتمعات مهنية'],[(data.stats||{}).practices||0,'ممارسات تعليمية'],[(data.prReports||[]).length,'تقريرًا موثقًا']],150));add(pcSlide(data.pcx));(data.comms||[]).forEach((c,k,a)=>add(commSlide(c,k,a.length)));reportsSlides(data.prReports).forEach(add);
   MK.push(list.length);
+  add(chapterOpener('البوابات الرقمية','بوابات متخصصة تخدم العمل اليومي، حول نواة واحدة للبيانات',[[SYSCAT.length,'بوابة رقمية']]));
   add(sysCatalog());sys.forEach((s,k)=>list.push(systemSlide(s,k,k+1,sys.length)));
   list.forEach((o,i)=>{let c=0;MK.forEach((m,j)=>{if(i>=m)c=j});o.ch=c;if(o.bg!=='photo')o.bg=CHS[c][1]});
   order=list;$('#slides').innerHTML=list.map(x=>x.html).join('');
