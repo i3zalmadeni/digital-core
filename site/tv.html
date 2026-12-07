@@ -340,8 +340,16 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 body.paused #pl::after{content:" ⏸"}
 /* الخطط */
 .sect.pin .ring.big{width:300px;height:300px;margin-bottom:10px}.sect.pin .ring.big b{font-size:80px}
-.sect.co{background:none!important;border:0!important;box-shadow:none!important;align-items:center;text-align:center}.sect.co .pn{justify-content:center}
-.sect.co h1{font-size:190px;line-height:1.05;max-width:1500px}
+.sect.co{align-self:stretch;width:100%;background:none!important;border:0!important;box-shadow:none!important;align-items:center;text-align:center}.sect.co .pn{justify-content:center}
+.coi{align-self:center;position:relative;width:260px;height:260px;display:grid;place-items:center;margin-bottom:26px}
+.coi .ic{width:130px;height:130px;fill:none;stroke:var(--gold-l);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1;animation:coF 4s ease-in-out infinite}
+.coi i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);animation:coP 3.6s ease-out infinite}.coi i:nth-child(2){animation-delay:1.2s}.coi i:nth-child(3){animation-delay:2.4s}
+.cob{align-self:center;height:6px;width:260px;border-radius:6px;background:linear-gradient(90deg,transparent,var(--gold-l),transparent);animation:coB 3s ease-in-out infinite}
+@keyframes coP{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes coF{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes coB{0%,100%{transform:scaleX(.4);opacity:.5}50%{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.coi i,.coi .ic,.cob{animation:none}}
+.sect.co h1{width:100%;text-align:center;font-size:190px;line-height:1.05;max-width:1500px}
 .sect.pin h1{font-size:200px}.pn{display:flex;gap:70px;margin-top:20px}.pn span{font-size:30px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.pn b{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;font-size:100px;color:var(--gold-l);line-height:1}
 .ov8 .plc{border-radius:34px!important}.ov8 .ow{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px}.ov8 .ow .avatar{width:54px;height:54px;font-size:22px;border-width:3px!important}
 .pside{align-items:center;text-align:center;gap:14px}.own{display:flex;align-items:center;gap:20px;text-align:start}.own .avatar{width:130px;height:130px;font-size:52px}.own small{display:block;font-size:20px;color:var(--soft)}.own b{font-size:32px;line-height:1.2}
@@ -480,7 +488,7 @@ const CONFIG = {
   reportUrl:"https://i3zalmadeni.github.io/smart-plans/",   // رابط صفحة التقارير (الباركود للتقارير فقط). إن وُجد حقل url في التقرير يُستخدم بدلًا منه
   logos:{plans:"",pc:"",pr:"",se:"",fb:""},   // روابط شعارات الأنظمة المعتمدة (png/svg). تُترك فارغة فتظهر أيقونة بديلة
   refreshMinutes: 10,     // تحديث البيانات كل 10 دقائق
-  slideSeconds: 30,       // نصف دقيقة بين كل انتقال وآخر
+  slideSeconds: 15,       // نصف دقيقة بين كل انتقال وآخر
   schoolDays: [0,1,2,3,4],
   periods: [              // جدول الحصص (عدّله ليطابق جدول المدرسة)
     {n:"الطابور الصباحي",s:"06:45",e:"07:00",brk:1},
@@ -554,6 +562,8 @@ function todayEvents(items){const n=new Date().toDateString();
 function fmtDate(s){return /^\d{4}-\d\d-\d\d/.test(s||'')?new Date(s).toLocaleDateString(GREG,{day:'numeric',month:'long',year:'numeric'}):(s||'')}
 function initials(n){const p=n.replace(/^(أ\.|د\.|م\.)\s*/,'').trim().split(/\s+/);return (p[0]||'')[0]+(p[1]?(p[1].replace(/^ال/,'')||p[1])[0]:'')}
 const ICON={
+ fam:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14c3 0 6 1.8 6 5"/>',
+ prog:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
  core:'<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/>',
  saas:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
  indibati:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -683,10 +693,10 @@ function schoolSlide(d){
 
 const CHS=[['يحدث في لبيد','e','#2fa6c4'],['أسرة لبيد','f','#4a8fe0'],['الخطط','a','#2fae86'],['البرامج','c','#d2ab4e'],['مجتمعات التعلم','b','#38c595'],['البوابات الرقمية','d','#7aa8a0']];
 const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•\s]+/,'').trim()).filter(Boolean);
-function chapterOpener(t,lead,stats,fs){
-  return {dur:CONFIG.slideSeconds-8,title:t,html:`<section class="slide"><div class="sect co">
-   <h1 class="r" style="--d:.2;${fs?'font-size:'+fs+'px;':''}">${t}</h1><p class="lead r" style="--d:.5">${lead}</p>
-   ${stats&&stats.length?`<div class="pn r" style="--d:.8">${stats.map(x=>`<span><b data-n="${x[0]}">0</b>${x[1]}</span>`).join('')}</div>`:''}</div></section>`};
+function chapterOpener(t,ico,fs){
+  return {dur:CONFIG.slideSeconds,title:t,html:`<section class="slide"><div class="sect co">
+   <div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon(ico)}</div>
+   <h1 class="r" style="--d:.4;${fs?'font-size:'+fs+'px;':''}">${t}</h1><div class="cob r" style="--d:.8"></div></div></section>`};
 }
 function plansIntro(pl){
   const T=pl.reduce((a,p)=>a+p.total,0),D=pl.reduce((a,p)=>a+p.done,0),pc=Math.round(100*D/Math.max(1,T));
@@ -862,12 +872,12 @@ function build(data){
   const te=todayEvents(it);if(te.length)list.push(todaySlide(te));
   const add=x=>{if(x)list.push(...[].concat(x))};
   const pl=data.plans||[],sys=data.systems||[];
-  MK.push(list.length);add(chapterOpener('أسرة لبيد','قيادة المدرسة ومعلموها وإداريوها، وجوه تصنع الفرق كل يوم',[[(data.school||{}).staff||0,'منسوبًا ومنسوبة'],[(data.school||{}).teachers||0,'معلمًا']]));add(teamSlide(data.team||[]));add(specSlides(data.specialties||[]));
+  MK.push(list.length);add(chapterOpener('أسرة لبيد','fam'));add(teamSlide(data.team||[]));add(specSlides(data.specialties||[]));
   MK.push(list.length);
   if(pl.length){add(plansIntro(pl));add(planOverview(pl));pl.forEach((p,k)=>{add(planSlide(p,k,k,pl.length));add(latestSlide(p,k,pl.length))});}
   if((data.plansUpcoming||[]).length)add(upcomingPlans(data.plansUpcoming,it.filter(x=>x.type==='upcoming')));
   MK.push(list.length);
-  add(chapterOpener('البرامج','ما نفّذته المدرسة، وما تميّز منها، وما هو قادم',[[data.stats.executed||0,'برنامجًا موثقًا'],[data.stats.participants||0,'مشاركة مسجلة']]));
+  add(chapterOpener('البرامج','prog'));
   const G=[['done','نُفِّذ في لبيد','برامج نفّذتها المدرسة ووثّقتها بالصور','برنامجًا','c'],['featured','الأكثر تميزًا','ممارسات وبرامج متميزة اختارتها المدرسة','برنامجًا','g'],['upcoming','قريبًا في لبيد','برامج وفعاليات قادمة','برنامجًا','e']]
     .map(g=>({k:g[0],name:g[1],lead:g[2],unit:g[3],bg:g[4],items:it.filter(x=>x.type===g[0])})).filter(g=>g.items.length);
   const metas=G.map(g=>g.name);
@@ -875,9 +885,9 @@ function build(data){
   G.forEach((g,gi)=>{const d=sectionSlide({name:g.name,lead:g.lead,unit:g.unit,all:metas},gi,metas.length,g.items.length);list.push(d);
     g.items.forEach((x,k)=>list.push(itemSlide(x,n++,k+1,g.items.length,g.name)))});
   add(leaderGrowth(data.leadGrowth||[],data.growth||{}));add(leaderExec(data.leadExec||[]));
-  MK.push(list.length);add(chapterOpener('مجتمعات التعلم المهنية','معلمون يتعلمون معًا، ويتبادلون ممارساتهم، ويوثّقون أثر عملهم',[[(data.stats||{}).communities||0,'مجتمعات مهنية'],[(data.stats||{}).practices||0,'ممارسات تعليمية'],[(data.prReports||[]).length,'تقريرًا موثقًا']],150));add(pcSlide(data.pcx));(data.comms||[]).forEach((c,k,a)=>add(commSlide(c,k,a.length)));reportsSlides(data.prReports).forEach(add);
+  MK.push(list.length);add(chapterOpener('مجتمعات التعلم المهنية','pc',150));add(pcSlide(data.pcx));(data.comms||[]).forEach((c,k,a)=>add(commSlide(c,k,a.length)));reportsSlides(data.prReports).forEach(add);
   MK.push(list.length);
-  add(chapterOpener('البوابات الرقمية','بوابات متخصصة تخدم العمل اليومي، حول نواة واحدة للبيانات',[[SYSCAT.length,'بوابة رقمية']]));
+  add(chapterOpener('البوابات الرقمية','core'));
   add(sysCatalog());sys.forEach((s,k)=>list.push(systemSlide(s,k,k+1,sys.length)));
   list.forEach((o,i)=>{let c=0;MK.forEach((m,j)=>{if(i>=m)c=j});o.ch=c;if(o.bg!=='photo')o.bg=CHS[c][1]});
   order=list;$('#slides').innerHTML=list.map(x=>x.html).join('');
@@ -912,12 +922,12 @@ function show(i){
   s.querySelectorAll('.ar').forEach(l=>{l.style.opacity=0;setTimeout(()=>l.style.opacity=1,3200)});
   s.querySelectorAll('.dt2').forEach((g,j)=>{g.style.opacity=0;setTimeout(()=>g.style.opacity=1,2000+j*500)});
   s.querySelectorAll('.rf').forEach(c=>{c.style.strokeDashoffset=1;setTimeout(()=>c.style.strokeDashoffset=1-c.dataset.p/100,1600)});
-  const dots=$('#dots');dots.style.setProperty('--dur',o.dur+'s');
+  const dots=$('#dots');dots.style.setProperty('--dur',CONFIG.slideSeconds+'s');
   [...dots.children].forEach((d,j)=>{d.className=j<cur?'done':j===cur?'cur':'';if(j===cur){d.style.animation='none';void d.offsetWidth;d.style.animation=''}});
   $('#prog').style.width=((cur+1)/slides.length*100)+'%';$('#cnt').textContent=`${cur+1} / ${slides.length}`;
   const qb=$('#qr'),qu=s.dataset.qr;if(qu){qb.innerHTML=QR.svg(qu)+`<div class="qt"><b>امسح لقراءة التقرير</b></div>`;qb.hidden=false}else qb.hidden=true;
   paintCoord();paintRail();const nx=order[(cur+1)%order.length];$('#next').innerHTML=`التالي: <b>${nx.title}</b>`;
-  if(!paused)timer=setTimeout(()=>show(cur+1),o.dur*1000);
+  if(!paused)timer=setTimeout(()=>show(cur+1),CONFIG.slideSeconds*1000);
 }
 
 /* ===================== البيانات والتحديث ===================== */
