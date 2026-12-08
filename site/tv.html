@@ -488,6 +488,7 @@ const CONFIG = {
   reportUrl:"https://i3zalmadeni.github.io/smart-plans/",   // رابط صفحة التقارير (الباركود للتقارير فقط). إن وُجد حقل url في التقرير يُستخدم بدلًا منه
   logos:{plans:"",pc:"",pr:"",se:"",fb:""},   // روابط شعارات الأنظمة المعتمدة (png/svg). تُترك فارغة فتظهر أيقونة بديلة
   refreshMinutes: 10,     // تحديث البيانات كل 10 دقائق
+  safeArea: 0.94,         // هامش أمان لشاشات التلفاز (Overscan): 0.94 يترك نحو 3٪ من كل جانب. غيّره من الرابط: ?safe=0.9
   slideSeconds: 15,       // نصف دقيقة بين كل انتقال وآخر
   schoolDays: [0,1,2,3,4],
   periods: [              // جدول الحصص (عدّله ليطابق جدول المدرسة)
@@ -948,7 +949,7 @@ async function load(){
 async function refresh(){const d=await load();if(d){if(!slides.length){build(d);show(0)}else pending=d}}
 
 /* ===================== الشاشة والساعة ===================== */
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+function fit(){const q=new URLSearchParams(location.search).get('safe'),k=q?Math.min(1,Math.max(.8,+q)):CONFIG.safeArea;const s=Math.min(innerWidth/1920,innerHeight/1080)*k;$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 function tick(){const n=new Date();$('#tm').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   $('#dt').textContent=n.toLocaleDateString(GREG,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
