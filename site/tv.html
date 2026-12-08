@@ -425,6 +425,11 @@ body.paused #pl::after{content:" ⏸"}
 .ov4 .plc{padding:24px 18px!important;gap:12px!important}.ov4 .ring{width:150px!important;height:150px!important}.ov4 .ring b{font-size:40px!important}
 .ov4 h3{font-size:30px!important;min-height:2.5em}.ov4 .ow{font-size:22px!important}.ov4 .ow .avatar{width:56px!important;height:56px!important;font-size:22px!important}
 .ov4 .cn{font-size:22px!important}.ov4 .cn b{font-size:34px!important}
+.cd{position:absolute;top:16px;inset-inline-end:430px;z-index:20;width:68px;height:68px;border-radius:50%;background:rgba(8,18,28,.55);display:grid;place-items:center}
+.cd svg{position:absolute;inset:4px;width:60px;height:60px;transform:rotate(90deg) scaleX(-1)}.cd .cb{fill:none;stroke:rgba(255,255,255,.18);stroke-width:5}
+.cd .cf{fill:none;stroke:var(--gold-l);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.cd b{position:relative;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.next{background:rgba(8,18,28,.55);padding:8px 20px!important;width:320px;box-sizing:border-box;border-radius:26px!important;bottom:20px!important;font-size:17px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -434,6 +439,7 @@ body.paused #pl::after{content:" ⏸"}
   <canvas id="net" width="1920" height="1080"></canvas>
   <div id="prog"></div>
   <div class="brand"><div class="lg"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiA+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJmZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4YTRhYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBjNmY4MiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxjaXJjbGUgY3g9IjgwIiBjeT0iODAiIHI9Ijc2IiBmaWxsPSIjZmZmIi8+PGcgPjxjaXJjbGUgY3g9IjgwIiBjeT0iODAiIHI9IjYyIiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZmEzOWEiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSIwLjEgMTAuOCIvPjwvZz48Y2lyY2xlIGN4PSI4MCIgY3k9IjgwIiByPSI0MiIgZmlsbD0idXJsKCNmZykiLz48dGV4dCB4PSI4MCIgeT0iMTAxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVGFqYXdhbCxUYWhvbWEsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI3MCIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiI+2YY8L3RleHQ+PGcgPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTYiIHI9IjgiIGZpbGw9IiNmMGIzNGEiLz48Y2lyY2xlIGN4PSIyNC42IiBjeT0iMTEyIiByPSI4IiBmaWxsPSIjZTA5NTVhIi8+PGNpcmNsZSBjeD0iMTM1LjQiIGN5PSIxMTIiIHI9IjgiIGZpbGw9IiM0ZmEzOWEiLz48L2c+PC9zdmc+" alt=""></div><div><h3>يحدث في لبيد</h3><p>لبيد تتحرك، وإنجازاتها تُرى</p></div><div class="org"><b>وزارة التعليم</b>النواة الرقمية</div></div>
+  <div class="cd" id="cd"><svg viewBox="0 0 60 60"><circle class="cb" cx="30" cy="30" r="25"/><circle class="cf" id="cdf" cx="30" cy="30" r="25" pathLength="1"/></svg><b id="cdn">15</b></div>
   <div class="per" id="per"><b>—</b><span></span><i></i></div>
   <div class="clk"><b id="tm">--:--</b><span id="dt"></span></div>
   <div id="live"></div>
@@ -931,6 +937,10 @@ function paintRail(){
   r.innerHTML=used.map((k,j)=>`<div class="rs ${k===c?'cu':''}" data-k="${k}"${k===c?` style="background:${CHS[k][2]}"`:''}><em>${ar(j+1)}</em><span>${CHS[k][0]}</span>${k===c?`<i style="height:${pos*100}%"></i>`:''}</div>`).join('');
 }
 function countUp(el){const to=parseFloat(el.dataset.n),t0=performance.now(),D=3500;if(isNaN(to))return;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})(t0)}
+let cdI=null,cdL=15;
+function cdPaint(){$('#cdn').textContent=String(cdL);$('#cdf').style.strokeDashoffset=1-cdL/CONFIG.slideSeconds}
+function cdStart(){clearInterval(cdI);cdL=CONFIG.slideSeconds;const f=$('#cdf');f.style.transition='none';cdPaint();void f.getBoundingClientRect();f.style.transition='';
+  cdI=setInterval(()=>{if(paused)return;cdL=Math.max(1,cdL-1);cdPaint()},1000)}
 function show(i){
   clearTimeout(timer);
   if(pending){build(pending);pending=null;i=0;cur=-1}
@@ -948,7 +958,7 @@ function show(i){
   [...dots.children].forEach((d,j)=>{d.className=j<cur?'done':j===cur?'cur':'';if(j===cur){d.style.animation='none';void d.offsetWidth;d.style.animation=''}});
   $('#prog').style.width=((cur+1)/slides.length*100)+'%';$('#cnt').textContent=`${cur+1} / ${slides.length}`;
   const qb=$('#qr'),qu=s.dataset.qr;if(qu){qb.innerHTML=QR.svg(qu)+`<div class="qt"><b>امسح لقراءة التقرير</b></div>`;qb.hidden=false}else qb.hidden=true;
-  paintCoord();paintRail();const nx=order[(cur+1)%order.length];$('#next').innerHTML=`التالي: <b>${nx.title}</b>`;
+  cdStart();paintCoord();paintRail();const nx=order[(cur+1)%order.length];$('#next').innerHTML=`التالي: <b>${nx.title}</b>`;
   if(!paused)timer=setTimeout(()=>show(cur+1),CONFIG.slideSeconds*1000);
 }
 
