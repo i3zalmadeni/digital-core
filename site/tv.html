@@ -421,6 +421,10 @@ body.paused #pl::after{content:" ⏸"}
 .ov8 h3{font-size:25px;min-height:2.3em;line-height:1.2}
 .ov8 .ow{font-size:18px}.ov8 .ow .avatar{width:42px;height:42px;font-size:18px}
 .ov8 .cn{font-size:18px;gap:18px}.ov8 .cn b{font-size:26px}
+.ov4{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:auto!important;grid-auto-rows:auto!important;align-content:center;max-height:640px}
+.ov4 .plc{padding:24px 18px!important;gap:12px!important}.ov4 .ring{width:150px!important;height:150px!important}.ov4 .ring b{font-size:40px!important}
+.ov4 h3{font-size:30px!important;min-height:2.5em}.ov4 .ow{font-size:22px!important}.ov4 .ow .avatar{width:56px!important;height:56px!important;font-size:22px!important}
+.ov4 .cn{font-size:22px!important}.ov4 .cn b{font-size:34px!important}
 </style>
 </head>
 <body>
@@ -721,12 +725,15 @@ function plansIntro(pl){
    <div class="pn r" style="--d:.9"><span><b data-n="${pl.length}">0</b>خطط</span><span><b data-n="${T}">0</b>برنامجًا</span><span><b data-n="${D}">0</b>منفّذ وموثّق</span></div></div></section>`};
 }
 function planOverview(pl){
-  return {dur:CONFIG.slideSeconds,title:'خطط المدرسة',html:`<section class="slide">${sec('الخطط الذكية — نظرة على الخطط')}
-   <div class="hv"><h2 class="r">خطط المدرسة ودرجة تنفيذها</h2><div class="ov8">${pl.map((p,i)=>`<div class="card plc r" style="--d:${.15+i*.1}">
+  pl=pl.filter(p=>p.total>0);const per=4,pages=Math.max(1,Math.ceil(pl.length/per)),out=[];
+  for(let k=0;k<pages;k++){const part=pl.slice(k*per,k*per+per);
+  out.push({dur:CONFIG.slideSeconds,title:'خطط المدرسة',html:`<section class="slide">${sec('الخطط الذكية — نظرة على الخطط'+(pages>1?' ('+ar(k+1)+'/'+ar(pages)+')':''))}
+   <div class="hv"><h2 class="r">خطط المدرسة ودرجة تنفيذها</h2><div class="ov8 ov4">${part.map((p,i)=>`<div class="card plc r" style="--d:${.15+i*.1}">
     <div class="ring"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="50"/><circle class="rf" cx="60" cy="60" r="50" pathLength="1" data-p="${p.pct}"/></svg><b>${ar(p.pct)}٪</b></div>
     <h3>${p.name}</h3><div class="ow">${avatar({name:p.owner||'—',photo:p.ownerPhoto})}<span>${p.owner||'—'}</span></div>
     <div class="cn"><span><b>${ar(p.done)}</b> منفّذ</span><span><b>${ar(p.total)}</b> برنامجًا</span></div>
-    <div class="seg">${(p.programs||[]).map(x=>`<i class="${x.st}"></i>`).join('')}</div></div>`).join('')}</div></div></section>`};
+    <div class="seg">${(p.programs||[]).map(x=>`<i class="${x.st}"></i>`).join('')}</div></div>`).join('')}</div></div></section>`});}
+  return out;
 }
 function planSlide(p,i,k,n){
   const pr=p.programs||[],cnt=s=>pr.filter(x=>x.st===s).length,rows=Math.max(9,Math.ceil(pr.length/2)),dense=pr.length>18;
@@ -889,7 +896,7 @@ function build(data){
   const pl=data.plans||[],sys=data.systems||[];
   MK.push(list.length);add(chapterOpener('أسرة لبيد','fam'));add(teamSlide(data.team||[]));add(specSlides(data.specialties||[]));
   MK.push(list.length);
-  if(pl.length){add(plansIntro(pl));add(planOverview(pl));pl.forEach((p,k)=>{add(planSlide(p,k,k,pl.length));add(latestSlide(p,k,pl.length))});}
+  if(pl.length){add(plansIntro(pl));add(planOverview(pl));pl.filter(p=>p.total>0).forEach((p,k,a)=>{add(planSlide(p,k,k,a.length));add(latestSlide(p,k,a.length))});}
   if((data.plansUpcoming||[]).length)add(upcomingPlans(data.plansUpcoming,it.filter(x=>x.type==='upcoming')));
   MK.push(list.length);
   add(chapterOpener('البرامج','prog'));
