@@ -24,6 +24,7 @@ input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}.tabs button{border-radius:99px;white-space:nowrap}.tabs button.on{background:#0f8a94;border-color:#0f8a94;color:#fff}
 .n{display:block;width:100%;text-align:right;border-inline-start:5px solid #cfe0e6;margin-bottom:8px;font-weight:400}
 .n.un{border-inline-start-color:#f0a52e;background:#fffaf0}.n b,.n span{display:block}.n small{color:#71859a}
+.ack{margin:-2px 0 12px}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:#fff;border:1px solid #e2edf1;border-radius:12px;padding:11px;text-align:center;text-decoration:none;color:#0d2b45;font-weight:700}
 </style>
 </head>
@@ -74,17 +75,23 @@ input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
     var sys = rows.map(function (r) { return r.system; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     $("tabs").innerHTML = sys.length > 1 ? [""].concat(sys).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === filter ? "on" : "") + '">' + esc(s ? SYS[s] || s : "الكل") + "</button>"; }).join("") : "";
     var L = rows.filter(function (r) { return !filter || r.system === filter; });
-    $("list").innerHTML = L.length ? L.map(function (r) { return '<button type="button" class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span></button>"; }).join("") : '<div class="card mute">لا إشعارات بعد.</div>';
+    $("list").innerHTML = L.length ? L.map(function (r) { return '<button type="button" class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span></button>" + (r.needs_ack ? (r.ack_at ? '<p class="mute ack">✅ أكّدت الاطلاع، ووصل المذكِّر إشعار بذلك</p>' : '<button type="button" class="pri ack" data-ack="' + r.id + '">تم الاطلاع</button>') : ""); }).join("") : '<div class="card mute">لا إشعارات بعد.</div>';
     $("all").hidden = !rows.some(function (r) { return !r.read_at; });
   }
   async function load() {
-    var r = await sb.from("lb_notifications").select("id,system,title,body,url,created_at,read_at").order("created_at", { ascending: false }).limit(50);
+    var r = await sb.from("lb_notifications").select("id,system,title,body,url,created_at,read_at,needs_ack,ack_at").order("created_at", { ascending: false }).limit(50);
     if (r.error) { $("msg").textContent = "تعذر تحميل الإشعارات."; return; }
     rows = r.data; draw();
   }
   var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return id ? q.eq("id", id) : q; };
   $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; draw(); } };
   $("list").onclick = async function (e) {
+    var a = e.target.closest("[data-ack]");
+    if (a) {
+      a.disabled = true; var r = await sb.from("lb_notifications").update({ ack_at: new Date().toISOString() }).eq("id", a.dataset.ack);
+      if (r.error) { a.disabled = false; $("msg").textContent = "تعذر تأكيد الاطلاع."; } else load();
+      return;
+    }
     var b = e.target.closest("[data-id]"); if (!b) return;
     var n = rows.find(function (r) { return String(r.id) === b.dataset.id; });
     await read(n.id); n.read_at = n.read_at || new Date().toISOString(); draw();
