@@ -430,6 +430,8 @@ body.paused #pl::after{content:" ⏸"}
 .cd .cf{fill:none;stroke:var(--gold-l);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
 .cd b{position:relative;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
 .next{background:rgba(8,18,28,.55);padding:8px 20px!important;width:320px;box-sizing:border-box;border-radius:26px!important;bottom:20px!important;font-size:17px;line-height:1.3}
+.gal{height:380px}.pol.big{left:170px!important;top:30px!important;width:420px;height:280px;--r:-3deg;z-index:2}
+.pol.sm{width:210px;height:150px;padding:7px 7px 22px}.pol.sm:nth-child(2){left:400px!important;top:200px!important;--r:5deg;z-index:3}.pol.sm:nth-child(3){left:40px!important;top:225px!important;--r:-5deg;z-index:3}
 </style>
 </head>
 <body>
@@ -513,7 +515,7 @@ const CONFIG = {
   logos:{plans:"",pc:"",pr:"",se:"",fb:""},   // روابط شعارات الأنظمة المعتمدة (png/svg). تُترك فارغة فتظهر أيقونة بديلة
   refreshMinutes: 10,     // تحديث البيانات كل 10 دقائق
   safeArea: 1,            // 1 = ملء الشاشة كاملة. لشاشات تقصّ الأطراف (Overscan) استخدم الرابط: tv.html?safe=0.95
-  slideSeconds: 15,       // نصف دقيقة بين كل انتقال وآخر
+  slideSeconds: 10,       // نصف دقيقة بين كل انتقال وآخر
   schoolDays: [0,1,2,3,4],
   periods: [              // جدول الحصص (عدّله ليطابق جدول المدرسة)
     {n:"الطابور الصباحي",s:"06:45",e:"07:00",brk:1},
@@ -666,7 +668,7 @@ function itemSlide(it,i,idx,total,secName){
   const lb=it.type==='upcoming'?'يقدّمه':it.type==='featured'?'صاحب الممارسة':'نفّذه';
   const cover=(it.images&&it.images[0])||scene(i+1,it.type,0);
   const rg=it.type==='upcoming'?evRange(it):null,dat=rg?` data-s="${iso(rg.s)}" data-e="${iso(rg.e)}" data-up="1"`:'';
-  const gal=(it.images||[]).slice(1,4).map((u,k)=>`<div class="pol" style="--k:${k}"><i data-src="${u}" data-fb="${scene(i+2+k,it.type,1)}" style="background-image:url('${u}')"></i></div>`).join('');
+  const gal=`<div class="pol big" style="--k:0"><i data-src="${cover}" data-fb="${scene(i+1,it.type,0)}" style="background-image:url('${cover}')"></i></div>`+(it.images||[]).slice(1,3).map((u,k)=>`<div class="pol sm" style="--k:${k+1}"><i data-src="${u}" data-fb="${scene(i+2+k,it.type,1)}" style="background-image:url('${u}')"></i></div>`).join('');
   const mets=(it.metrics||[]).map(([k,v])=>`<div class="card r" style="--d:1"><small>${k}</small><span class="num" data-n="${v}">0</span></div>`).join('');
   let dc;
   if(it.type==='upcoming'){const f=fmtUpcoming(it.date);dc=`<div class="card dc r" style="--d:1.2"><div class="d">${f.d}</div><div class="m">${f.m}</div><div class="t">${f.t}</div><small>${it.place||''}</small></div>`}
