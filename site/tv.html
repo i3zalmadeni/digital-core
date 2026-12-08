@@ -457,6 +457,8 @@ body.paused #pl::after{content:" ⏸"}
   <div id="demo" hidden></div><div class="next" id="next"></div>
 </div>
 <script>
+try{const q=new URLSearchParams(location.search);if(!q.get("desktop")&&innerWidth<900&&innerHeight>innerWidth)location.replace("tv-mobile.html"+location.search)}catch(e){}
+
 /* ===== مولّد QR مدمج ===== */
 const QR=(()=>{
 const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24],BLK=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9];
