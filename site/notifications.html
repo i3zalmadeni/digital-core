@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إشعارات لبيد</title>
+<meta name="theme-color" content="#0d465c">
+<link rel="manifest" href="notifications.webmanifest"><link rel="apple-touch-icon" href="assets/lb-touch.png"><link rel="icon" href="assets/lb-192.png">
+<meta name="apple-mobile-web-app-title" content="إشعارات لبيد">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f5fafb;color:#0d2b45;font:15px/1.7 -apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:40px}
+header{background:#0d465c;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;border-bottom:4px solid #f6c25e}
+.w{max-width:620px;margin:0 auto}header .w{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.25rem}h2{font-size:1rem;margin:20px 0 10px}
+main{padding:16px}
+.card{background:#fff;border:1px solid #e2edf1;border-radius:16px;padding:14px;margin-bottom:12px}
+button,input{font:inherit;border-radius:12px;padding:9px 14px}
+button{border:1px solid #cfe0e6;background:#fff;color:#0d2b45;font-weight:700;cursor:pointer}
+button.pri{background:#0f8a94;border-color:#0f8a94;color:#fff}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);padding:5px 12px;font-size:.85rem}
+input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
+.me{display:flex;gap:12px;align-items:center}.av{width:62px;height:62px;border-radius:50%;background:#e3f1f3 center/cover;display:grid;place-items:center;font-weight:800;font-size:1.4rem;flex:none}
+.me b{font-size:1.1rem}.me div div,.mute{color:#71859a}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}.tabs button{border-radius:99px;white-space:nowrap}.tabs button.on{background:#0f8a94;border-color:#0f8a94;color:#fff}
+.n{display:block;width:100%;text-align:right;border-inline-start:5px solid #cfe0e6;margin-bottom:8px;font-weight:400}
+.n.un{border-inline-start-color:#f0a52e;background:#fffaf0}.n b,.n span{display:block}.n small{color:#71859a}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:#fff;border:1px solid #e2edf1;border-radius:12px;padding:11px;text-align:center;text-decoration:none;color:#0d2b45;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>إشعارات لبيد</h1><button id="out" type="button" hidden>خروج</button></div></header>
+<main class="w">
+<form id="login" class="card" hidden><p>سجّل دخولك بحسابك المعتمد.</p><input id="u" autocomplete="username" autocapitalize="off" placeholder="المعرّف" required><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button class="pri">دخول</button></form>
+<div id="app" hidden>
+  <div class="card me" id="me"></div>
+  <div class="card" id="act" hidden><span id="actT"></span> <button class="pri" id="on" type="button" hidden>تفعيل</button></div>
+  <h2>الإشعارات</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <button id="all" type="button" hidden>تعليم الكل كمقروء</button>
+  <h2>الأنظمة</h2>
+  <nav class="links">
+    <a href="/smart-plans/">الخطط الذكية</a><a href="/qiyami/">قيمي</a><a href="/indibati/">انضباطي</a><a href="/teachers-community/">المجتمع المهني</a>
+    <a href="/facility-booking/">احجز مرفق</a><a href="/self-evaluation/">التقويم المدرسي</a><a href="/athar/">أثر</a><a href="/report/">مرآة</a>
+    <a href="/digital-core/dashboard.html">النواة الرقمية</a>
+  </nav>
+</div>
+<p id="msg" role="status" class="mute"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script>
+(function () {
+  var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية" };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var rows = [], filter = "", reg = null, key = null;
+  var call = async function (body) { var r = await sb.functions.invoke("sp-push", { body: body }); if (r.error) throw r.error; return r.data; };
+  var bytes = function (s) { var b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); };
+  var when = function (t) { return new Date(t).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); };
+
+  async function profile(uid) {
+    var m = (await sb.from("staff_members").select("id,full_name,specialty,department,job_titles(name_ar),staff_categories(name_ar)").eq("user_id", uid).maybeSingle()).data;
+    if (!m) { $("me").innerHTML = '<span class="mute">لا يوجد ملف منسوب مرتبط بهذا الحساب.</span>'; return; }
+    var a = (await sb.from("pc_profiles").select("avatar_path").eq("staff_id", m.id).maybeSingle()).data;
+    var line = [m.job_titles && m.job_titles.name_ar, m.specialty, m.department, m.staff_categories && m.staff_categories.name_ar].filter(Boolean);
+    $("me").innerHTML = '<span class="av">' + (a && a.avatar_path ? "" : esc((m.full_name || "").charAt(0))) + "</span><div><b>" + esc(m.full_name) + "</b><div>" + esc(line.join(" · ")) + "</div></div>";
+    if (a && a.avatar_path) $("me").querySelector(".av").style.backgroundImage = 'url("' + sb.storage.from("pc-avatars").getPublicUrl(a.avatar_path).data.publicUrl + '")';
+  }
+  function draw() {
+    var sys = rows.map(function (r) { return r.system; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    $("tabs").innerHTML = sys.length > 1 ? [""].concat(sys).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === filter ? "on" : "") + '">' + esc(s ? SYS[s] || s : "الكل") + "</button>"; }).join("") : "";
+    var L = rows.filter(function (r) { return !filter || r.system === filter; });
+    $("list").innerHTML = L.length ? L.map(function (r) { return '<button type="button" class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span></button>"; }).join("") : '<div class="card mute">لا إشعارات بعد.</div>';
+    $("all").hidden = !rows.some(function (r) { return !r.read_at; });
+  }
+  async function load() {
+    var r = await sb.from("lb_notifications").select("id,system,title,body,url,created_at,read_at").order("created_at", { ascending: false }).limit(50);
+    if (r.error) { $("msg").textContent = "تعذر تحميل الإشعارات."; return; }
+    rows = r.data; draw();
+  }
+  var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return id ? q.eq("id", id) : q; };
+  $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; draw(); } };
+  $("list").onclick = async function (e) {
+    var b = e.target.closest("[data-id]"); if (!b) return;
+    var n = rows.find(function (r) { return String(r.id) === b.dataset.id; });
+    await read(n.id); n.read_at = n.read_at || new Date().toISOString(); draw();
+    var u = new URL(n.url, location.origin); if (u.origin === location.origin) location.href = u.href;
+  };
+  $("all").onclick = async function () { await read(); load(); };
+
+  async function device() {
+    var box = $("act"), t = $("actT"), on = $("on"); box.hidden = false; on.hidden = true;
+    if (ios && !installed) { t.textContent = "لتصلك الإشعارات: افتح الصفحة في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتحها من الأيقونة."; return; }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !window.Notification) { t.textContent = "هذا المتصفح لا يدعم الإشعارات."; return; }
+    if (Notification.permission === "denied") { t.textContent = "الإشعارات محظورة. فعّلها من إعدادات الجهاز."; return; }
+    try {
+      await navigator.serviceWorker.register("lb-sw.js"); reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (sub && Notification.permission === "granted") { await call({ action: "subscribe", subscription: sub.toJSON() }); t.textContent = "الإشعارات مفعّلة على هذا الجهاز ✅"; return; }
+      key = (await call({ action: "key" })).key; t.textContent = "فعّل الإشعارات على هذا الجهاز:"; on.hidden = false;
+    } catch (e) { t.textContent = "تعذر تجهيز الإشعارات. حدّث الصفحة."; }
+  }
+  $("on").onclick = async function () {
+    try {
+      if ((await Notification.requestPermission()) !== "granted") { $("actT").textContent = "لم يُسمح بالإشعارات."; return; }
+      var s = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) }));
+      await call({ action: "subscribe", subscription: s.toJSON() }); $("actT").textContent = "الإشعارات مفعّلة على هذا الجهاز ✅"; $("on").hidden = true;
+    } catch (e) { $("actT").textContent = "تعذر التفعيل. حدّث الصفحة وحاول مرة أخرى."; }
+  };
+  async function show() {
+    var s = (await sb.auth.getSession()).data.session;
+    $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = !s;
+    if (s) { profile(s.user.id); load(); device(); }
+  }
+  $("login").onsubmit = async function (e) {
+    e.preventDefault(); var v = $("u").value.trim().toLowerCase(); $("msg").textContent = "جارٍ الدخول…";
+    var r = await sb.auth.signInWithPassword({ email: v.indexOf("@") >= 0 ? v : v + "@" + window.LOGIN_DOMAIN, password: $("p").value });
+    $("msg").textContent = r.error ? "المعرّف أو كلمة المرور غير صحيحة." : ""; if (!r.error) show();
+  };
+  $("out").onclick = async function () {
+    try { var s = reg && (await reg.pushManager.getSubscription()); if (s) { await call({ action: "unsubscribe", subscription: s.toJSON() }); await s.unsubscribe(); } } catch (e) {}
+    await sb.auth.signOut(); location.reload();
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden) load(); });
+  show();
+})();
+</script>
+</body>
+</html>
