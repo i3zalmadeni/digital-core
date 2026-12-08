@@ -23,7 +23,7 @@ body{font-family:Tajawal,system-ui,sans-serif;color:#fff;line-height:1.55;backgr
 .top{position:fixed;top:calc(26px + env(safe-area-inset-top));inset-inline:0;z-index:20;display:flex;align-items:center;gap:10px;padding:6px 14px;pointer-events:none}
 .top img{width:34px;height:34px;border-radius:50%;background:#fff}.top b{font-size:15px}.top small{display:block;font-size:11px;color:var(--gold)}
 .clk{margin-inline-start:auto;text-align:end;line-height:1.1}.clk b{font-size:18px;display:block}.clk span{font-size:10.5px;color:var(--soft)}
-.pg{position:absolute;inset:0;opacity:0;pointer-events:none;transform:scale(.96);transition:opacity .35s,transform .35s;overflow-y:auto;scrollbar-width:none;padding:calc(92px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:12px}.pg::-webkit-scrollbar{display:none}.pg.cur{opacity:1;transform:none;pointer-events:auto}.pg>*{flex:none}
+.pg{position:absolute;inset:0;visibility:hidden;pointer-events:none;overflow-y:auto;scrollbar-width:none;padding:calc(92px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:12px}.pg::-webkit-scrollbar{display:none}.pg.cur{visibility:visible;pointer-events:auto;z-index:2}.pg.out{visibility:visible;z-index:1}.pg>*{flex:none}
 .pg.top0{justify-content:flex-start}
 .r{opacity:0;transform:translateY(34px)}.in .r{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0)*1s)}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -71,6 +71,20 @@ h2{font-size:26px;font-weight:700;line-height:1.25}h2.big{font-size:30px}
 #ph{position:fixed;inset-inline:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;text-align:center;font-size:11px;color:rgba(255,255,255,.55);pointer-events:none}
 .app{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,calc(100dvh*.5));transform:translateX(-50%);overflow:hidden}
 html{background:#021b22}
+
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 0 .18em;margin-inline-end:.22em}.w>span{display:inline-block;transform:translateY(115%)}.in .w>span{animation:wup .85s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.3s + var(--i)*.08s)}@keyframes wup{to{transform:none}}
+#sc.n .cur{animation:wN .65s cubic-bezier(.7,0,.2,1)}#sc.p .cur{animation:wP .65s cubic-bezier(.7,0,.2,1)}#sc.c .cur{animation:wC .9s cubic-bezier(.6,0,.2,1)}
+@keyframes wN{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}@keyframes wP{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes wC{from{clip-path:circle(0% at 50% 62%)}to{clip-path:circle(150% at 50% 62%)}}
+#sc.n .out{animation:oN .65s cubic-bezier(.7,0,.2,1) forwards}#sc.p .out{animation:oP .65s cubic-bezier(.7,0,.2,1) forwards}#sc.c .out{animation:oC .9s forwards}
+@keyframes oN{to{transform:translateX(-18%) scale(.94);filter:brightness(.4)}}@keyframes oP{to{transform:translateX(18%) scale(.94);filter:brightness(.4)}}@keyframes oC{to{transform:scale(1.06);filter:brightness(.3)}}
+.pg.ph{padding:0 20px calc(54px + env(safe-area-inset-bottom));justify-content:flex-end;gap:10px;overflow:hidden}
+.ph .photo{position:absolute;inset:-4%;background:linear-gradient(135deg,#1f7a5a,#0d3a2c) center/cover;z-index:-2}.ph.cur .photo{animation:kb 14s ease-out forwards}.ph:nth-child(even).cur .photo{animation-name:kb2}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16) translate(2%,-1.5%)}}@keyframes kb2{from{transform:scale(1.16)}to{transform:scale(1.02) translate(-2%,1%)}}
+.ph .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.55),transparent 22%,transparent 38%,rgba(0,0,0,.88) 86%)}
+.ph h2{font-family:Lalezar,Tajawal;font-weight:400;font-size:38px;line-height:1.12;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.ph .cap{display:flex;align-items:center;gap:12px}.ph .cap .av{width:54px;height:54px;border-width:3px}.ph .cap small{display:block;color:var(--gold-l);font-size:12px}.ph .cap b{font-size:17px}
+.ph .desc{-webkit-line-clamp:3;font-size:14px}.ph .quote{font-size:16px;line-height:1.5;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+#fo{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;font-size:11px;color:rgba(255,255,255,.7);letter-spacing:.06em;pointer-events:none}
 </style>
 </head>
 <body>
@@ -79,7 +93,7 @@ html{background:#021b22}
 <canvas id="net"></canvas>
 <div class="top"><img id="lg" alt=""><div><b>يحدث في لبيد</b><small id="chs">لبيد تتحرك، وإنجازاتها تُرى</small></div><div class="clk"><b id="tm">--:--</b><span id="dt"></span></div></div>
 <div id="sc"></div>
-<div id="seg"></div><div id="ph">اضغط يسارًا للتالي · يمينًا للسابق · اسحب للأعلى للقسم التالي</div>
+<div id="seg"></div><div id="fo"></div><div id="ph">اضغط يسارًا للتالي · يمينًا للسابق · اسحب للأعلى للقسم التالي</div>
 <div class="demo" id="demo" hidden></div>
 </div>
 <script>
@@ -160,9 +174,16 @@ function clock(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),T=s=>{const
 setInterval(clock,20000);clock();
 /* ---------- بناء الصفحات (نفس ترتيب ومحتوى شاشة العرض) ---------- */
 const ST={done:'منفّذ',late:'متأخر',now:'جارٍ',soon:'قريبًا',plan:'مخطط'};
-const opener=(ch,t,ico,fs)=>({ch,cls:'op',html:`<div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon(ico)}</div><h1 class="r${fs?' sm':''}" style="--d:.4">${t}</h1><div class="cob r" style="--d:.8"></div>`});
+const opener=(ch,t,ico,fs)=>({ch,cls:'op',html:`<div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon(ico)}</div><h1 class="${fs?'sm':''}">${wd(t)}</h1><div class="cob r" style="--d:.8"></div>`});
+const wd=s=>String(s==null?'':s).split(/\s+/).filter(Boolean).map((w,i)=>`<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join('');
 const secT=t=>`<div class="sec r">${t}</div>`;
 const tmH=(x,sub)=>`<div class="tm">${av(x.photo)}<b>${esc(x.name)}</b><small>${esc(sub||'')}</small></div>`;
+
+function photoSlides(ch,kick,title,imgs,e,up,extra,desc){const L=(imgs||[]).filter(Boolean).slice(0,4),n=Math.max(1,L.length),out=[];
+ for(let k=0;k<n;k++){const im=L[k],bg=im?` style="background-image:url('${esc(im)}')"`:'';
+  const who=`<div class="cap r" style="--d:.9">${av(e.photo)}<div><small>${up?'يقدّمه':kick==='الأكثر تميزًا'?'صاحب الممارسة':'نفّذه'}</small><b>${esc(e.name||'')}</b></div></div>`;
+  out.push({ch,cls:'ph',html:`<div class="photo"${bg}></div><div class="shade"></div>`+(k===0?`<span class="chip r${up?' up':''}" style="align-self:flex-start;--d:.1">${kick}</span><h2>${wd(title)}</h2>${desc?`<p class="desc r" style="--d:.7">${esc(desc)}</p>`:''}${who}${extra||''}`:`<p class="quote r" style="--d:.2">${esc(title)}</p>${who}<div class="meta r" style="--d:1"><span>صورة ${k+1} من ${n}</span></div>`)})}
+ return out}
 function pages(d){
  const S=d.stats||{},sc=d.school||{},C=d.core||{},items=d.items||[],P=[],pl=(d.plans||[]).filter(p=>p.total>0),sys=d.systems||[];
  const mon=new Date().toLocaleDateString(GREG,{month:'long',year:'numeric'});
@@ -187,7 +208,8 @@ function pages(d){
   pl.forEach((p,k)=>{
    P.push({ch:2,cls:'top0',html:`${secT('خطة '+(k+1)+' من '+pl.length+' — برامجها ودرجة تنفيذها')}<h2 class="r">${esc(p.name)}</h2><div class="card r" style="--d:.2;text-align:center"><div class="ring xl"><svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="42"/><circle class="f" cx="50" cy="50" r="42" pathLength="1" style="--o:${1-p.pct/100}"/></svg><b>${p.pct}٪</b></div><div style="margin:6px 0">درجة التنفيذ</div>${p.owner?`<div class="who" style="justify-content:center">${av(p.ownerPhoto)}<span><small>المسؤول</small>${esc(p.owner)}</span></div>`:''}</div>
     <div class="card r" style="--d:.4">${(p.programs||[]).map(x=>`<div class="pr">${av(x.photo)}<b>${esc(x.name)}<small>${x.owner&&x.owner!=='—'?esc(x.owner):''}${x.end?' — حتى '+fmtDate(x.end):''}</small></b><span class="dot ${x.st}">${ST[x.st]||''}</span></div>`).join('')}</div>`});
-   (p.latest||[]).forEach((x,j)=>P.push({ch:2,html:`${secT('آخر برامج «'+esc(p.name)+'» — '+(j+1)+' من '+p.latest.length)}<div class="hero r"${(x.images||[])[0]?` style="background-image:url('${esc(x.images[0])}')"`:''}><div class="ht"><span class="chip">نُفِّذ في لبيد</span><h2>${esc(x.name)}</h2></div></div><p class="desc r" style="--d:.3">${esc(x.desc||'')}</p><div class="who r" style="--d:.4">${av(x.photo)}<span><small>نفّذه</small>${esc(x.exec||'')}</span></div><div class="meta r" style="--d:.5"><span>${fmtDate(x.date)}</span>${x.ben?`<span><b>${x.ben}</b> مستفيدًا</span>`:''}${x.place?`<span>${esc(x.place)}</span>`:''}</div>${x.url?`<a class="btn r" style="--d:.6" href="${esc(x.url)}">التقرير</a>`:''}`}));
+   (p.latest||[]).forEach((x,j)=>{const ex=`<div class="meta r" style="--d:1.1"><span>${fmtDate(x.date)}</span>${x.ben?`<span><b>${x.ben}</b> مستفيدًا</span>`:''}${x.url?`<a class="btn" href="${esc(x.url)}" style="padding:2px 14px">التقرير</a>`:''}</div>`;
+    photoSlides(2,'«'+p.name+'»',x.name,x.images,{name:x.exec,photo:x.photo},false,ex,x.desc).forEach(s=>P.push(s))});
   });
  }
  /* 3 البرامج */
@@ -195,8 +217,8 @@ function pages(d){
  [['done','نُفِّذ في لبيد','برامج نفّذتها المدرسة ووثّقتها بالصور'],['featured','الأكثر تميزًا','ممارسات وبرامج متميزة اختارتها المدرسة'],['upcoming','قريبًا في لبيد','برامج وفعاليات قادمة']].forEach(([k,nm,lead])=>{
   const L=items.filter(i=>i.type===k);if(!L.length)return;
   P.push({ch:3,cls:'op',html:`<div class="sec r">${L.length} برنامجًا</div><h1 class="sm r" style="--d:.2">${nm}</h1><p class="r" style="--d:.4;color:var(--soft)">${lead}</p>`});
-  L.forEach((i,j)=>{const e=i.executor||{},up=k==='upcoming',dd=up?new Date(i.date):null,qr=!up&&i.url;
-   P.push({ch:3,html:`${secT(nm+' — '+(j+1)+' من '+L.length)}<div class="hero r"${(i.images||[])[0]?` style="background-image:url('${esc(i.images[0])}')"`:''}><div class="ht"><span class="chip${up?' up':''}">${k==='done'?'نُفِّذ في لبيد':k==='featured'?'الأكثر تميزًا':'قريبًا في لبيد'}</span><h2>${esc(i.title)}</h2></div></div><p class="desc r" style="--d:.3">${esc(i.desc||'')}</p><div class="who r" style="--d:.4">${av(e.photo)}<span><small>${up?'يقدّمه':k==='featured'?'صاحب الممارسة':'نفّذه'}</small>${esc(e.name||'')}${e.role?`<small>${esc(e.role)}</small>`:''}</span></div><div class="meta r" style="--d:.5"><span>${fmtDate(i.date)}</span>${i.place?`<span>${esc(i.place)}</span>`:''}${(i.metrics||[]).map(m=>`<span>${esc(m[0])}: <b>${esc(m[1])}</b></span>`).join('')}</div>${qr?`<a class="btn r" style="--d:.6" href="${esc(i.url)}">التقرير</a>`:''}`})});
+  L.forEach((i,j)=>{const e=i.executor||{},up=k==='upcoming',ex=`<div class="meta r" style="--d:1.1"><span>${fmtDate(i.date)}</span>${i.place?`<span>${esc(i.place)}</span>`:''}${(i.metrics||[]).map(m=>`<span>${esc(m[0])}: <b>${esc(m[1])}</b></span>`).join('')}${!up&&i.url?`<a class="btn" href="${esc(i.url)}" style="padding:2px 14px">التقرير</a>`:''}</div>`;
+   photoSlides(3,k==='done'?'نُفِّذ في لبيد':k==='featured'?'الأكثر تميزًا':'قريبًا في لبيد',i.title,i.images,e,up,ex,i.desc).forEach(s=>P.push(s))});
  });
  const G=d.growth||{},lg=d.leadGrowth||[],le=d.leadExec||[];
  if(lg.length){const m=Math.max(...lg.map(x=>+x.hours),1);P.push({ch:3,html:`${secT('النمو المهني — ساعات التطوير المعتمدة')}<h2 class="r">سلّم النمو المهني للمعلمين</h2><div class="g2 r" style="--d:.2"><div class="st"><b data-n="${G.hours||0}">0</b><span>ساعة معتمدة من ${G.target||0}</span></div><div class="st"><b data-n="${G.teachers||0}">0</b><span>معلمون لديهم خطة نمو</span></div></div><div class="card r" style="--d:.4">${lg.slice(0,6).map((x,i)=>`<div class="lr"><span class="rk">${i+1}</span>${av(x.photo)}<div><b>${esc(x.name)}</b><small>${esc(x.spec||'')}${x.records?' — '+x.records+' نشاطًا':''}</small></div><div class="v">${x.hours}<small>ساعة</small></div></div>`).join('')}</div>`})}
@@ -224,8 +246,9 @@ function setCh(c){if(c===curCh)return;curCh=c;document.querySelectorAll('.bg').f
  const L=chList[c];$('#seg').innerHTML=L.map(()=>'<i><b></b></i>').join('')}
 function paint(){const c=PG[cur].ch,k=chList[c].indexOf(cur),S=$('#seg').children;for(let i=0;i<S.length;i++){S[i].classList.toggle('d',i<k);S[i].firstChild.style.transform=i<k?'':'scaleX(0)'}
  const f=Math.min(1,pe/DUR);if(S[k])S[k].firstChild.style.transform='scaleX('+f+')'}
-function go(i){if(i<0)i=0;if(i>=PG.length)i=0;const el=document.querySelectorAll('.pg');if(cur>=0)el[cur].classList.remove('cur');
- cur=i;const e=el[i];e.classList.remove('in');e.scrollTop=0;void e.offsetWidth;e.classList.add('cur','in');setCh(PG[i].ch);e.querySelectorAll('[data-n]').forEach(countUp);pe=0;t0=performance.now();paint()}
+function go(i){if(i<0)i=0;if(i>=PG.length)i=0;const el=document.querySelectorAll('.pg'),sc=$('#sc');el.forEach(x=>x.classList.remove('out'));if(cur>=0){const o=el[cur];o.classList.remove('cur');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),950)}
+ sc.className=cur<0?'':PG[i].ch!==PG[cur].ch?'c':i>cur?'n':'p';
+ cur=i;const e=el[i];e.classList.remove('in');e.scrollTop=0;void e.offsetWidth;e.classList.add('cur','in');setCh(PG[i].ch);e.querySelectorAll('[data-n]').forEach(countUp);$('#fo').textContent=(i+1)+' / '+PG.length;pe=0;t0=performance.now();paint()}
 function tick(now){if(cur>=0){if(!paused){pe+=now-(tick.l||now);if(pe>=DUR){go(cur+1)}else paint()}}tick.l=now;requestAnimationFrame(tick)}
 function nextCh(d){const cs=Object.keys(chList).map(Number),k=cs.indexOf(PG[cur].ch)+d;if(k<0||k>=cs.length)return;go(chList[cs[k]][0])}
 function render(d,keep){PG=pages(d);chList={};PG.forEach((p,i)=>(chList[p.ch]=chList[p.ch]||[]).push(i));
