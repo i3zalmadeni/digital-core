@@ -69,20 +69,23 @@ h2{font-size:26px;font-weight:700;line-height:1.25}h2.big{font-size:30px}
 #seg i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}#seg i b{position:absolute;inset:0;background:#fff;transform-origin:right;transform:scaleX(0)}#seg i.d b{transform:scaleX(1)}
 #chn{display:inline-block;margin-inline-start:6px;font-size:11px;background:var(--ac);color:#fff;border-radius:99px;padding:1px 10px}
 #ph{position:fixed;inset-inline:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;text-align:center;font-size:11px;color:rgba(255,255,255,.55);pointer-events:none}
+.app{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,calc(100dvh*.5));transform:translateX(-50%);overflow:hidden}
+html{background:#021b22}
 </style>
 </head>
 <body>
+<div class="app">
 <div id="bgs"><div class="bg c0"></div><div class="bg c1"></div><div class="bg c2"></div><div class="bg c3"></div><div class="bg c4"></div><div class="bg c5"></div></div>
 <canvas id="net"></canvas>
 <div class="top"><img id="lg" alt=""><div><b>يحدث في لبيد</b><small id="chs">لبيد تتحرك، وإنجازاتها تُرى</small></div><div class="clk"><b id="tm">--:--</b><span id="dt"></span></div></div>
 <div id="sc"></div>
 <div id="seg"></div><div id="ph">اضغط يسارًا للتالي · يمينًا للسابق · اسحب للأعلى للقسم التالي</div>
 <div class="demo" id="demo" hidden></div>
+</div>
 <script>
 const CONFIG={supabase:{url:"https://kbhovmnvqzgihhyibqkq.supabase.co",key:"sb_publishable_hfzNlh9tCpuC2zCf4T_2FA_42ujADOX"},
  schoolDays:[0,1,2,3,4],refreshMinutes:10,
  periods:[{n:"الطابور الصباحي",s:"06:45",e:"07:00"},{n:"الحصة الأولى",s:"07:00",e:"07:45"},{n:"الحصة الثانية",s:"07:45",e:"08:30"},{n:"الحصة الثالثة",s:"08:30",e:"09:15"},{n:"الفسحة",s:"09:15",e:"09:35"},{n:"الحصة الرابعة",s:"09:35",e:"10:20"},{n:"الحصة الخامسة",s:"10:20",e:"11:05"},{n:"الحصة السادسة",s:"11:05",e:"11:50"},{n:"صلاة الظهر",s:"11:50",e:"12:20"},{n:"الحصة السابعة",s:"12:20",e:"13:05"}]};
-try{const q=new URLSearchParams(location.search);if(!q.get('m')&&innerWidth>=900&&innerWidth>innerHeight)location.replace('tv.html'+location.search)}catch(e){}
 const QR=(()=>{
 const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24],BLK=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9];
 const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
@@ -233,7 +236,7 @@ function render(d,keep){PG=pages(d);chList={};PG.forEach((p,i)=>(chList[p.ch]=ch
  const up=e=>{clearTimeout(tm);paused=false;if(held||x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
   if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)){nextCh(dy<0?1:-1);x0=null;return}
   if(Math.abs(dx)>60){go(cur+(dx<0?1:-1));x0=null;return}
-  if(Math.abs(dx)<12&&Math.abs(dy)<12){if(e.target.closest('a'))return;go(cur+(e.clientX<innerWidth*.5?1:-1))}x0=null};
+  if(Math.abs(dx)<12&&Math.abs(dy)<12){if(e.target.closest('a'))return;{const r=sc.getBoundingClientRect();go(cur+(e.clientX<r.left+r.width/2?1:-1))}}x0=null};
  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',()=>{clearTimeout(tm);paused=false;x0=null});
  sc.addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1);if(e.key==='ArrowUp')nextCh(1);if(e.key==='ArrowDown')nextCh(-1)});
@@ -245,7 +248,7 @@ let first=true;async function boot(){const d=await load();if(!d){$('#sc').innerH
  render(d,!first);first=false}
 boot();setInterval(boot,CONFIG.refreshMinutes*60000);
 /* شبكة الخلفية المتحركة (مثل شاشة العرض) */
-(function(){const c=$('#net'),x=c.getContext('2d');let W,H,P;function rs(){W=c.width=innerWidth;H=c.height=innerHeight;P=[...Array(Math.round(W*H/9000))].map(()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:1+Math.random()*2,a:.22+Math.random()*.28}))}
+(function(){const c=$('#net'),x=c.getContext('2d');let W,H,P;function rs(){W=c.width=c.parentNode.clientWidth;H=c.height=c.parentNode.clientHeight;P=[...Array(Math.round(W*H/9000))].map(()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:1+Math.random()*2,a:.22+Math.random()*.28}))}
 rs();addEventListener('resize',rs);const N=()=>P.length;
 function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
 for(let i=0;i<N();i++)for(let j=i+1;j<N();j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<110){x.strokeStyle=`rgba(255,255,255,${.14*(1-d/110)})`;x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
