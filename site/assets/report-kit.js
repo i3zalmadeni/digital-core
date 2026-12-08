@@ -20,9 +20,9 @@
   const dstr = (d) => new Date(d).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { year: "numeric", month: "long", day: "numeric" });
   const fmtCode = (c) => c.replace(/(.{4})(?=.)/g, "$1-");
   const UA = navigator.userAgent;
-  // سفاري (وكل متصفحات iOS) يطبع بهوامشه الخاصة ويصغّر المحتوى: صفحة أقصر حتى لا يُقص التذييل
+  // سفاري (وكل متصفحات iOS) يطبع بهوامشه الخاصة ويصغّر المحتوى: صفحة أقصر (260 مم) حتى لا تنزلق الصفحة الأولى إلى ورقة ثانية ولا يُقص التذييل
   const WEBKIT = (/AppleWebKit/.test(UA) && !/Chrome|Chromium|CriOS|Edg|Android/.test(UA)) || /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const PAGE_H = WEBKIT ? 274 : 286, PAGE_W = 200;   // مم داخل هوامش 5 مم (A4 = 210×297)
+  const PAGE_H = WEBKIT ? 260 : 286, PAGE_W = 200;   // مم داخل هوامش 5 مم (A4 = 210×297)
 
   /* ---------- رمز QR (وضع البايت، تصحيح M، الإصدارات 1–20) ---------- */
   const QR = (() => {
