@@ -42,6 +42,10 @@ h2{font-size:23px;font-weight:700;margin-bottom:12px;display:flex;align-items:ce
 .team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tm{text-align:center;font-size:13px}.tm .av{width:64px;height:64px;margin:0 auto 6px;border-width:3px}.tm small{display:block;color:var(--soft);font-size:11px}
 .rp{display:flex;gap:12px;align-items:center}.rp .q{width:92px;flex:none;border-radius:14px;overflow:hidden;background:#fff}.rp .q svg{display:block;width:100%}.rp h3{font-size:17px}.rp small{display:block;color:var(--soft);font-size:12.5px}
 .sy h3{font-size:17px;color:var(--gold)}.sy p{font-size:13.5px;color:var(--soft)}
+h4{font-size:16px;color:var(--gold);margin:16px 0 8px}.team{margin-bottom:6px}
+.lt{margin-top:10px;display:grid;gap:10px}.lc{display:flex;gap:10px;background:rgba(0,0,0,.2);border-radius:18px;overflow:hidden}.im2{width:96px;flex:none;background:linear-gradient(135deg,#1f7a5a,#0d3a2c) center/cover}.im2.no{width:10px}.lb2{padding:10px 10px 10px 4px;min-width:0}.lb2 b{font-size:15px;display:block}.lb2 small{color:var(--soft);font-size:12px;display:block;margin-top:4px}.lb2 p{font-size:12.5px;color:var(--soft);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lb2 .btn{margin-top:6px;padding:4px 12px;font-size:13px}
+details{margin-top:10px;font-size:13.5px}summary{cursor:pointer;color:var(--gold)}.pr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.pr b{font-weight:500;flex:1}.pr small{color:var(--soft);font-size:11.5px}.dot{width:10px;height:10px;border-radius:50%;background:#888;flex:none}.dot.done{background:#7ee0b0}.dot.late{background:#f08a80}.dot.now{background:var(--gold)}.dot.soon{background:#8ec5ff}
+.ld{display:flex;align-items:center;gap:12px}.ld small{display:block;color:var(--soft);font-size:12.5px}
 footer{text-align:center;color:var(--soft);font-size:12px;padding:10px 0 24px}
 .demo{background:var(--gold);color:#2a2208;font-size:12px;text-align:center;padding:3px}
 .empty{color:var(--soft);text-align:center;padding:20px}
@@ -130,26 +134,33 @@ function clock(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),T=s=>{const
  let t='';if(CONFIG.schoolDays.includes(n.getDay())){const p=CONFIG.periods.find(p=>m>=T(p.s)&&m<T(p.e));if(p)t=`<b>${p.n}</b><span>متبقي ${T(p.e)-m} دقيقة</span>`;else t='<span>خارج الدوام المدرسي</span>'}else t='<span>إجازة</span>';
  $('#per').innerHTML=t}
 setInterval(clock,20000);clock();
-const SECS=[['num','لبيد في أرقام'],['plans','الخطط'],['prog','البرامج'],['fam','أسرة لبيد'],['comm','المجتمعات'],['rep','التقارير'],['gate','البوابات']];
+const SECS=[['num','لبيد في أرقام'],['plans','الخطط'],['prog','البرامج'],['fam','أسرة لبيد'],['grow','النمو'],['comm','المجتمعات'],['rep','التقارير'],['gate','البوابات']];
 $('#nav').innerHTML=SECS.map(([k,n])=>`<a href="#${k}" data-k="${k}">${n}</a>`).join('');
-let tab='done';
+let tab='done';const ST={done:'منفّذ',late:'متأخر',now:'جارٍ',soon:'قريبًا',plan:'مخطط'};
 function render(d){
  const S=d.stats||{},sc=d.school||{},C=d.core||{},pl=(d.plans||[]).filter(p=>p.total>0),items=d.items||[];
  const stats=[[SYSCAT.length,'بوابة رقمية'],[C.reports||0,'تقريرًا موثقًا'],[S.executed||0,'برنامجًا منفذًا'],[pl.length,'خطط ذكية'],[S.communities||0,'مجتمعات مهنية'],[S.practices||0,'ممارسات تعليمية'],[S.participants||0,'مشاركة مسجلة'],[sc.staff||0,'منسوبًا ومنسوبة']];
  const planH=pl.map(p=>`<div class="card"><div class="plan"><div class="ring"><svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="42"/><circle class="f" cx="50" cy="50" r="42" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-p.pct/100}"/></svg><b>${p.pct}٪</b></div><div><h3>${esc(p.name)}</h3><small>${p.done} منفّذ من ${p.total} برنامجًا</small>${p.owner?`<div class="who">${av(p.ownerPhoto)}<span>${esc(p.owner)}</span></div>`:''}</div></div>
-  ${(p.latest||[]).length?`<div class="lat">${p.latest.map(x=>`<div>• <b>${esc(x.name)}</b> — ${esc(x.exec||'')} ${x.url?`<a href="${esc(x.url)}" style="color:var(--gold)">التقرير</a>`:''}</div>`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">لا توجد خطط بعد</div>';
+  ${(p.latest||[]).length?`<div class="lt">${p.latest.map(x=>`<div class="lc"><div class="im2${(x.images||[])[0]?'':' no'}"${(x.images||[])[0]?` style="background-image:url('${esc(x.images[0])}')"`:''}></div><div class="lb2"><b>${esc(x.name)}</b><div class="who">${av(x.photo)}<span>${esc(x.exec||'')}</span></div><small>${fmtDate(x.date)}${x.ben?` · ${x.ben} مستفيدًا`:''}${x.place?` · ${esc(x.place)}`:''}</small>${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.url?`<a class="btn" href="${esc(x.url)}">التقرير</a>`:''}</div></div>`).join('')}</div>`:''}
+  <details><summary>جميع برامج الخطة (${(p.programs||[]).length})</summary>${(p.programs||[]).map(x=>`<div class="pr"><span class="dot ${x.st}"></span><b>${esc(x.name)}</b><small>${ST[x.st]||''}${x.exec?' · '+esc(x.exec):x.owner?' · '+esc(x.owner):''}</small></div>`).join('')}</details></div>`).join('')||'<div class="empty">لا توجد خطط بعد</div>';
  const TT={done:'منفّذة',featured:'مميزة',upcoming:'قادمة'};
  const list=items.filter(i=>i.type===tab);
  const progH=`<div class="tabs">${Object.keys(TT).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${TT[k]} (${items.filter(i=>i.type===k).length})</button>`).join('')}</div>`+
   (list.map(i=>`<div class="card it"><div class="im${(i.images||[])[0]?'':' no'}"${(i.images||[])[0]?` style="background-image:url('${esc(i.images[0])}')"`:''}></div><div class="bd"><h3>${esc(i.title)}</h3><p>${esc(i.desc||'')}</p>
   <div class="meta"><div class="who" style="margin:0">${av((i.executor||{}).photo)}<span>${esc((i.executor||{}).name||'')}</span></div><span>${fmtDate(i.date)}</span></div>${i.url?`<a class="btn" href="${esc(i.url)}">التقرير</a>`:''}</div></div>`).join('')||'<div class="empty">لا يوجد</div>');
- const teamH=`<div class="team">${(d.team||[]).map(t=>`<div class="tm">${av(t.photo)}<b>${esc(t.name)}</b><small>${esc(t.role||t.spec||'')}</small></div>`).join('')}</div>`;
+ const T=d.team||[],topJ=['principal','deputy','student_counselor'],top=T.filter(x=>topJ.includes(x.job)),rest=T.filter(x=>!topJ.includes(x.job));
+ const tmH=(x,sub)=>`<div class="tm">${av(x.photo)}<b>${esc(x.name)}</b><small>${esc(sub||'')}</small></div>`;
+ const teamH=(top.length?`<h4>قيادة المدرسة</h4><div class="team">${top.map(x=>tmH(x,x.role)).join('')}</div>`:'')+(rest.length?`<h4>الطاقم الإداري والمساند</h4><div class="team">${rest.map(x=>tmH(x,x.role)).join('')}</div>`:'')+
+  (d.specialties||[]).map(g=>`<h4>معلمو ${esc(g.spec)} (${g.people.length})</h4><div class="team">${g.people.map(x=>tmH(x,g.spec)).join('')}</div>`).join('');
+ const G=d.growth||{},lg=d.leadGrowth||[],le=d.leadExec||[];
+ const ldH=(le.length?`<h4>الأكثر تنفيذًا للبرامج</h4>${le.map((x,i)=>`<div class="card ld">${av(x.photo)}<div><b>${esc(x.name)}</b><small>${x.n} برنامجًا · ${x.ben||0} مستفيدًا</small></div></div>`).join('')}`:'')+
+  (lg.length?`<h4>النمو المهني</h4>${G.teachers?`<div class="grid2" style="margin-bottom:10px"><div class="st"><b>${G.hours||0}</b><span>ساعة نمو مهني</span></div><div class="st"><b>${G.approved||0}</b><span>سجلات معتمدة</span></div></div>`:''}${lg.map(x=>`<div class="card ld">${av(x.photo)}<div><b>${esc(x.name)}</b><small>${esc(x.spec||'')} · ${x.hours||0} ساعة · ${x.records||0} سجلات</small></div></div>`).join('')}`:'');
  const commH=(d.comms||[]).map(c=>`<div class="card"><h3 style="font-size:18px">${esc(c.name)}</h3><p style="font-size:13.5px;color:var(--soft);margin:4px 0 8px">${esc((c.desc||'').slice(0,140))}${(c.desc||'').length>140?'…':''}</p><div class="who">${av(c.leaderPhoto)}<span><small>قائد المجتمع</small>${esc(c.leader||'')}</span></div><div class="meta"><span>${(c.members||[]).length} أعضاء</span><span>${c.held||0} لقاءات · ${c.tasks||0} مهام</span></div></div>`).join('')||'<div class="empty">لا توجد مجتمعات</div>';
  const repH=(d.prReports||[]).map(r=>`<div class="card rp"><div class="q">${QR.svg(r.url)}</div><div><h3>${esc(r.name)}</h3><small>المنفّذ: ${esc(r.exec||'—')}</small>${r.target&&!/\sبن\s/.test(r.target)?`<small>الفئة المستهدفة: ${esc(r.target)}</small>`:''}<small>${fmtDate(r.date)}</small><a class="btn" href="${esc(r.url)}" style="margin-top:6px;padding:5px 14px">افتح التقرير</a></div></div>`).join('')||'<div class="empty">لا توجد تقارير</div>';
  const gateH=SYSCAT.map(g=>`<div class="card sy"><h3>${esc(g[1])}</h3><p>${esc(g[2])}</p></div>`).join('');
  $('#app').innerHTML=`<section id="num"><h2>لبيد في أرقام</h2><div class="grid2">${stats.map(x=>`<div class="st"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
  <section id="plans"><h2>الخطط الذكية</h2>${planH}</section><section id="prog"><h2>البرامج</h2>${progH}</section>
- <section id="fam"><h2>أسرة لبيد</h2>${teamH}</section><section id="comm"><h2>مجتمعات التعلم المهنية</h2>${commH}</section>
+ <section id="fam"><h2>أسرة لبيد</h2>${teamH}</section>${ldH?`<section id="grow"><h2>التنفيذ والنمو المهني</h2>${ldH}</section>`:''}<section id="comm"><h2>مجتمعات التعلم المهنية</h2>${commH}</section>
  <section id="rep"><h2>تقارير تنفيذ البرامج</h2>${repH}</section><section id="gate"><h2>البوابات الرقمية</h2>${gateH}</section>`;
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render(d)});
  spy()}
