@@ -61,6 +61,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية" };
   $("hdr").outerHTML = '<header><div class="wrap top">' + brandHTML("index.html") + moeHTML.replace('class="moe"', 'class="moe hm"') + "</div></header>";
   $("ftr").outerHTML = footerHTML.replace(UF_PROJECT + " –", "إشعارات لبيد –");
+  document.querySelector("footer.uf .uf-end").remove();
   document.querySelector("[data-core]").innerHTML = CORE_ICON;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
