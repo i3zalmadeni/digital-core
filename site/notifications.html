@@ -6,56 +6,62 @@
 <meta name="theme-color" content="#0d465c">
 <link rel="manifest" href="notifications.webmanifest"><link rel="apple-touch-icon" href="assets/lb-touch.png"><link rel="icon" href="assets/lb-192.png">
 <meta name="apple-mobile-web-app-title" content="إشعارات لبيد">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/core.css">
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#f5fafb;color:#0d2b45;font:15px/1.7 -apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:40px}
-header{background:#0d465c;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;border-bottom:4px solid #f6c25e}
-.w{max-width:620px;margin:0 auto}header .w{display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:1.25rem}h2{font-size:1rem;margin:20px 0 10px}
-main{padding:16px}
-.card{background:#fff;border:1px solid #e2edf1;border-radius:16px;padding:14px;margin-bottom:12px}
-button,input{font:inherit;border-radius:12px;padding:9px 14px}
-button{border:1px solid #cfe0e6;background:#fff;color:#0d2b45;font-weight:700;cursor:pointer}
-button.pri{background:#0f8a94;border-color:#0f8a94;color:#fff}
-header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);padding:5px 12px;font-size:.85rem}
-input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
-.me{display:flex;gap:12px;align-items:center}.av{width:62px;height:62px;border-radius:50%;background:#e3f1f3 center/cover;display:grid;place-items:center;font-weight:800;font-size:1.4rem;flex:none}
-.me b{font-size:1.1rem}.me div div,.mute{color:#71859a}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}.tabs button{border-radius:99px;white-space:nowrap}.tabs button.on{background:#0f8a94;border-color:#0f8a94;color:#fff}
-.n{display:block;width:100%;text-align:right;border-inline-start:5px solid #cfe0e6;margin-bottom:8px;font-weight:400}
-.n.un{border-inline-start-color:#f0a52e;background:#fffaf0}.n b,.n span{display:block}.n small{color:#71859a}
-.ack{margin:-2px 0 12px}
-.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:#fff;border:1px solid #e2edf1;border-radius:12px;padding:11px;text-align:center;text-decoration:none;color:#0d2b45;font-weight:700}
+[hidden]{display:none!important}
+header .top{padding-top:calc(env(safe-area-inset-top) + 6px)}
+.lnw{max-width:620px;margin:0 auto;padding:16px}
+.lnh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px}.lnh h1{margin:0;font-size:1.35rem}
+.box{background:var(--surface,#fff);border:1px solid var(--line,#e2edf1);border-radius:18px;padding:14px;margin-bottom:12px}
+.lnw button{font:inherit;font-weight:700;cursor:pointer;border-radius:13px;padding:9px 14px;min-height:44px;border:1px solid var(--line,#e2edf1);background:var(--surface,#fff);color:var(--ink,#0d2b45);box-shadow:none}
+.lnw button.pri{background:var(--grad);border:0;color:#fff}
+.lnw .login button{width:100%;margin-top:14px}.lnw .login input{width:100%;font-size:16px}
+.lgbody .lnw .login{margin:12px auto}
+.me{display:flex;gap:12px;align-items:center;border-top:4px solid var(--brand)}.av{width:52px;height:52px;border-radius:50%;background:var(--brandsoft,#e3f6f7) center/cover;display:grid;place-items:center;font-weight:800;font-size:1.3rem;flex:none}
+.me b{font-size:1.05rem}.me div div,.mute{color:var(--muted,#71859a)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}.tabs:empty{display:none}.tabs button{border-radius:99px;white-space:nowrap}.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.n{display:block;text-decoration:none;color:var(--ink,#0d2b45);background:var(--surface,#fff);border:1px solid var(--line,#e2edf1);border-inline-start:5px solid var(--line,#e2edf1);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.n.un{border-inline-start-color:var(--gold,#f0b34a);background:var(--brandsoft,#e3f6f7)}.n b,.n>span{display:block}.n small{color:var(--muted,#71859a)}
+.st{font-style:normal;display:inline-block;margin-top:6px;font-size:.78rem;font-weight:800;border-radius:99px;padding:1px 10px}
+.st.new{background:var(--gold,#f0b34a);color:#3b2a06}.st.ok{background:#e2f5ea;color:#14784a}
+.ack{margin:-4px 0 12px}
+main h2{font-size:1.1rem;margin:20px 0 10px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:var(--surface,#fff);border:1px solid var(--line,#e2edf1);border-radius:13px;padding:11px;text-align:center;text-decoration:none;color:var(--ink,#0d2b45);font-weight:700}
 </style>
 </head>
-<body>
-<header><div class="w"><h1>إشعارات لبيد</h1><button id="out" type="button" hidden>خروج</button></div></header>
-<main class="w">
-<form id="login" class="card" hidden><p>سجّل دخولك بحسابك المعتمد.</p><input id="u" autocomplete="username" autocapitalize="off" placeholder="المعرّف" required><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button class="pri">دخول</button></form>
+<body class="pubsite">
+<div id="hdr"></div>
+<main class="lnw">
+<div id="login" hidden><form id="f" class="login card"><div class="lgi" data-core></div><h2>النواة الرقمية</h2><p style="text-align:center;font-weight:800;color:var(--brand2);margin:2px 0 4px">إشعارات لبيد</p><p class="sub">تسجيل الدخول · متوسطة لبيد بن ربيعة</p><label for="u">معرّف الدخول</label><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" dir="ltr" required><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><button class="pri">دخول</button></form></div>
 <div id="app" hidden>
-  <div class="card me" id="me"></div>
-  <div class="card" id="act" hidden><span id="actT"></span> <button class="pri" id="on" type="button" hidden>تفعيل</button></div>
-  <h2>الإشعارات</h2>
+  <div class="box me" id="me"></div>
+  <div class="lnh"><h1>الإشعارات</h1><button id="out" type="button">خروج</button></div>
+  <div class="box" id="act" hidden><span id="actT"></span> <button class="pri" id="on" type="button" hidden>تفعيل</button></div>
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
   <button id="all" type="button" hidden>تعليم الكل كمقروء</button>
   <h2>الأنظمة</h2>
   <nav class="links">
-    <a href="/smart-plans/">الخطط الذكية</a><a href="/qiyami/">قيمي</a><a href="/indibati/">انضباطي</a><a href="/teachers-community/">المجتمع المهني</a>
-    <a href="/facility-booking/">احجز مرفق</a><a href="/self-evaluation/">التقويم المدرسي</a><a href="/athar/">أثر</a><a href="/report/">مرآة</a>
-    <a href="/digital-core/dashboard.html">النواة الرقمية</a>
+    <a href="/smart-plans/" target="_blank" rel="noopener">الخطط الذكية</a><a href="/qiyami/" target="_blank" rel="noopener">قيمي</a><a href="/indibati/" target="_blank" rel="noopener">انضباطي</a><a href="/teachers-community/" target="_blank" rel="noopener">المجتمع المهني</a>
+    <a href="/facility-booking/" target="_blank" rel="noopener">احجز مرفق</a><a href="/self-evaluation/" target="_blank" rel="noopener">التقويم المدرسي</a><a href="/athar/" target="_blank" rel="noopener">أثر</a><a href="/report/" target="_blank" rel="noopener">مرآة</a>
+    <a href="/digital-core/dashboard.html" target="_blank" rel="noopener">النواة الرقمية</a>
   </nav>
 </div>
 <p id="msg" role="status" class="mute"></p>
 </main>
+<div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/config.js"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية" };
+  $("hdr").outerHTML = '<header><div class="wrap top">' + brandHTML("index.html") + moeHTML.replace('class="moe"', 'class="moe hm"') + "</div></header>";
+  $("ftr").outerHTML = footerHTML.replace(UF_PROJECT + " –", "إشعارات لبيد –");
+  document.querySelector("[data-core]").innerHTML = CORE_ICON;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], filter = "", reg = null, key = null;
@@ -71,11 +77,17 @@ input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
     $("me").innerHTML = '<span class="av">' + (a && a.avatar_path ? "" : esc((m.full_name || "").charAt(0))) + "</span><div><b>" + esc(m.full_name) + "</b><div>" + esc(line.join(" · ")) + "</div></div>";
     if (a && a.avatar_path) $("me").querySelector(".av").style.backgroundImage = 'url("' + sb.storage.from("pc-avatars").getPublicUrl(a.avatar_path).data.publicUrl + '")';
   }
+  function href(url) { var u = new URL(url || "", location.origin); return u.origin === location.origin ? u.href : location.href; }
   function draw() {
     var sys = rows.map(function (r) { return r.system; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     $("tabs").innerHTML = sys.length > 1 ? [""].concat(sys).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === filter ? "on" : "") + '">' + esc(s ? SYS[s] || s : "الكل") + "</button>"; }).join("") : "";
     var L = rows.filter(function (r) { return !filter || r.system === filter; });
-    $("list").innerHTML = L.length ? L.map(function (r) { return '<button type="button" class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span></button>" + (r.needs_ack ? (r.ack_at ? '<p class="mute ack">✅ أكّدت الاطلاع، ووصل المذكِّر إشعار بذلك</p>' : '<button type="button" class="pri ack" data-ack="' + r.id + '">تم الاطلاع</button>') : ""); }).join("") : '<div class="card mute">لا إشعارات بعد.</div>';
+    $("list").innerHTML = L.length ? L.map(function (r) {
+      var wait = r.needs_ack && !r.ack_at;
+      var st = !r.read_at ? '<em class="st new">جديد</em>' : wait ? '<em class="st new">بانتظار تأكيدك</em>' : '<em class="st ok">✓ تم الاطلاع</em>';
+      return '<a class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '" href="' + esc(href(r.url)) + '" target="_blank" rel="noopener"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span>" + st + "</a>" +
+        (wait ? '<button type="button" class="pri ack" data-ack="' + r.id + '">أؤكد الاطلاع للمذكِّر</button>' : r.needs_ack ? '<p class="mute ack">وصل المذكِّر إشعار باطلاعك</p>' : "");
+    }).join("") : '<div class="box mute">لا إشعارات بعد.</div>';
     $("all").hidden = !rows.some(function (r) { return !r.read_at; });
   }
   async function load() {
@@ -94,8 +106,10 @@ input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
     }
     var b = e.target.closest("[data-id]"); if (!b) return;
     var n = rows.find(function (r) { return String(r.id) === b.dataset.id; });
-    await read(n.id); n.read_at = n.read_at || new Date().toISOString(); draw();
-    var u = new URL(n.url, location.origin); if (u.origin === location.origin) location.href = u.href;
+    if (n.read_at) return;
+    n.read_at = new Date().toISOString();
+    read(n.id).then(function (r) { if (r.error) load(); });
+    setTimeout(draw, 0); // بعد أن يفتح المتصفح اللسان الجديد
   };
   $("all").onclick = async function () { await read(); load(); };
 
@@ -107,7 +121,7 @@ input{width:100%;border:1px solid #cfe0e6;margin-bottom:10px;font-size:16px}
     try {
       await navigator.serviceWorker.register("lb-sw.js"); reg = await navigator.serviceWorker.ready;
       var sub = await reg.pushManager.getSubscription();
-      if (sub && Notification.permission === "granted") { await call({ action: "subscribe", subscription: sub.toJSON() }); t.textContent = "الإشعارات مفعّلة على هذا الجهاز ✅"; return; }
+      if (sub && Notification.permission === "granted") { await call({ action: "subscribe", subscription: sub.toJSON() }); box.hidden = true; return; }
       key = (await call({ action: "key" })).key; t.textContent = "فعّل الإشعارات على هذا الجهاز:"; on.hidden = false;
     } catch (e) { t.textContent = "تعذر تجهيز الإشعارات. حدّث الصفحة."; }
   }
