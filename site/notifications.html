@@ -26,6 +26,8 @@ header .top{padding-top:calc(env(safe-area-inset-top) + 6px)}
 .st{font-style:normal;display:inline-block;margin-top:6px;font-size:.78rem;font-weight:800;border-radius:99px;padding:1px 10px}
 .st.new{background:var(--gold,#f0b34a);color:#3b2a06}.st.ok{background:#e2f5ea;color:#14784a}
 .ack{margin:-4px 0 12px}
+.n .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 0}.n .st{margin:0}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:13px;background:var(--grad);color:#fff;font-weight:800;text-decoration:none}.go i{font-style:normal}
 .lnw #all{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;color:var(--brand2,#0c6f82);background:var(--brandsoft,#e3f6f7)}
 .lnw #all[hidden]{display:none}.lnw #all:disabled{opacity:.6;cursor:default}
 #all svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -61,7 +63,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية" };
+  var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", mirat: "مرآة" };
   $("hdr").outerHTML = '<header><div class="wrap top">' + brandHTML("index.html") + moeHTML.replace('class="moe"', 'class="moe hm"') + "</div></header>";
   $("ftr").outerHTML = footerHTML.replace(UF_PROJECT + " –", "إشعارات لبيد –");
   document.querySelector("footer.uf .uf-end").remove();
@@ -82,6 +84,17 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
     if (a && a.avatar_path) $("me").querySelector(".av").style.backgroundImage = 'url("' + sb.storage.from("pc-avatars").getPublicUrl(a.avatar_path).data.publicUrl + '")';
   }
   function href(url) { var u = new URL(url || "", location.origin); return u.origin === location.origin ? u.href : location.href; }
+  function goText(r) { // اسم الزر بحسب المكان الذي يفتحه
+    var u = String(r.url || "");
+    var MAP = [["assignment.html", "فتح التكليف"], ["#/growth/review", "مراجعة السجل"], ["#/growth/records", "فتح سجلي المهني"], ["#/home/tasks", "فتح مهامي"], ["/meetings", "فتح الاجتماع"], ["#meeting/", "فتح الاجتماع"], ["#desk/tasks", "فتح المهام"], ["#desk/ann", "قراءة الإعلان"], ["#ind/", "فتح المؤشر"], ["#/practices/", "فتح الممارسة"], ["requests.html", "فتح طلبات الحجز"], ["facility-booking/my.html", "فتح حجوزاتي"], ["excuses.html", "مراجعة العذر"], ["attendance.html", "فتح الرصد"]];
+    for (var k = 0; k < MAP.length; k++) if (u.indexOf(MAP[k][0]) > -1) return MAP[k][1];
+    if (u.indexOf("#review-") > -1) return "مراجعة واعتماد";
+    if (u.indexOf("#report-") > -1) return "عرض التقرير";
+    if (u.indexOf("#task-") > -1) return r.title === "تم الاطلاع على تذكيرك" ? "فتح البرنامج" : "توثيق البرنامج";
+    if (/#(my|me)$/.test(u)) return "فتح برامجي";
+    if (/#admin-follow$/.test(u)) return "متابعة البرامج";
+    return "انتقل";
+  }
   function draw() {
     var sys = rows.map(function (r) { return r.system; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     $("tabs").innerHTML = sys.length > 1 ? [""].concat(sys).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === filter ? "on" : "") + '">' + esc(s ? SYS[s] || s : "الكل") + "</button>"; }).join("") : "";
@@ -89,7 +102,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
     $("list").innerHTML = L.length ? L.map(function (r) {
       var wait = r.needs_ack && !r.ack_at;
       var st = !r.read_at ? '<em class="st new">جديد</em>' : wait ? '<em class="st new">بانتظار تأكيدك</em>' : '<em class="st ok">✓ تم الاطلاع</em>';
-      return '<a class="n' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '" href="' + esc(href(r.url)) + '" target="_blank" rel="noopener"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + "</span>" + st + "</a>" +
+      return '<div class="n' + (r.read_at ? "" : " un") + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + '</span><p class="ft">' + st + '<a class="go" data-id="' + r.id + '" href="' + esc(href(r.url)) + '" target="_blank" rel="noopener">' + goText(r) + ' <i aria-hidden="true">←</i></a></p></div>' +
         (wait ? '<button type="button" class="pri ack" data-ack="' + r.id + '">أؤكد الاطلاع للمذكِّر</button>' : r.needs_ack ? '<p class="mute ack">وصل المذكِّر إشعار باطلاعك</p>' : "");
     }).join("") : '<div class="box mute">لا إشعارات بعد.</div>';
     var unread = rows.filter(function (r) { return !r.read_at; }).length;
