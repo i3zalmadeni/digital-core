@@ -173,6 +173,11 @@ function clock(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),T=s=>{const
  periodHTML=t;const e=$('#pp');if(e)e.innerHTML=t}
 setInterval(clock,20000);clock();
 /* ---------- بناء الصفحات (نفس ترتيب ومحتوى شاشة العرض) ---------- */
+/* صيغة العدد + عدد المنفّذين دون تكرار */
+const cw=(n,a,b,c,d)=>{const r=n%100;return n===2?b:r>=3&&r<=10?c:r>=11?d:a};
+const doneW=n=>cw(n,'برنامج منفّذ','برنامجان منفّذان','برامج منفّذة','برنامجًا منفّذًا');
+const execW=n=>cw(n,'منفِّذ','منفِّذان','منفِّذين','منفِّذًا');
+const execN=pl=>new Set(pl.flatMap(p=>(p.programs||[]).filter(x=>x.st==='done'&&x.exec&&x.exec!=='—').map(x=>x.exec))).size;
 const ST={done:'منفّذ',late:'متأخر',now:'جارٍ',soon:'قريبًا',plan:'مخطط'};
 const opener=(ch,t,ico,fs)=>({ch,cls:'op',html:`<div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon(ico)}</div><h1 class="${fs?'sm':''}">${wd(t)}</h1><div class="cob r" style="--d:.8"></div>`});
 const wd=s=>String(s==null?'':s).split(/\s+/).filter(Boolean).map((w,i)=>`<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join('');
@@ -203,8 +208,8 @@ function pages(d){
  for(let k=0;k*9<all.length;k++)P.push({ch:1,html:`${secT('أسرة لبيد — المعلمون حسب التخصص ('+(k+1)+' من '+Math.ceil(all.length/9)+')')}<h2 class="r">معلمو لبيد</h2><div class="tg r" style="--d:.3">${all.slice(k*9,k*9+9).map(x=>tmH(x,x.spec)).join('')}</div>`});
  /* 2 الخطط */
  if(pl.length){
-  P.push({ch:2,cls:'op',html:`<div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon('plans')}</div><h1 class="r" style="--d:.4">الخطط الذكية</h1><p class="r" style="--d:.6;color:var(--soft)">${pl.length} خطط · ${pl.reduce((a,p)=>a+p.done,0)} برنامجًا منفذًا من ${pl.reduce((a,p)=>a+p.total,0)}</p><div class="cob r" style="--d:.8"></div>`});
-  for(let k=0;k*4<pl.length;k++)P.push({ch:2,html:`${secT('الخطط الذكية — نظرة على الخطط')}<h2 class="r">خطط المدرسة ودرجة تنفيذها</h2>${pl.slice(k*4,k*4+4).map((p,i)=>`<div class="card pl r" style="--d:${.2+i*.12}"><div class="ring"><svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="42"/><circle class="f" cx="50" cy="50" r="42" pathLength="1" style="--o:${1-p.pct/100}"/></svg><b>${p.pct}٪</b></div><div><h3>${esc(p.name)}</h3><small>${p.done} منفّذ من ${p.total} برنامجًا</small>${p.owner?`<div class="who" style="margin-top:6px">${av(p.ownerPhoto)}<span>${esc(p.owner)}</span></div>`:''}</div></div>`).join('')}`});
+  P.push({ch:2,cls:'op',html:`<div class="coi r" style="--d:.1"><i></i><i></i><i></i>${icon('plans')}</div><h1 class="r" style="--d:.4">الخطط الذكية</h1><p class="r" style="--d:.6;color:var(--soft)">${pl.length} خطط · ${pl.reduce((a,p)=>a+p.done,0)} ${doneW(pl.reduce((a,p)=>a+p.done,0))} من ${pl.reduce((a,p)=>a+p.total,0)}${execN(pl)?` · ${execN(pl)} ${execW(execN(pl))}`:''}</p><div class="cob r" style="--d:.8"></div>`});
+  for(let k=0;k*4<pl.length;k++)P.push({ch:2,html:`${secT('الخطط الذكية — نظرة على الخطط')}<h2 class="r">خطط المدرسة ودرجة تنفيذها</h2>${pl.slice(k*4,k*4+4).map((p,i)=>`<div class="card pl r" style="--d:${.2+i*.12}"><div class="ring"><svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="42"/><circle class="f" cx="50" cy="50" r="42" pathLength="1" style="--o:${1-p.pct/100}"/></svg><b>${p.pct}٪</b></div><div><h3>${esc(p.name)}</h3><small>${p.done} ${doneW(p.done)} من ${p.total}${execN([p])?` · ${execN([p])} ${execW(execN([p]))}`:''}</small>${p.owner?`<div class="who" style="margin-top:6px">${av(p.ownerPhoto)}<span>${esc(p.owner)}</span></div>`:''}</div></div>`).join('')}`});
   pl.forEach((p,k)=>{
    P.push({ch:2,cls:'top0',html:`${secT('خطة '+(k+1)+' من '+pl.length+' — برامجها ودرجة تنفيذها')}<h2 class="r">${esc(p.name)}</h2><div class="card r" style="--d:.2;text-align:center"><div class="ring xl"><svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="42"/><circle class="f" cx="50" cy="50" r="42" pathLength="1" style="--o:${1-p.pct/100}"/></svg><b>${p.pct}٪</b></div><div style="margin:6px 0">درجة التنفيذ</div>${p.owner?`<div class="who" style="justify-content:center">${av(p.ownerPhoto)}<span><small>المسؤول</small>${esc(p.owner)}</span></div>`:''}</div>
     <div class="card r" style="--d:.4">${(p.programs||[]).map(x=>`<div class="pr">${av(x.photo)}<b>${esc(x.name)}<small>${x.owner&&x.owner!=='—'?esc(x.owner):''}${x.end?' — حتى '+fmtDate(x.end):''}</small></b><span class="dot ${x.st}">${ST[x.st]||''}</span></div>`).join('')}</div>`});
