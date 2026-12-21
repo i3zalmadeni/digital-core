@@ -19,6 +19,7 @@ window.SYSTEM_COORDINATORS = {
   booking:   { role: "منسق احجز مرفق", name: "" },
   qiyami:    { role: "منسق قيمي", name: "" },
   indibati:  { role: "منسق انضباطي", name: "" },
+  exams:     { role: "منسق الاختبارات الذكية", name: "" },
   mirat:     { role: "منسق مرآة", name: "" },
   lawh:      { role: "منسق لوح", name: "" },
 };

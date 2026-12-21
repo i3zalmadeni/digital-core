@@ -48,7 +48,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   <div id="list"></div>
   <h2>الأنظمة</h2>
   <nav class="links">
-    <a href="/smart-plans/" target="_blank" rel="noopener">الخطط الذكية</a><a href="/qiyami/" target="_blank" rel="noopener">قيمي</a><a href="/indibati/" target="_blank" rel="noopener">انضباطي</a><a href="/teachers-community/" target="_blank" rel="noopener">المجتمع المهني</a>
+    <a href="/smart-plans/" target="_blank" rel="noopener">الخطط الذكية</a><a href="/qiyami/" target="_blank" rel="noopener">قيمي</a><a href="/indibati/" target="_blank" rel="noopener">انضباطي</a><a href="/smart-exams/" target="_blank" rel="noopener">الاختبارات الذكية</a><a href="/teachers-community/" target="_blank" rel="noopener">المجتمع المهني</a>
     <a href="/facility-booking/" target="_blank" rel="noopener">احجز مرفق</a><a href="/self-evaluation/" target="_blank" rel="noopener">التقويم المدرسي</a><a href="/athar/" target="_blank" rel="noopener">أثر</a><a href="/report/" target="_blank" rel="noopener">مرآة</a>
     <a href="/digital-core/dashboard.html" target="_blank" rel="noopener">النواة الرقمية</a>
   </nav>
@@ -63,7 +63,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", mirat: "مرآة" };
+  var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", smart_exams: "الاختبارات الذكية", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", mirat: "مرآة" };
   $("hdr").outerHTML = '<header><div class="wrap top">' + brandHTML("index.html") + moeHTML.replace('class="moe"', 'class="moe hm"') + "</div></header>";
   $("ftr").outerHTML = footerHTML.replace(UF_PROJECT + " –", "إشعارات لبيد –");
   document.querySelector("footer.uf .uf-end").remove();
