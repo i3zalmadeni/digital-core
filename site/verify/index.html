@@ -101,7 +101,7 @@ input{background:#0f2230;color:var(--ink)}
         '<p class="meta" style="margin:8px 0 0">قارن هذه النسخة بالورقة التي بين يديك: أي اختلاف يعني أن الورقة عُدّلت بعد إصدارها.</p>' +
         '<div class="dl"><button type="button" id="dl">⬇ تحميل التقرير PDF</button><p class="meta">تُفتح نافذة الطباعة: اختر «حفظ بصيغة PDF» لحفظ نسخة التقرير في جهازك.</p></div></section>'
         : '<section class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">نسخة التقرير الكاملة</h2><p class="meta" style="margin:0">' + (d.signed_in ? 'حسابك لا يملك صلاحية الاطلاع على تقارير هذا النظام. البيانات أعلاه تكفي للتأكد من صحة التقرير.' : 'يحتوي هذا التقرير على بيانات خاصة، وتُعرض نسخته الكاملة لمنسوبي المدرسة المصرّح لهم فقط. البيانات أعلاه تكفي للتأكد من صحة التقرير.') + '</p>' +
-          (d.signed_in ? '' : '<p style="margin:10px 0 0"><a href="../login.html?next=' + encodeURIComponent(location.href) + '" style="font-weight:800;color:var(--brand2)">تسجيل الدخول بحساب النواة لعرض النسخة الكاملة</a></p>') + '</section>');
+          (d.signed_in ? '' : '<p style="margin:10px 0 0"><a href="../login.html?next=' + encodeURIComponent(location.href) + '" style="font-weight:800;color:var(--brand2)">دخول المنسوبين لعرض النسخة الكاملة</a></p>') + '</section>');
       var fr = out.querySelector("iframe"); if (fr) showDoc(fr, d);
     }).catch(function () { out.innerHTML = '<section class="card st bad"><span class="i">!</span><div><h1>تعذّر التحقق الآن</h1><p class="meta" style="margin:0">تحقق من الاتصال وأعد المحاولة.</p></div></section>'; });
   }
