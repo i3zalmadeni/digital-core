@@ -149,6 +149,7 @@ const UB_SYS = [
   ["smart-exams/dashboard.html", "الاختبارات الذكية", "file", "الكنترول والتصحيح والمراقبة"],
   ["qiyami/dashboard.html", "قيمي", "star", "النقاط والأوسمة والسلوك"],
   ["facility-booking/dashboard.html", "احجز مرفق", "building", "حجز المرافق والقاعات"],
+  ["smart-meetings/dashboard.html", "الاجتماعات الذكية", "users", "اللجان والمحاضر والتوصيات"],
   ["athar/dashboard.html", "أثر", "chart", "قياس الأثر وإدارة الاستبانات"],
   ["report/desk.html", "مرآة | الملف الشامل", "eye", "الملف الشامل للمتعلم والمعلم"],
 ];
