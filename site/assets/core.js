@@ -110,10 +110,10 @@ const NAV = [["lbeed.html", "الرئيسية", "home", "مؤشرات المدر
 // الصفحات الفرعية: تبويبات داخل تبويب رئيسي واحد. [href, الاسم, الصلاحية, الأيقونة]
 const SUBNAV = {
   "school.html": [["school.html#profile", "بيانات المدرسة", null, "school"], ["school.html#lead", "القيادة المدرسية", null, "flag"], ["school.html#years", "الأعوام الدراسية", null, "cal"], ["school.html#classes", "المراحل والفصول", null, "grid"], ["teaching.html", "إسناد التدريس", "school:view", "book"]],
-  "staff.html": [["access.html", "المنسوبون والحسابات", "users:manage", "users"], ["staff.html", "سجل المنسوبين", "personnel:view", "users"], ["publish.html", "النشر في الموقع", "admin", "globe"]],
+  "staff.html": [["access.html", "المنسوبون والحسابات", "users:manage", "users"], ["staff.html", "سجل المنسوبين", "personnel:view", "users"], ["publish.html", "النشر في الموقع", "admin", "globe"], ["signatures.html", "اعتماد التواقيع", "admin", "check"]],
   "assignments.html": [["assignments.html", "التكليفات", null, "assign"], ["bodies.html", "اللجان والفرق", "assignments:manage", "users"], ["guide.html", "الدليل المرجعي", "admin", "book"]],
   "settings.html": [["settings.html#systems", "الأنظمة والتكامل", null, "grid"], ["settings.html#logs", "سجل الوصول", null, "key"], ["settings.html#audit", "سجل العمليات", null, "list"], ["settings.html#imports", "عمليات الاستيراد", null, "upload"], ["settings.html#api", "توثيق الواجهة", null, "code"], ["settings.html#backup", "النسخ والاستعادة", null, "save"]] };
-const NAV_PARENT = { "teaching.html": "school.html", "access.html": "staff.html", "publish.html": "staff.html", "guide.html": "assignments.html", "bodies.html": "assignments.html", "assignment.html": "assignments.html" };
+const NAV_PARENT = { "teaching.html": "school.html", "access.html": "staff.html", "publish.html": "staff.html", "signatures.html": "staff.html", "guide.html": "assignments.html", "bodies.html": "assignments.html", "assignment.html": "assignments.html" };
 // مؤشرات المدرسة (كانت في «مكتبي الإلكتروني»): تظهر أعلى الرئيسية للوحة المنسق
 async function kpiStrip(host, c) {
   const P = { users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.9.7 3.2 2.3 3.5 5.2"/>', cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>',
