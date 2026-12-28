@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>إشعارات لبيد</title>
-<meta name="theme-color" content="#0d465c">
+<meta name="theme-color" content="#0f2f3b">
 <link rel="manifest" href="notifications.webmanifest"><link rel="apple-touch-icon" href="assets/lb-touch.png"><link rel="icon" href="assets/lb-192.png">
 <meta name="apple-mobile-web-app-title" content="إشعارات لبيد">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/core.css">
 <style>
 [hidden]{display:none!important}
-:root{--lbn:#0d465c;--lbn2:#12617a;--new:#f0b34a;--newink:#8a5a07;--newbg:#fff6e3;--okc:#1f9d63;--okink:#146c44;--okbg:#e5f5ed}
+:root{--lbn:#17414f;--lbn2:#0f2f3b;--new:#f0b34a;--newink:#8a5a07;--newbg:#fff6e3;--okc:#1f9d63;--okink:#146c44;--okbg:#e5f5ed}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--newink:#f6c873;--newbg:#3a2c10;--okink:#7ddcab;--okbg:#123526}}
 body.pubsite{background:var(--bg)}
 .i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -18,10 +18,12 @@ body.pubsite{background:var(--bg)}
 .lnw button{font:inherit;font-weight:700;cursor:pointer;border-radius:13px;padding:10px 14px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:none;-webkit-tap-highlight-color:transparent}
 .lnw button:focus-visible,.bar button:focus-visible,.go:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 .lnw button:disabled{opacity:.45;cursor:default}
-.lnw button.pri{background:var(--lbn);border-color:var(--lbn);color:#fff}
+.lnw button.pri{background:linear-gradient(135deg,var(--lbn2),var(--lbn));border-color:var(--lbn);color:#fff}
 
 /* الترويسة: هوية «إشعارات لبيد» (الجرس والنقطة الذهبية من أيقونة التطبيق) */
-.bar{background:linear-gradient(160deg,var(--lbn2),var(--lbn) 70%);color:#fff;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 14px) 14px 18px}
+.bar{position:relative;background:linear-gradient(135deg,var(--lbn2),var(--lbn));color:#fff;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 14px) 14px 18px}
+.bar::before{content:"";position:absolute;inset:env(safe-area-inset-top) 0 auto;height:4px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94);background-size:200% 100%;animation:flow 9s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
 .bar.tall{padding-bottom:58px}
 .bar .in{max-width:592px;margin:0 auto}
 .top1{display:flex;align-items:center;gap:12px}
@@ -89,7 +91,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 .lnw .act{display:grid;gap:8px;margin-top:14px}
 .done{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--okbg);color:var(--okink);border-radius:14px;padding:12px;font-weight:800;margin-top:14px}
-.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1px solid var(--lbn2);color:var(--brand2);font-weight:800;text-decoration:none}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1px solid var(--brand2);color:var(--brand2);font-weight:800;text-decoration:none}
 .lgbody .lnw .login{margin:20px auto}.lgi{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 10px}
 #msg{text-align:center}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
