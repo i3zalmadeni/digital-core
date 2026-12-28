@@ -8,8 +8,7 @@ create table public.core_bodies (
   decided_on date,
   status text not null default 'active' check (status in ('active','ended')),
   created_by uuid references public.staff_members(id),
-  created_at timestamptz not null default now(),
-  unique (year_id, name)
+  created_at timestamptz not null default now()
 );
 create table public.core_body_members (
   id uuid primary key default gen_random_uuid(),
@@ -19,6 +18,7 @@ create table public.core_body_members (
   started_on date not null default current_date,
   ended_on date
 );
+create unique index core_body_name on public.core_bodies (year_id, name) where status = 'active';
 create unique index core_body_one_member on public.core_body_members (body_id, staff_id) where ended_on is null;
 create unique index core_body_one_lead on public.core_body_members (body_id, role) where ended_on is null and role in ('chair','rapporteur');
 alter table public.core_bodies enable row level security;

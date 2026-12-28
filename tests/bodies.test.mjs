@@ -69,3 +69,9 @@ test('اسم مكرر في العام نفسه برسالة واضحة، وإن�
   await db.query('select core_body_end($1)', [id]);
   assert.equal((await db.query('select status from core_bodies')).rows[0].status, 'ended');
 });
+
+test('بعد إنهاء التشكيل تُشكَّل اللجنة من جديد بالاسم نفسه', async () => {
+  const db = await setup(); await as(db, 1);
+  const id = await save(db, [[2, 'chair']]); await db.query('select core_body_end($1)', [id]);
+  assert.ok(await save(db, [[3, 'chair']]));
+});
