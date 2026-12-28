@@ -261,6 +261,31 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     });
     return out;
   }
+  // محاضر مجموعات التعلم المهنية: تُعتمد في المجتمع المهني، ويقرّ بها الحاضرون
+  var plcOk = false, plcMine = {};
+  async function plc() {
+    if (!me) return [];
+    var L = await soft(sb.rpc("mt_plc")); plcOk = !!L;
+    var out = await Promise.all((L || []).filter(function (x) { return x.sign; }).slice(0, 30).map(async function (x) {
+      if (!x.to_sign && !plcMine[x.id]) {
+        var g0 = await soft(sb.rpc("mt_plc_get", { p_id: x.id }));
+        if (!g0 || !(g0.signatures || []).some(function (z) { return z.staff_id === me; })) return null;
+        plcMine[x.id] = true;
+      }
+      return { key: "pl:" + x.id, match: "plc.html?id=" + x.id, cat: "s", sys: "الاجتماعات الذكية", kind: "محضر مجموعة التعلم", title: "محضر: " + x.title, url: "/smart-meetings/plc.html?id=" + x.id,
+        done: x.to_sign ? "" : "أقررت بالمحضر",
+        async view() {
+          var g = await rpc("mt_plc_get", { p_id: x.id }), m = g.meeting, mn = g.minute || {}, can = g.me && g.me.can_sign;
+          return { html: dl([["المجموعة", m.body_name], ["رقم الاجتماع", m.meeting_no], ["الموعد", when(m.starts_at)], ["المكان", m.location]]) +
+              sec("الحضور", table(["الاسم", "الحضور"], (g.invitees || []).map(function (i) { return [i.name, AT[i.attendance] || i.attendance]; }))) +
+              (g.agenda || []).map(function (a) { return sec(esc(a.title), para(a.discussion)); }).join("") + sec("الملخص", para(mn.summary)) +
+              sec("المهام", table(["المهمة", "المكلَّف", "الموعد"], (g.actions || []).map(function (a) { return [a.text, a.assignee || "—", day(a.due_on)]; }))),
+            stamp: JSON.stringify([g.agenda, mn.summary, g.actions]), sig: true, checks: [], input: can ? "تحفظ (اختياري)" : "",
+            actions: can ? [{ label: "اطّلعت على المحضر وأقرّ باعتماده", run: async function (v) { var r = await rpc("mt_plc_sign", { p_id: x.id, p_reservation: v }); if (!r.ok) throw new Error("signature_required"); plcMine[x.id] = true; } }] : [] };
+        } };
+    }));
+    return out.filter(Boolean);
+  }
   async function absences() {
     return ((await soft(sb.rpc("ex_absence_mine", {}))) || []).filter(function (k) { return k.status === "pending" && !k.blocked; }).map(function (k) {
       return { key: "ab:" + k.sign_id, cat: "w", sys: "الاختبارات الذكية", kind: "محضر غياب", title: "محضر غياب: " + k.snapshot.name, url: "/smart-exams/signatures.html", done: "",
@@ -297,17 +322,21 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
       var u = String(n.url || "");
       if (live.some(function (x) { return x.match && u.indexOf(x.match) > -1; })) return null;
       if (/^(\/smart-exams\/|duties\.html|signatures\.html)/.test(u)) return null;
-      var rv = recId(n, "review"), rec = rv && recs.find(function (x) { return String(x.id) === rv; }), work = isWork(n), wait = n.needs_ack && !n.ack_at;
+      // ما ينتظر إقراراً أو توقيعاً ليس «اطلاعاً»
+      var sign = /بانتظار (إقرارك|توقيعك)/.test(n.title || "");
+      // تنبيه المحاضر العام تحلّ محله بطاقات المحاضر الحيّة نفسها
+      if (sign && plcOk && n.system === "meetings" && /محاضر/.test(n.title)) return null;
+      var rv = recId(n, "review"), rec = rv && recs.find(function (x) { return String(x.id) === rv; }), work = sign || isWork(n), wait = n.needs_ack && !n.ack_at;
       if (rv) { if (seen[rv]) return null; seen[rv] = 1; }
       // العمل لا يخرج من «إنجاز» بمجرد القراءة: يخرج باعتماده فعلاً أو بضغط «أنجزته»
       var done = rec && rec.data && rec.data.approved_at ? "اعتُمد التقرير" : work ? (n.ack_at ? "أُنجز" : "") : n.needs_ack ? (n.ack_at ? "وصل المذكِّر اطلاعك" : "") : n.read_at ? "تم الاطلاع" : "";
-      return { key: "n:" + n.id, n: n, cat: work ? "w" : "i", sys: SYS[n.system] || n.system, kind: rv ? "مراجعة تقرير" : work ? "مطلوب إنجازه" : "إشعار", title: n.title, url: u, done: done,
+      return { key: "n:" + n.id, n: n, cat: sign ? "s" : work ? "w" : "i", sys: SYS[n.system] || n.system, kind: rv ? "مراجعة تقرير" : sign ? "بانتظار إقرارك" : work ? "مطلوب إنجازه" : "إشعار", title: n.title, url: u, done: done,
         async view() {
           var html = para(n.body) + '<p class="mute">' + esc(when(n.created_at)) + "</p>", actions = [];
           if (rv) html += await report(rv);
           var mark = async function () { await ok(sb.from("lb_notifications").update({ ack_at: new Date().toISOString() }).eq("id", n.id)); };
           if (!this.done && wait) actions.push({ label: "أؤكد الاطلاع للمذكِّر", run: mark });
-          else if (!this.done && work) { html += '<p class="mute">' + (rv ? "الاعتماد والتعديل من البوابة." : "يُنجز في البوابة.") + "</p>"; actions.push({ label: "أنجزته", plain: true, run: mark }); }
+          else if (!this.done && work) { html += '<p class="mute">' + (rv ? "الاعتماد والتعديل من البوابة." : sign ? "يُقرّ في البوابة." : "يُنجز في البوابة.") + "</p>"; actions.push({ label: "أنجزته", plain: true, run: mark }); }
           return { html: html, actions: actions };
         } };
     }).filter(Boolean));
@@ -327,7 +356,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   async function fetchAll() {
     failed = false; $("ref").classList.add("spin");
     try {
-      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), meetings(), absences()]));
+      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), meetings(), plc(), absences()]));
       var sig = await soft(sb.rpc("core_my_signature"));
       mySig = sig && /^data:image\//.test(sig.image || "") ? sig.image : "";
       items = live.concat(await notices(live));
