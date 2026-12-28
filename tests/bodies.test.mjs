@@ -75,3 +75,15 @@ test('بعد إنهاء التشكيل تُشكَّل اللجنة من جديد
   const id = await save(db, [[2, 'chair']]); await db.query('select core_body_end($1)', [id]);
   assert.ok(await save(db, [[3, 'chair']]));
 });
+
+test('عام جديد بلجان جديدة، والسابقة محفوظة للاطلاع ولا تُعدَّل', async () => {
+  const db = await setup(); await as(db, 1);
+  const old = await save(db, [[2, 'chair']]);
+  await db.exec(`update academic_years set status='closed'; insert into academic_years values ('${U(901)}','1449','current')`);
+  const now = await save(db, [[3, 'chair']]);
+  const l = (await db.query('select core_bodies_list() j')).rows[0].j;
+  assert.equal(l.year, '1449'); assert.deepEqual(l.bodies.map((b) => b.id), [now]);
+  assert.equal(l.previous[0].year, '1448'); assert.equal(l.previous[0].members[0].name, 'معلم أ');
+  await assert.rejects(save(db, [[4, 'chair']], old), /عام سابق/);
+  await assert.rejects(db.query('select core_body_end($1)', [old]), /عام سابق/);
+});

@@ -15,11 +15,18 @@ boot("bodies.html", async (m, c) => {
     const card = (title, kind, b, g) => `<article class="card" data-body="${esc(title)}"><small class="sub">${KIND[kind]}</small><h3 style="margin:4px 0">${esc(title)}</h3>
       ${b ? `<ul>${b.members.map((x) => `<li>${esc(x.name)} — ${ROLE[x.role]}</li>`).join("")}</ul>` : '<p class="sub">لم تُشكَّل هذا العام</p>'}
       <div class="acts mt"><button type="button" class="btn ${b ? "sec" : ""} sm" data-edit="${b ? b.id : ""}" data-guide="${g ? g.id : ""}">${b ? "تعديل التشكيل" : "تشكيل"}</button></div></article>`;
-    m.innerHTML = head("اللجان والفرق", "تشكيل لجان المدرسة وفرقها للعام الحالي. تظهر أعضاؤها في «الاجتماعات الذكية».") +
+    m.innerHTML = head("اللجان والفرق", `تشكيل لجان المدرسة وفرقها للعام ${D.year || "الحالي"}. تظهر أعضاؤها في «الاجتماعات الذكية».`) +
       `<div class="acts"><button type="button" class="btn sec" id="nw">إضافة لجنة أو فريق خارج الدليل</button></div>
-       <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${D.guide.map((g) => card(g.title, g.kind, byGuide(g), g)).join("")}${extra.map((b) => card(b.name, b.kind, b, null)).join("")}</div>`;
+       <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${D.guide.map((g) => card(g.title, g.kind, byGuide(g), g)).join("")}${extra.map((b) => card(b.name, b.kind, b, null)).join("")}</div>` + archive();
     m.querySelectorAll("[data-edit]").forEach((x) => (x.onclick = () => form(active().find((b) => b.id === x.dataset.edit), D.guide.find((g) => g.id === x.dataset.guide))));
     m.querySelector("#nw").onclick = () => form(null, null);
+  }
+
+  // لجان الأعوام السابقة: للاطلاع فقط
+  function archive() {
+    const P = D.previous || [];
+    if (!P.length) return "";
+    return [...new Set(P.map((b) => b.year))].map((y) => `<details class="card mt"><summary>لجان وفرق العام ${esc(y)}</summary>${P.filter((b) => b.year === y).map((b) => `<h4>${esc(b.name)}</h4><ul>${b.members.map((x) => `<li>${esc(x.name)} — ${ROLE[x.role]}</li>`).join("")}</ul>`).join("")}</details>`).join("");
   }
 
   function form(b, g) {

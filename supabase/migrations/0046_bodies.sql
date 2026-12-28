@@ -40,6 +40,7 @@ begin
       insert into public.core_bodies (year_id, guide_id, name, kind, decided_on, created_by)
       values (v_year, p_guide, trim(p_name), p_kind, p_decided, public.current_staff_id()) returning id into v_id;
     else
+      if exists (select 1 from public.core_bodies where id = v_id and year_id <> v_year) then raise exception 'لجنة عام سابق محفوظة ولا تُعدَّل'; end if;
       update public.core_bodies set name = trim(p_name), decided_on = p_decided where id = v_id and status = 'active';
       if not found then raise exception 'اللجنة غير موجودة أو منتهية'; end if;
     end if;
@@ -58,11 +59,12 @@ end $f$;
 create function public.core_body_end(p_id uuid) returns void language plpgsql security definer set search_path to '' as $f$
 begin
   if not coalesce(public.core_can('assignments:manage'), false) then raise exception 'غير مصرّح بتشكيل اللجان' using errcode = '42501'; end if;
+  if exists (select 1 from public.core_bodies b join public.academic_years y on y.id = b.year_id where b.id = p_id and y.status <> 'current') then raise exception 'لجنة عام سابق محفوظة ولا تُعدَّل'; end if;
   update public.core_bodies set status = 'ended' where id = p_id;
   insert into public.audit_logs (actor_id, action, table_name, record_id) values (auth.uid(), 'UPDATE', 'core_bodies', p_id);
 end $f$;
 
--- لجان العام الحالي بأعضائها الحاليين، مع لجان وفرق الدليل. لأي منسوب مسجّل.
+-- لجان العام الحالي بأعضائها الحاليين، مع لجان وفرق الدليل، ولجان الأعوام السابقة للاطلاع. لأي منسوب مسجّل.
 create function public.core_bodies_list() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 begin
   if public.current_staff_id() is null then raise exception 'forbidden' using errcode = '42501'; end if;
@@ -73,7 +75,12 @@ begin
     'bodies', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'guide_id', b.guide_id, 'name', b.name, 'kind', b.kind, 'decided_on', b.decided_on, 'status', b.status,
         'members', coalesce((select jsonb_agg(jsonb_build_object('staff_id', s.id, 'name', s.full_name, 'role', m.role) order by array_position(array['chair','rapporteur','member'], m.role), s.full_name)
                              from public.core_body_members m join public.staff_members s on s.id = m.staff_id where m.body_id = b.id and m.ended_on is null), '[]'::jsonb)) order by b.name)
-      from public.core_bodies b join public.academic_years y on y.id = b.year_id and y.status = 'current'), '[]'::jsonb));
+      from public.core_bodies b join public.academic_years y on y.id = b.year_id and y.status = 'current'), '[]'::jsonb),
+    'year', (select name from public.academic_years where status = 'current' limit 1),
+    'previous', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name, 'kind', b.kind, 'year', y.name,
+        'members', coalesce((select jsonb_agg(jsonb_build_object('name', s.full_name, 'role', m.role) order by array_position(array['chair','rapporteur','member'], m.role), s.full_name)
+                             from public.core_body_members m join public.staff_members s on s.id = m.staff_id where m.body_id = b.id and m.ended_on is null), '[]'::jsonb)) order by y.name desc, b.name)
+      from public.core_bodies b join public.academic_years y on y.id = b.year_id and y.status <> 'current'), '[]'::jsonb));
 end $f$;
 
 revoke all on function public.core_body_save(uuid, uuid, text, text, date, jsonb), public.core_body_end(uuid), public.core_bodies_list() from public, anon;
