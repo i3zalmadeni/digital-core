@@ -5,6 +5,8 @@ self.addEventListener("push", (e) => {
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const u = new URL(e.notification.data.url, self.location.origin);
-  e.waitUntil(clients.openWindow(u.origin === self.location.origin ? u.href : self.location.origin + "/digital-core/notifications.html"));
+  const u = new URL(e.notification.data.url, self.location.origin), home = self.location.origin + "/digital-core/notifications.html";
+  // يفتح صفحة الإشعار داخل «إشعارات لبيد»، ومنها ينتقل للبوابة
+  const same = u.origin === self.location.origin && u.pathname !== "/digital-core/notifications.html";
+  e.waitUntil(clients.openWindow(same ? home + "#go=" + encodeURIComponent(u.pathname + u.search + u.hash) : home));
 });

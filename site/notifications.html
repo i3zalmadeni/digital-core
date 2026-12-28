@@ -32,6 +32,22 @@ header .top{padding-top:calc(env(safe-area-inset-top) + 6px)}
 .lnw #all[hidden]{display:none}.lnw #all:disabled{opacity:.6;cursor:default}
 #all svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 main h2{font-size:1.1rem;margin:20px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.lnw .chips button{border-radius:99px;font-size:.9rem;padding:6px 12px}.lnw .chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+main .cat h2{margin:16px 0 8px}.cat h2 small{font-weight:500;font-size:.8rem;color:var(--muted,#71859a)}
+.lnw .row{display:block;width:100%;text-align:start;font-weight:500;padding:12px 14px;margin-bottom:10px;border-radius:16px}.row b,.row small{display:block}.row small{color:var(--muted,#71859a)}.lnw .row.req{border-inline-start:5px solid var(--gold,#f0b34a)}
+.sheet h2{margin:4px 0 8px;font-size:1.2rem}main .sheet h3{margin:16px 0 6px;font-size:1rem;color:var(--brand2,#0c6f82);border-bottom:1px solid var(--line,#e2edf1);padding-bottom:4px}
+.sheet p{white-space:pre-wrap;overflow-wrap:anywhere}.sheet ul,.sheet ol{padding-inline-start:20px;margin:6px 0}
+.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}.sheet dt{color:var(--muted,#71859a)}.sheet dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.tw{overflow-x:auto}.sheet table{width:100%;border-collapse:collapse;font-size:.88rem}.sheet th,.sheet td{border:1px solid var(--line,#e2edf1);padding:6px;text-align:start}
+.oath{background:var(--brandsoft,#e3f6f7);border-radius:12px;padding:10px 12px;font-weight:700}
+.lnw label.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:500}.lnw label.ck input{width:22px;height:22px;flex:none}
+.lnw .sheet input[type=text]{width:100%;font-size:16px;margin-bottom:8px}
+.sheet .sg{border:2px dashed var(--line,#e2edf1);border-radius:12px;text-align:center;padding:6px;margin-bottom:8px;background:#fff;color:#44586b}.sg img{max-width:180px;max-height:70px;display:block;margin:auto}
+.sheet canvas{width:100%;background:#fff;border:2px dashed var(--line,#e2edf1);border-radius:12px;touch-action:none}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.lnw .act{display:grid;gap:8px;margin-top:14px}.lnw button:disabled{opacity:.5;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.two .go{justify-content:center}
+.done{background:#e2f5ea;color:#14784a;border-radius:12px;padding:12px;text-align:center;font-weight:800}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:var(--surface,#fff);border:1px solid var(--line,#e2edf1);border-radius:13px;padding:11px;text-align:center;text-decoration:none;color:var(--ink,#0d2b45);font-weight:700}
 </style>
 </head>
@@ -40,10 +56,12 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
 <main class="lnw">
 <div id="login" hidden><form id="f" class="login card"><div class="lgi" data-core></div><h2>النواة الرقمية</h2><p style="text-align:center;font-weight:800;color:var(--brand2);margin:2px 0 4px">إشعارات لبيد</p><p class="sub">تسجيل دخول المنسوبين · متوسطة لبيد بن ربيعة</p><label for="u">معرّف الدخول</label><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" dir="ltr" required><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><button class="pri">دخول</button></form></div>
 <div id="app" hidden>
+  <div id="home">
   <div class="box me" id="me"></div>
   <div class="lnh"><h1>الإشعارات</h1><button id="out" type="button">خروج</button></div>
   <div class="box" id="act" hidden><span id="actT"></span> <button class="pri" id="on" type="button" hidden>تفعيل</button></div>
-  <div class="tabs" id="tabs"></div>
+  <p class="mute" id="need"></p>
+  <div class="chips" id="tabs"></div>
   <button id="all" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5l5 5L17 7.5M12 16.5l1 1L23 7.5"/></svg><span></span></button>
   <div id="list"></div>
   <h2>الأنظمة</h2>
@@ -52,6 +70,8 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
     <a href="/facility-booking/" target="_blank" rel="noopener">احجز مرفق</a><a href="/self-evaluation/" target="_blank" rel="noopener">التقويم المدرسي</a><a href="/athar/" target="_blank" rel="noopener">أثر</a><a href="/smart-meetings/" target="_blank" rel="noopener">الاجتماعات الذكية</a><a href="/report/" target="_blank" rel="noopener">مرآة</a>
     <a href="/digital-core/dashboard.html" target="_blank" rel="noopener">النواة الرقمية</a>
   </nav>
+  </div>
+  <div id="detail" hidden></div>
 </div>
 <p id="msg" role="status" class="mute"></p>
 </main>
@@ -70,13 +90,14 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   document.querySelector("[data-core]").innerHTML = CORE_ICON;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  var rows = [], filter = "", reg = null, key = null;
+  var rows = [], items = [], filter = "", reg = null, key = null, me = null, mySig = "", failed = false, current = null;
   var call = async function (body) { var r = await sb.functions.invoke("sp-push", { body: body }); if (r.error) throw r.error; return r.data; };
   var bytes = function (s) { var b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); };
   var when = function (t) { return new Date(t).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); };
 
   async function profile(uid) {
     var m = (await sb.from("staff_members").select("id,full_name,specialty,department,job_titles(name_ar),staff_categories(name_ar)").eq("user_id", uid).maybeSingle()).data;
+    if (m) me = m.id;
     if (!m) { $("me").innerHTML = '<span class="mute">لا يوجد ملف منسوب مرتبط بهذا الحساب.</span>'; return; }
     var a = (await sb.from("pc_profiles").select("avatar_path").eq("staff_id", m.id).maybeSingle()).data;
     var line = [m.job_titles && m.job_titles.name_ar, m.specialty, m.department, m.staff_categories && m.staff_categories.name_ar].filter(Boolean);
@@ -84,52 +105,245 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
     if (a && a.avatar_path) $("me").querySelector(".av").style.backgroundImage = 'url("' + sb.storage.from("pc-avatars").getPublicUrl(a.avatar_path).data.publicUrl + '")';
   }
   function href(url) { var u = new URL(url || "", location.origin); return u.origin === location.origin ? u.href : location.href; }
-  function goText(r) { // اسم الزر بحسب المكان الذي يفتحه
-    var u = String(r.url || "");
-    var MAP = [["assignment.html", "فتح التكليف"], ["#/growth/review", "مراجعة السجل"], ["#/growth/records", "فتح سجلي المهني"], ["#/home/tasks", "فتح مهامي"], ["/meetings", "فتح الاجتماع"], ["#meeting/", "فتح الاجتماع"], ["#desk/tasks", "فتح المهام"], ["#desk/ann", "قراءة الإعلان"], ["#ind/", "فتح المؤشر"], ["#/practices/", "فتح الممارسة"], ["requests.html", "فتح طلبات الحجز"], ["facility-booking/my.html", "فتح حجوزاتي"], ["excuses.html", "مراجعة العذر"], ["attendance.html", "فتح الرصد"]];
-    for (var k = 0; k < MAP.length; k++) if (u.indexOf(MAP[k][0]) > -1) return MAP[k][1];
-    if (u.indexOf("#review-") > -1) return "مراجعة واعتماد";
-    if (u.indexOf("#report-") > -1) return "عرض التقرير";
-    if (u.indexOf("#task-") > -1) return r.title === "تم الاطلاع على تذكيرك" ? "فتح البرنامج" : "توثيق البرنامج";
-    if (/#(my|me)$/.test(u)) return "فتح برامجي";
-    if (/#admin-follow$/.test(u)) return "متابعة البرامج";
-    return "انتقل";
+  function href(url) { var u = new URL(url || "", location.origin); return u.origin === location.origin ? u.href : location.href; }
+  var CATS = [["s", "✍️ إقرار وتوقيع", "يُنجز هنا"], ["m", "📅 دعوات", "أحضر أو أعتذر"], ["w", "🛠️ إنجاز", "عمل في البوابة"], ["i", "👁️ اطلاع", "للعلم"]];
+  var day = function (v) { return v ? new Date(String(v).length === 10 ? v + "T12:00:00" : v).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "—"; };
+  var ok = async function (q) { var r = await q; if (r.error) throw r.error; return r.data; };
+  var rpc = function (fn, args) { return ok(sb.rpc(fn, args)); };
+  var soft = async function (q) { try { return (await ok(q)) || null; } catch (e) { failed = true; return null; } };
+  var dl = function (L) { return "<dl>" + L.filter(function (x) { return x[1] || x[1] === 0; }).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>"; };
+  var sec = function (t, body) { return body ? "<h3>" + t + "</h3>" + body : ""; };
+  var para = function (t) { return t ? "<p>" + esc(t) + "</p>" : ""; };
+  var list = function (a) { return a && a.length ? "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; };
+  var table = function (head, body) { return body.length ? '<div class="tw"><table><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>" + body.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" : ""; };
+  var oath = function (t) { return '<p class="oath">' + esc(t) + "</p>"; };
+
+  /* ===== مصادر «المطلوب منك»: تُقرأ حيّة من البوابات نفسها ===== */
+  async function duties() {
+    return ((await soft(sb.rpc("ex_my_duties", {}))) || []).map(function (k) {
+      return { key: "du:" + k.id, cat: "s", sys: "الاختبارات الذكية", kind: "توقيع على المهام", title: "مهامك بصفة «" + k.role_name + "»", url: "/smart-exams/signatures.html",
+        done: k.status === "pending" ? "" : "تم التوقيع على مهامك",
+        async view() {
+          var ack = "أقرّ بأني اطّلعت على مهامي في «" + k.period_name + "» وألتزم بتنفيذها.";
+          return { html: dl([["الفترة", k.period_name], ["الصفة", k.role_name], ["النطاق", k.scope]]) + sec("المهام الموكلة", list(k.duties)) + oath(ack),
+            stamp: JSON.stringify([k.duties, k.scope]), sig: true, checks: this.done ? [] : [ack], actions: [{ label: "وقّع واعتمد", run: function () { return rpc("ex_duty_sign", { p_ack: k.id }); } }] };
+        } };
+    });
   }
-  function draw() {
-    var sys = rows.map(function (r) { return r.system; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    $("tabs").innerHTML = sys.length > 1 ? [""].concat(sys).map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === filter ? "on" : "") + '">' + esc(s ? SYS[s] || s : "الكل") + "</button>"; }).join("") : "";
-    var L = rows.filter(function (r) { return !filter || r.system === filter; });
-    $("list").innerHTML = L.length ? L.map(function (r) {
-      var wait = r.needs_ack && !r.ack_at;
-      var st = !r.read_at ? '<em class="st new">جديد</em>' : wait ? '<em class="st new">بانتظار تأكيدك</em>' : '<em class="st ok">✓ تم الاطلاع</em>';
-      return '<div class="n' + (r.read_at ? "" : " un") + '"><small>' + esc(SYS[r.system] || r.system) + " · " + esc(when(r.created_at)) + "</small><b>" + esc(r.title) + "</b><span>" + esc(r.body) + '</span><p class="ft">' + st + '<a class="go" data-id="' + r.id + '" href="' + esc(href(r.url)) + '" target="_blank" rel="noopener">' + goText(r) + ' <i aria-hidden="true">←</i></a></p></div>' +
-        (wait ? '<button type="button" class="pri ack" data-ack="' + r.id + '">أؤكد الاطلاع للمذكِّر</button>' : r.needs_ack ? '<p class="mute ack">وصل المذكِّر إشعار باطلاعك</p>' : "");
-    }).join("") : '<div class="box mute">لا إشعارات بعد.</div>';
-    var unread = rows.filter(function (r) { return !r.read_at; }).length;
-    $("all").hidden = !rows.length; $("all").disabled = !unread;
-    $("all").querySelector("span").textContent = unread ? "تمييز الجميع كمقروء (" + unread + ")" : "جميع الإشعارات مقروءة";
+  async function observers() {
+    return ((await soft(sb.rpc("ex_my_observer_acks"))) || []).map(function (k) {
+      return { key: "ob:" + k.id, cat: "s", sys: "الاختبارات الذكية", kind: "توقيع بالعلم", title: "تكليف ملاحظة " + k.committee, url: "/smart-exams/signatures.html",
+        done: k.signed_at ? "تم التوقيع بالعلم" : "",
+        async view() {
+          var ack = "أقرّ بأني علمت بتكليفي بملاحظة " + k.committee + " في «" + k.period_name + "».";
+          return { html: dl([["اللجنة", k.committee], ["الأيام", k.days], ["المقر", k.venue], ["الفترة", k.period_name]]) + oath(ack),
+            stamp: JSON.stringify([k.committee, k.days, k.venue]), sig: true, checks: this.done ? [] : [ack], actions: [{ label: "وقّع بالعلم", run: function () { return rpc("ex_observer_sign", { p_ack: k.id }); } }] };
+        } };
+    });
   }
+  async function assignments() {
+    if (!me) return [];
+    var A = (await soft(sb.from("assignments").select("*,assignment_versions(*)").eq("staff_id", me).eq("status", "issued"))) || [];
+    return A.map(function (a) {
+      var v = (a.assignment_versions || []).filter(function (x) { return x.issued_at; }).sort(function (x, y) { return y.version_no - x.version_no; })[0];
+      if (!v) return null;
+      return { key: "as:" + a.id, match: "assignment.html?id=" + a.id, cat: "s", sys: "النواة الرقمية", kind: "تكليف", title: (a.kind === "primary" ? "تكليف أساسي: " : "تكليف فرعي: ") + v.title, url: "/digital-core/assignment.html?id=" + a.id,
+        done: v.ack_at ? "سُجّل إقرارك" : "",
+        async view() {
+          var sup = v.supervisor_id ? await soft(sb.from("staff_members").select("full_name").eq("id", v.supervisor_id).maybeSingle()) : null;
+          var files = await Promise.all((v.attachments || []).map(async function (x) { var r = await sb.storage.from("assignment-files").createSignedUrl(x.path, 3600); var u = r.data && r.data.signedUrl; return "<li>" + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a>" : esc(x.name)) + "</li>"; }));
+          var tasks = String(v.tasks || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+          return { html: dl([["رقم التكليف", a.assignment_no], ["نوع التكليف", a.kind === "primary" ? "أساسي" : "فرعي"], ["المدة", day(v.start_date) + " – " + day(v.end_date)], ["المسؤول المباشر", sup && sup.full_name], ["الإصدار", v.version_no]]) +
+              sec("الوصف والأهداف", para(v.description)) + sec("المهام والمسؤوليات", list(tasks)) + sec("التوجيهات والملاحظات", para(v.notes)) + sec("المرفقات", files.length ? "<ul>" + files.join("") + "</ul>" : "") + (this.done ? "" : "<h3>إقرار الاطلاع والالتزام</h3>"),
+            stamp: v.id, sig: false, checks: this.done ? [] : ["اطلعت على محتوى التكليف كاملاً.", "أوافق على ما ورد فيه.", "أقرّ بالتزامي بتنفيذ المهام والمسؤوليات المحددة.", "علمت بمدة التكليف والمسؤول المباشر عن متابعته."],
+            actions: [{ label: "أقرّ وأوافق", run: function () { return rpc("assignment_acknowledge", { p_id: a.id }); } }] };
+        } };
+    }).filter(Boolean);
+  }
+  var MODE = { in_person: "حضوري", online: "عن بعد", hybrid: "مدمج" }, ROLE = { chair: "رئيس", rapporteur: "مقرر", member: "عضو", guest: "مدعو" }, AT = { present: "حاضر", absent: "غائب", excused: "معتذر", unset: "—" };
+  async function meetings() {
+    if (!me) return [];
+    var d = await soft(sb.rpc("mt_my")), out = [];
+    ((d && d.meetings) || []).forEach(function (x) {
+      var future = x.status === "planned" && new Date(x.starts_at) > new Date();
+      var base = { match: "meeting.html?id=" + x.id, sys: "الاجتماعات الذكية", url: "/smart-meetings/meeting.html?id=" + x.id };
+      var head = function (g) { var m = g.meeting; return dl([["الجهة", m.body_name || "اجتماع عام"], ["رقم الاجتماع", m.meeting_no], ["الموعد", when(m.starts_at)], ["المدة", m.duration_min ? m.duration_min + " دقيقة" : ""], ["المكان", m.facility_name || m.location], ["طريقة الانعقاد", MODE[m.mode]]]); };
+      var agenda = function (g) { return sec("المحاور والمناقشة", (g.agenda || []).map(function (a, i) { return "<p><b>" + (i + 1) + ". " + esc(a.title) + "</b>" + (a.speaker ? " · " + esc(a.speaker) : "") + (a.discussion ? "\n" + esc(a.discussion) : "") + "</p>"; }).join("")); };
+      var files = async function (g) { var L = await Promise.all((g.files || []).map(async function (f) { var r = await sb.storage.from("mt-files").createSignedUrl(f.path, 300, { download: f.name }); var u = r.data && r.data.signedUrl; return "<li>" + (u ? '<a href="' + esc(u) + '">' + esc(f.name) + "</a>" : esc(f.name)) + "</li>"; })); return sec("المرفقات", L.length ? "<ul>" + L.join("") + "</ul>" : ""); };
+      var signed = x.minute && x.minute !== "draft" && x.attendance === "present" && !x.to_sign;
+      if (x.to_sign || signed) out.push(Object.assign({ key: "mn:" + x.id, cat: "s", kind: "محضر", title: "محضر: " + x.title, done: x.to_sign ? "" : "أقررت بالمحضر", async view() {
+        var g = await rpc("mt_get", { p_id: x.id }), mn = g.minute || {}, can = g.me && g.me.can_sign;
+        return { html: head(g) + sec("المدعوون والحضور", table(["الاسم", "الصفة", "الحضور"], (g.invitees || []).map(function (i) { return [i.name, ROLE[i.role], AT[i.attendance]]; }))) + agenda(g) + sec("الملخص", para(mn.summary)) +
+            sec("التوصيات", table(["التوصية", "المكلَّف", "الموعد"], (g.actions || []).map(function (a) { return [a.text, a.assignee || "—", day(a.due_on)]; }))) +
+            sec("توصيات مفتوحة من اجتماعات سابقة", list((g.carried || []).map(function (a) { return a.text + " — " + (a.assignee || "—"); }))) + (await files(g)),
+          stamp: mn.version, sig: true, checks: [], input: can ? "تحفظ (اختياري)" : "",
+          actions: can ? [{ label: "اطّلعت على المحضر وأقرّ باعتماده", run: async function (v) { var r = await rpc("mt_sign", { p_id: x.id, p_reservation: v }); if (!r.ok) throw new Error("signature_required"); } }] : [] };
+      } }, base));
+      if (future && x.rsvp) out.push(Object.assign({ key: "iv:" + x.id, cat: "m", kind: "دعوة", title: "دعوة: " + x.title, done: x.rsvp === "pending" ? "" : x.rsvp === "yes" ? "أكدت حضورك" : "أرسلت اعتذارك", async view() {
+        var g = await rpc("mt_get", { p_id: x.id }), run = function (r) { return function (v) { if (r === "no" && !v.trim()) throw new Error("اكتب سبب الاعتذار"); return rpc("mt_rsvp", { p_id: x.id, p_reply: r, p_reason: v }); }; };
+        return { html: head(g) + agenda(g) + (await files(g)), stamp: g.meeting.starts_at, sig: false, checks: [], input: "سبب الاعتذار (عند الاعتذار فقط)", actions: [{ label: "سأحضر", run: run("yes") }, { label: "أعتذر", run: run("no") }] };
+      } }, base));
+    });
+    return out;
+  }
+  async function absences() {
+    return ((await soft(sb.rpc("ex_absence_mine", {}))) || []).filter(function (k) { return k.status === "pending" && !k.blocked; }).map(function (k) {
+      return { key: "ab:" + k.sign_id, cat: "w", sys: "الاختبارات الذكية", kind: "محضر غياب", title: "محضر غياب: " + k.snapshot.name, url: "/smart-exams/signatures.html", done: "",
+        async view() { return { html: dl([["الطالب", k.snapshot.name], ["اللجنة", k.snapshot.committee], ["التاريخ", day(k.snapshot.day_on)]]) + '<p class="mute">يُوقَّع من «توقيعاتي» في البوابة.</p>', actions: [] }; } };
+    });
+  }
+
+  /* ===== الإشعارات نفسها: ما لا يقابله عنصر حيّ أعلاه ===== */
+  var recId = function (r, k) { var m = String(r.url || "").match(new RegExp("#" + k + "-([^&?#]+)$")); return m ? m[1] : null; };
+  var isWork = function (r) { return /#(review|task)-|#admin-follow|growth\/review|#desk\/tasks|#ind\/|#\/home\/tasks/.test(String(r.url || "")); };
+  async function notices(live) {
+    var r = await sb.from("lb_notifications").select("id,system,title,body,url,created_at,read_at,needs_ack,ack_at").order("created_at", { ascending: false }).limit(100);
+    if (r.error) { failed = true; return []; }
+    rows = r.data;
+    var ids = rows.map(function (n) { return recId(n, "review"); }).filter(Boolean);
+    var recs = ids.length ? (await soft(sb.from("sp_records").select("id,data").in("id", ids))) || [] : [];
+    var seen = {};
+    // روابط المراجعة العامة لا تميّز عنصراً بعينه: تُجمع المفتوحة منها في بطاقة واحدة
+    var groups = {}, G = [["growth/review", "سجلات نمو مهني بانتظار المراجعة"], ["#admin-follow", "توثيقات بانتظار الاعتماد"]];
+    var rest = rows.filter(function (n) {
+      var g = !n.needs_ack && !n.ack_at && G.find(function (x) { return String(n.url || "").indexOf(x[0]) > -1; });
+      if (g) (groups[g[1]] = groups[g[1]] || []).push(n);
+      return !g;
+    });
+    var grouped = Object.keys(groups).map(function (t) {
+      var L = groups[t], ids = L.map(function (n) { return n.id; });
+      return { key: "g:" + t, n: L[0], ids: ids, cat: "w", sys: SYS[L[0].system] || L[0].system, kind: "مطلوب إنجازه", title: t + " (" + L.length + ")", url: L[0].url, done: "",
+        async view() {
+          return { html: table(["الإشعار", "الموضوع", "التاريخ"], L.map(function (n) { return [n.title, n.body || "", when(n.created_at)]; })) + '<p class="mute">تُنجز في البوابة، ثم اضغط «أنجزتها».</p>',
+            actions: [{ label: "أنجزتها", plain: true, run: async function () { await ok(sb.from("lb_notifications").update({ ack_at: new Date().toISOString() }).in("id", ids)); } }] };
+        } };
+    });
+    return grouped.concat(rest.map(function (n) {
+      var u = String(n.url || "");
+      if (live.some(function (x) { return x.match && u.indexOf(x.match) > -1; })) return null;
+      if (/^(\/smart-exams\/|duties\.html|signatures\.html)/.test(u)) return null;
+      var rv = recId(n, "review"), rec = rv && recs.find(function (x) { return String(x.id) === rv; }), work = isWork(n), wait = n.needs_ack && !n.ack_at;
+      if (rv) { if (seen[rv]) return null; seen[rv] = 1; }
+      // العمل لا يخرج من «إنجاز» بمجرد القراءة: يخرج باعتماده فعلاً أو بضغط «أنجزته»
+      var done = rec && rec.data && rec.data.approved_at ? "اعتُمد التقرير" : work ? (n.ack_at ? "أُنجز" : "") : n.needs_ack ? (n.ack_at ? "وصل المذكِّر اطلاعك" : "") : n.read_at ? "تم الاطلاع" : "";
+      return { key: "n:" + n.id, n: n, cat: work ? "w" : "i", sys: SYS[n.system] || n.system, kind: rv ? "مراجعة تقرير" : work ? "مطلوب إنجازه" : "إشعار", title: n.title, url: u, done: done,
+        async view() {
+          var html = para(n.body) + '<p class="mute">' + esc(when(n.created_at)) + "</p>", actions = [];
+          if (rv) html += await report(rv);
+          var mark = async function () { await ok(sb.from("lb_notifications").update({ ack_at: new Date().toISOString() }).eq("id", n.id)); };
+          if (!this.done && wait) actions.push({ label: "أؤكد الاطلاع للمذكِّر", run: mark });
+          else if (!this.done && work) { html += '<p class="mute">' + (rv ? "الاعتماد والتعديل من البوابة." : "يُنجز في البوابة.") + "</p>"; actions.push({ label: "أنجزته", plain: true, run: mark }); }
+          return { html: html, actions: actions };
+        } };
+    }).filter(Boolean));
+  }
+  async function report(id) {
+    var e = await soft(sb.from("sp_records").select("data").eq("id", id).maybeSingle()); e = e && e.data;
+    if (!e) return "";
+    var p = e.programId != null ? await soft(sb.from("sp_records").select("data").eq("id", String(e.programId)).maybeSingle()) : null;
+    var imgs = (e.images || []).filter(function (a) { return /^https:\/\//.test(a.url || ""); });
+    return dl([["البرنامج", p && p.data && p.data.name], ["تاريخ التنفيذ", e.date && day(e.date)], ["المنفذ", e.executor], ["مكان التنفيذ", e.location], ["الوقت / المدة", e.time], ["المشاركون", e.participants], ["عدد المستفيدين", e.beneficiaries]]) +
+      sec("وصف ما تم تنفيذه", para(e.description)) + sec("النتائج والمخرجات", para(e.outputs)) + sec("التحديات", para(e.challenges)) + sec("الإجراءات التصحيحية / التوصيات", para(e.corrective)) +
+      sec("صور التنفيذ", imgs.length ? '<div class="imgs">' + imgs.map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener"><img src="' + esc(a.url) + '" alt="' + esc(a.caption || "صورة التنفيذ") + '"></a>'; }).join("") + "</div>" : "");
+  }
+
+  /* ===== العرض ===== */
   async function load() {
-    var r = await sb.from("lb_notifications").select("id,system,title,body,url,created_at,read_at,needs_ack,ack_at").order("created_at", { ascending: false }).limit(50);
-    if (r.error) { $("msg").textContent = "تعذر تحميل الإشعارات."; return; }
-    rows = r.data; draw();
+    failed = false;
+    var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), meetings(), absences()]));
+    var sig = await soft(sb.rpc("core_my_signature"));
+    mySig = sig && /^data:image\//.test(sig.image || "") ? sig.image : "";
+    items = live.concat(await notices(live));
+    draw();
   }
-  var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return id ? q.eq("id", id) : q; };
-  $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; draw(); } };
-  $("list").onclick = async function (e) {
-    var a = e.target.closest("[data-ack]");
-    if (a) {
-      a.disabled = true; var r = await sb.from("lb_notifications").update({ ack_at: new Date().toISOString() }).eq("id", a.dataset.ack);
-      if (r.error) { a.disabled = false; $("msg").textContent = "تعذر تأكيد الاطلاع."; } else load();
-      return;
+  function row(x) { return '<button type="button" class="row' + (!x.done && x.cat !== "i" ? " req" : "") + '" data-key="' + esc(x.key) + '"><small>' + esc(x.sys) + " · " + esc(x.kind) + "</small><b>" + esc(x.title) + "</b>" + (x.done ? '<em class="st ok">✓ ' + esc(x.done) + "</em>" : x.n && !x.n.read_at ? '<em class="st new">جديد</em>' : "") + "</button>"; }
+  function draw() {
+    var open = items.filter(function (x) { return !x.done; }), done = items.filter(function (x) { return x.done; }).slice(0, 20);
+    var of = function (k) { return open.filter(function (x) { return x.cat === k; }); };
+    $("need").innerHTML = "مطلوب منك: <b>" + (open.length - of("i").length) + "</b>" + (failed ? " · <b>تعذر تحميل بعض الأقسام، حدّث الصفحة</b>" : "");
+    $("tabs").innerHTML = [["", "الكل", open.length]].concat(CATS.map(function (c) { return [c[0], c[1], of(c[0]).length]; })).map(function (c) { return '<button type="button" data-s="' + c[0] + '" class="' + (c[0] === filter ? "on" : "") + '">' + c[1] + " <b>" + c[2] + "</b></button>"; }).join("");
+    var body = CATS.filter(function (c) { return !filter || c[0] === filter; }).map(function (c) {
+      var L = of(c[0]); if (!L.length && !filter) return "";
+      return '<section class="cat"><h2>' + c[1] + " <small>· " + c[2] + "</small></h2>" + (L.map(row).join("") || '<div class="box mute">لا شيء هنا.</div>') + "</section>";
+    }).join("") || '<div class="box mute">لا شيء ينتظرك.</div>';
+    $("list").innerHTML = body + (!filter && done.length ? '<section class="cat"><h2>✓ المنجز</h2>' + done.map(row).join("") + "</section>" : "");
+    var unread = rows.filter(function (r) { return !r.read_at; }).length;
+    $("all").hidden = !unread;
+    $("all").querySelector("span").textContent = "تمييز الجميع كمقروء (" + unread + ")";
+  }
+  var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return Array.isArray(id) ? q.in("id", id) : id ? q.eq("id", id) : q; };
+  function home() { current = null; $("detail").hidden = true; $("home").hidden = false; $("msg").textContent = ""; draw(); scrollTo(0, 0); }
+  async function openItem(x, note) {
+    current = x; $("home").hidden = true; $("detail").hidden = false; $("msg").textContent = "";
+    $("detail").innerHTML = '<div class="box mute">جارٍ التحميل…</div>'; scrollTo(0, 0);
+    var v;
+    try { v = await x.view(); } catch (e) { v = { html: '<p class="mute">تعذر تحميل التفاصيل. افتحها من البوابة.</p>', actions: [] }; }
+    if (current !== x) return;
+    if (x.n && !x.n.read_at) { x.n.read_at = new Date().toISOString(); if (x.cat === "i" && !x.n.needs_ack) x.done = "تم الاطلاع"; read(x.ids || x.n.id).then(function () {}); }
+    var acts = x.done ? [] : v.actions || [];
+    var form = acts.length ? (v.checks || []).map(function (t) { return '<label class="ck"><input type="checkbox" class="c"> <span>' + esc(t) + "</span></label>"; }).join("") + (v.input ? '<input type="text" id="val" placeholder="' + esc(v.input) + '" aria-label="' + esc(v.input) + '">' : "") : "";
+    var sg = v.sig && mySig && acts.length ? '<div class="sg"><small>توقيعك المحفوظ</small><img src="' + esc(mySig) + '" alt="توقيعك"></div>' : "";
+    $("detail").innerHTML = '<div class="box sheet"><span class="mute">' + esc(x.sys) + " · " + esc(x.kind) + "</span><h2>" + esc(x.title) + "</h2>" + v.html + form + sg + '<div id="pad"></div>' +
+      (x.done ? '<div class="done" role="status">✓ ' + esc(x.done) + "</div>" : "") +
+      '<div class="act">' + acts.map(function (a, i) { return '<button type="button" class="' + (i || a.plain ? "" : "pri") + '" data-act="' + i + '">' + esc(a.label) + "</button>"; }).join("") + "</div></div>" +
+      (note ? '<p class="mute">' + esc(note) + "</p>" : "") +
+      '<div class="two"><button type="button" data-back>العودة</button><a class="go" href="' + esc(href(x.url)) + '" target="_blank" rel="noopener">انتقل للبوابة</a></div>';
+    var checks = [].slice.call($("detail").querySelectorAll(".c")), first = $("detail").querySelector('[data-act="0"]');
+    var sync = function () { if (first && checks.length) first.disabled = !checks.every(function (c) { return c.checked; }); };
+    checks.forEach(function (c) { c.onchange = sync; }); sync();
+    $("detail").querySelectorAll("[data-act]").forEach(function (b) { b.onclick = function () { run(x, v, acts[+b.dataset.act], b); }; });
+    $("detail").querySelector("[data-back]").onclick = function () { home(); load(); };
+  }
+  async function run(x, v, a, b) {
+    b.disabled = true; $("msg").textContent = "";
+    var val = $("val") ? $("val").value : "";
+    try {
+      // لا يوقّع المنسوب على نسخة تغيّرت بعد اطلاعه عليها
+      if (v.stamp !== undefined) {
+        await load();
+        var now = items.find(function (i) { return i.key === x.key; });
+        if (!now) throw new Error("لم يعد هذا العنصر متاحاً.");
+        if (now.done) { openItem(now); return; }
+        if ((await now.view()).stamp !== v.stamp) { openItem(now, "تغيّر المحتوى بعد فتحه. راجعه ثم أقرّ."); return; }
+      }
+      await a.run(val);
+      await load();
+      var after = items.find(function (i) { return i.key === x.key; });
+      if (after) openItem(after); else home();
+    } catch (e) {
+      var m = String((e && e.message) || "");
+      if (/signature_required/.test(m)) { pad(b); return; }
+      b.disabled = false; $("msg").textContent = /[\u0600-\u06FF]/.test(m) ? m : "تعذر التسجيل. حاول مرة أخرى أو انتقل للبوابة.";
     }
-    var b = e.target.closest("[data-id]"); if (!b) return;
-    var n = rows.find(function (r) { return String(r.id) === b.dataset.id; });
-    if (n.read_at) return;
-    n.read_at = new Date().toISOString();
-    read(n.id).then(function (r) { if (r.error) load(); });
-    setTimeout(draw, 0); // بعد أن يفتح المتصفح اللسان الجديد
-  };
+  }
+  // التوقيع يُرسم مرة واحدة ويُحفظ في النواة
+  function pad(again) {
+    var h = $("pad");
+    h.innerHTML = '<p>توقيعك غير محفوظ. ارسمه هذه المرة فقط.</p><canvas width="840" height="320" aria-label="مساحة التوقيع"></canvas><div class="act"><button type="button" class="pri" id="pok">حفظ التوقيع</button><button type="button" id="pcl">مسح</button></div>';
+    var cv = h.querySelector("canvas"), c = cv.getContext("2d"), down = false, any = false;
+    c.lineWidth = 4; c.lineCap = "round"; c.strokeStyle = "#0b2a45";
+    var pt = function (e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = function (e) { down = true; cv.setPointerCapture(e.pointerId); c.beginPath(); c.moveTo.apply(c, pt(e)); };
+    cv.onpointermove = function (e) { if (!down) return; any = true; c.lineTo.apply(c, pt(e)); c.stroke(); };
+    cv.onpointerup = function () { down = false; };
+    $("pcl").onclick = function () { c.clearRect(0, 0, cv.width, cv.height); any = false; };
+    $("pok").onclick = async function () {
+      if (!any) { $("msg").textContent = "ارسم توقيعك أولاً."; return; }
+      var img = cv.toDataURL("image/png");
+      try { var r = await rpc("core_set_my_signature", { p_image: img }); if (r && r.ok === false) throw new Error("no"); mySig = img; h.innerHTML = '<p class="done">حُفظ توقيعك. اضغط الزر مرة أخرى للإقرار.</p>'; again.disabled = false; again.scrollIntoView({ block: "center" }); }
+      catch (e) { $("msg").textContent = "تعذر حفظ التوقيع."; }
+    };
+    h.scrollIntoView({ block: "center" });
+  }
+  function openLinked() {
+    var m = location.hash.match(/^#go=(.+)$/); if (!m || $("app").hidden) return;
+    var u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
+    history.replaceState(null, "", "notifications.html");
+    var L = items.filter(function (x) { return (x.match && u.indexOf(x.match) > -1) || (x.n && x.url === u); });
+    var x = L.find(function (i) { return !i.done; }) || L[0]; if (x) openItem(x);
+  }
+  $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; draw(); } };
+  $("list").onclick = function (e) { var b = e.target.closest("[data-key]"); if (!b) return; var x = items.find(function (i) { return i.key === b.dataset.key; }); if (x) openItem(x); };
   $("all").onclick = async function () { await read(); load(); };
 
   async function device() {
@@ -154,7 +368,7 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
     $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = !s;
-    if (s) { profile(s.user.id); load(); device(); }
+    if (s) { await profile(s.user.id); await load(); device(); openLinked(); }
   }
   $("login").onsubmit = async function (e) {
     e.preventDefault(); var v = $("u").value.trim().toLowerCase(); $("msg").textContent = "جارٍ الدخول…";
@@ -165,7 +379,8 @@ main h2{font-size:1.1rem;margin:20px 0 10px}
     try { var s = reg && (await reg.pushManager.getSubscription()); if (s) { await call({ action: "unsubscribe", subscription: s.toJSON() }); await s.unsubscribe(); } } catch (e) {}
     await sb.auth.signOut(); location.reload();
   };
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden) load(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden && !current) load(); });
+  window.addEventListener("hashchange", openLinked);
   show();
 })();
 </script>
