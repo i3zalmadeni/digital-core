@@ -23,10 +23,28 @@ body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>m
 .lnw button[data-act]:not(:disabled):active{background:#e09a1c;border-color:#e09a1c;color:#2b1d03;transform:scale(.98)}
 
 /* الترويسة: هوية «إشعارات لبيد» (الجرس والنقطة الذهبية من أيقونة التطبيق) */
-.bar{position:relative;background:linear-gradient(135deg,var(--lbn2),var(--lbn));color:#fff;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 14px) 14px 18px}
+.bar{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(90% 70% at 8% 0%,rgba(55,208,164,.32),transparent 60%),radial-gradient(70% 60% at 100% 100%,rgba(240,185,77,.22),transparent 60%),linear-gradient(160deg,#0a4750,#052b33 70%);color:#fff;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 14px) 14px 18px}
 .bar::before{content:"";position:absolute;inset:env(safe-area-inset-top) 0 auto;height:4px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94);background-size:200% 100%;animation:flow 9s linear infinite}
 @keyframes flow{to{background-position:-200% 0}}
+.bar::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.12;background:repeating-radial-gradient(circle at 0 100%,transparent 0 var(--w),#fff var(--w) calc(var(--w) + 1px),transparent calc(var(--w) + 1px) 34px);animation:waves 5s linear infinite}
+@property --w{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes waves{to{--w:33px}}
 .bar.tall{padding-bottom:58px}
+/* حياة الصفحة */
+.mark.busy .i{animation:ring 5s ease-in-out infinite}
+.mark.busy u{animation:beat 1.8s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.35);box-shadow:0 0 0 6px rgba(240,179,74,.25)}}
+[data-count]{font-style:normal;font-variant-numeric:tabular-nums;display:inline-block}
+.pop{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.35)}}
+#list.enter section{animation:rise .5s both}#list.enter section:nth-child(2){animation-delay:.08s}#list.enter section:nth-child(3){animation-delay:.16s}#list.enter section:nth-child(4){animation-delay:.24s}
+#list.enter .row{animation:slide .45s both}#list.enter .row:nth-of-type(3){animation-delay:.07s}#list.enter .row:nth-of-type(4){animation-delay:.14s}#list.enter .row:nth-of-type(n+5){animation-delay:.21s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
+.row.new .ic{animation:wiggle 4s ease-in-out infinite}@keyframes wiggle{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-9deg)}92%{transform:rotate(7deg)}96%{transform:rotate(-3deg)}}
+.lnw .tiles button.on .i{animation:pop .45s ease}
+.lnw button.pri:not(:disabled){position:relative;overflow:hidden}
+.lnw button.pri:not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{55%,100%{transform:translateX(100%)}}
+.done .i,.empty .i path{stroke-dasharray:60;animation:draw .8s ease both}@keyframes draw{from{stroke-dashoffset:60}}
+.done{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}@keyframes stamp{from{transform:scale(1.25);opacity:0}}
 .bar .in{max-width:592px;margin:0 auto}
 .top1{display:flex;align-items:center;gap:12px}
 .mark{position:relative;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
@@ -317,13 +335,33 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
       var added = prev ? keys.filter(function (k) { return prev.indexOf(k) < 0; }) : [];
       // عند تعذر قسم لا نعدّ عناصره «جديدة» حين تعود
       prev = failed && prev ? prev.concat(added) : keys;
-      draw(added);
+      var first = !$("list").querySelector("[data-key]");
+      draw(added); if (first) enter();
       if (added.length) { toast(added.length > 1 ? "وصلتك " + added.length + " إشعارات جديدة" : "وصلك إشعار جديد"); var k = $("mark"); k.classList.remove("ring"); void k.offsetWidth; k.classList.add("ring"); }
     } finally { $("ref").classList.remove("spin"); }
   }
   function toast(t) { var e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove("show"); }, 2600); }
   var isNew = function (x) { return !x.done && seen.indexOf(x.key) < 0 && !(x.n && x.n.read_at); };
   function see(x) { if (seen.indexOf(x.key) < 0) { seen = seen.concat(x.key).slice(-300); try { localStorage.setItem("lbeed-seen", JSON.stringify(seen)); } catch (e) {} } }
+  var counted = {}, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // يعدّ من القيمة السابقة (أو الصفر) حتى يقف على الرقم
+  function count() {
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      var k = el.dataset.count, to = +el.dataset.n, from = counted[k] || 0;
+      if (from === to) return;
+      counted[k] = to;
+      if (calm) return;
+      var steps = Math.min(Math.abs(to - from), 24), i = 0, gap = Math.max(40, Math.min(140, 900 / steps));
+      el.textContent = from;
+      var t = setInterval(function () {
+        i++; el.textContent = Math.round(from + (to - from) * i / steps);
+        if (i >= steps) { clearInterval(t); el.classList.add("pop"); }
+      }, gap);
+    });
+  }
+  var num = function (key, n) { return '<em data-count="' + key + '" data-n="' + n + '">' + n + "</em>"; };
+  var entering;
+  function enter() { var L = $("list"); L.classList.remove("enter"); void L.offsetWidth; L.classList.add("enter"); clearTimeout(entering); entering = setTimeout(function () { L.classList.remove("enter"); }, 900); }
   function row(x, added) {
     var c = CATS.find(function (c) { return c[0] === x.cat; }), n = isNew(x);
     var st = x.done ? icon("check") + esc(x.done) : n ? "جديد" : x.cat === "i" ? "لم يُقرأ" : "بانتظارك";
@@ -335,18 +373,20 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     var shown = tab === "ok" ? done : open, of = function (L, k) { return L.filter(function (x) { return x.cat === k; }); };
     var need = open.length - of(open, "i").length;
     $("cnt").className = "cnt" + (need ? "" : " zero");
-    $("cnt").innerHTML = "<strong>" + need + "</strong><span>مطلوب منك</span>";
+    put($("cnt"), "<strong>" + num("need", need) + "</strong><span>مطلوب منك</span>");
+    $("mark").classList.toggle("busy", need > 0);
     $("warn").hidden = !failed;
     $("tabs").className = "tiles" + (tab === "ok" ? " ok" : "");
-    put($("tabs"), CATS.map(function (c) { var n = of(shown, c[0]).length; return '<button type="button" data-s="' + c[0] + '" aria-pressed="' + (c[0] === filter) + '" class="' + (c[0] === filter ? "on" : "") + '"><span>' + icon(c[2]) + (n ? "<b>" + n + "</b>" : "") + "</span>" + c[3] + "</button>"; }).join(""));
+    put($("tabs"), CATS.map(function (c) { var n = of(shown, c[0]).length; return '<button type="button" data-s="' + c[0] + '" aria-pressed="' + (c[0] === filter) + '" class="' + (c[0] === filter ? "on" : "") + '"><span>' + icon(c[2]) + (n ? "<b>" + num(tab + c[0], n) + "</b>" : "") + "</span>" + c[3] + "</button>"; }).join(""));
     $("seg").className = "seg" + (tab === "ok" ? " ok" : "");
-    [["new", "الجديد", open.length], ["ok", "المعتمد", done.length]].forEach(function (t) { var b = $("seg").querySelector('[data-tab="' + t[0] + '"]'); b.textContent = t[1] + " " + t[2]; b.className = tab === t[0] ? "on" : ""; b.setAttribute("aria-pressed", tab === t[0]); });
+    [["new", "الجديد", open.length], ["ok", "المعتمد", done.length]].forEach(function (t) { var b = $("seg").querySelector('[data-tab="' + t[0] + '"]'); put(b, t[1] + " " + num("seg" + t[0], t[2])); b.className = tab === t[0] ? "on" : ""; b.setAttribute("aria-pressed", tab === t[0]); });
     var unread = rows.filter(function (r) { return !r.read_at; }).length;
     var body = CATS.filter(function (c) { return !filter || c[0] === filter; }).map(function (c) {
       var L = of(shown, c[0]).slice(0, tab === "ok" ? 20 : 100); if (!L.length) return "";
       return '<section><div class="sh">' + icon(c[2]) + "<h2>" + c[1] + "</h2>" + (c[0] === "i" && tab === "new" && unread ? '<button type="button" id="all">تمييز الكل كمقروء</button>' : "") + "</div>" + L.map(function (x) { return row(x, added); }).join("") + "</section>";
     }).join("");
     put($("list"), body || '<div class="empty">' + icon("clear") + "<p>" + (tab === "ok" ? "لا يوجد معتمد هنا بعد." : failed ? "لم تكتمل القائمة." : "لا شيء ينتظرك.") + "</p></div>");
+    count();
   }
   var swap = function (f) { if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(f); else f(); };
   var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return Array.isArray(id) ? q.in("id", id) : id ? q.eq("id", id) : q; };
@@ -422,8 +462,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     var L = items.filter(function (x) { return (x.match && u.indexOf(x.match) > -1) || (x.n && x.url === u); });
     var x = L.find(function (i) { return !i.done; }) || L[0]; if (x) openItem(x);
   }
-  $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) swap(function () { filter = filter === b.dataset.s ? "" : b.dataset.s; draw(); }); };
-  $("seg").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); } };
+  $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) swap(function () { filter = filter === b.dataset.s ? "" : b.dataset.s; draw(); enter(); }); };
+  $("seg").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); enter(); } };
   $("ref").onclick = async function () { await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
   $("retry").onclick = load;
   $("hide").onclick = function () { $("act").hidden = true; try { localStorage.setItem("lbeed-nopush", "1"); } catch (e) {} };
@@ -465,7 +505,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     await sb.auth.signOut(); location.reload();
   };
   setInterval(function () { if (!document.hidden && !$("app").hidden && !current) load(); }, 60000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden && !current) load(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden && !current) { counted = {}; load().then(function () { $("cnt")._h = $("tabs")._h = null; draw(); enter(); }); } });
   window.addEventListener("hashchange", openLinked);
   show();
 })();
