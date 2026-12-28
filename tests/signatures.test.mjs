@@ -24,13 +24,12 @@ insert into staff_roles values ('${U(1)}','principal',null);
 async function setup() {
   const db = new PGlite();
   await db.exec(STUBS);
-  for (const f of ['0042_signatures.sql', '0047_signature_review.sql']) await db.exec(readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8'));
+  for (const f of ['0042_signatures.sql', '0047_signature_review.sql', '0048_drop_signature_review.sql']) await db.exec(readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8'));
   return db;
 }
 const as = (db, n) => db.exec(`select set_config('app.uid','${U(100 + n)}',false)`);
 const q = (db, sql, a) => db.query(sql, a).then((r) => r.rows[0]?.j);
 const set = (db, img) => q(db, 'select core_set_my_signature($1) j', [img]);
-const list = (db) => q(db, 'select core_signature_reviews() j');
 
 test('النص المحقون بعد البداية الصحيحة مرفوض في الدالة والجدول', async () => {
   const db = await setup(); await as(db, 2);
@@ -41,43 +40,10 @@ test('النص المحقون بعد البداية الصحيحة مرفوض ف
   await db.query('insert into ex_attests values ($1),($2),(null)', [OK, '']);
 });
 
-test('المدير يعتمد، وتغيير التوقيع يعيده للمراجعة', async () => {
-  const db = await setup(); await as(db, 2); await set(db, OK);
-  await as(db, 1);
-  let [r] = await list(db);
-  assert.equal(r.approved_at, null);
-  await db.query('select core_signature_decide($1,$2,true)', [r.staff_id, r.updated_at]);
-  [r] = await list(db);
-  assert.ok(r.approved_at); assert.equal(r.approver, 'المدير');
-  await as(db, 2); await set(db, 'data:image/png;base64,BBBB');
-  await as(db, 1); assert.equal((await list(db))[0].approved_at, null);
-});
-
-test('لا يعتمد ما تغيّر بعد عرضه، والرفض يحذف ويشعر صاحبه', async () => {
-  const db = await setup(); await as(db, 2); await set(db, OK);
-  await as(db, 1); const [old] = await list(db);
-  await as(db, 2); await set(db, 'data:image/png;base64,BBBB');
-  await as(db, 1);
-  await assert.rejects(db.query('select core_signature_decide($1,$2,true)', [old.staff_id, old.updated_at]), /تغيّر/);
-  const [cur] = await list(db);
-  await db.query('select core_signature_decide($1,$2,false)', [cur.staff_id, cur.updated_at]);
-  assert.deepEqual(await list(db), []);
-  assert.equal((await db.query('select count(*)::int n from pushed')).rows[0].n, 1);
-});
-
-test('غير المخوّل لا يطّلع ولا يعتمد', async () => {
-  const db = await setup(); await as(db, 2); await set(db, OK);
-  await assert.rejects(list(db), /غير مصرّح/);
-  await assert.rejects(db.query('select core_signature_decide($1,now(),true)', [U(2)]), /غير مصرّح/);
-});
-
-test('الموجود وقت التطبيق يُعدّ معتمدًا بفحص التشغيل', async () => {
-  const db = new PGlite();
-  await db.exec(STUBS);
-  await db.exec(readFileSync(new URL('../supabase/migrations/0042_signatures.sql', import.meta.url), 'utf8'));
-  await db.query('insert into staff_signatures (staff_id,image) values ($1,$2)', [U(2), OK]);
-  await db.exec(readFileSync(new URL('../supabase/migrations/0047_signature_review.sql', import.meta.url), 'utf8'));
-  await as(db, 1);
-  const [r] = await list(db);
-  assert.ok(r.approved_at); assert.equal(r.approver, null);
+test('لا اعتماد يدويًا: الفحص عند الحفظ وحده', async () => {
+  const db = await setup(); await as(db, 2);
+  assert.deepEqual(await set(db, OK), { ok: true });
+  assert.deepEqual(await set(db, 'data:image/png;base64,BBBB'), { ok: true });
+  await assert.rejects(db.query('select core_signature_reviews()'), /does not exist/);
+  await assert.rejects(db.query('select approved_at from staff_signatures'), /does not exist/);
 });
