@@ -13,6 +13,11 @@
 :root{--lbn:#17414f;--lbn2:#0f2f3b;--new:#f0b34a;--newink:#8a5a07;--newbg:#fff6e3;--okc:#1f9d63;--okink:#146c44;--okbg:#e5f5ed}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--newink:#f6c873;--newbg:#3a2c10;--okink:#7ddcab;--okbg:#123526}}
 body.pubsite{background:var(--bg);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+/* خلفية فاتحة جدًا بلون الهوية، ودوائر رفيعة تتحرك ببطء */
+body.pubsite::before,body.pubsite::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:150vmax;height:150vmax;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 52px,color-mix(in srgb,var(--brand) 11%,transparent) 52px 53.5px,transparent 53.5px 66px);-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
+body.pubsite::before{top:-60vmax;right:-70vmax;animation:drift 18s ease-in-out infinite alternate}
+body.pubsite::after{bottom:-80vmax;left:-70vmax;animation:drift 24s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(-4vmax,-3vmax) scale(.94)}to{transform:translate(6vmax,5vmax) scale(1.08)}}
 body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>main{flex:1 0 auto;width:100%}
 .i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lnw{max-width:620px;margin:0 auto;padding:0 14px 8px}
@@ -190,7 +195,12 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .nw-page .nw-hero h2{position:relative;margin:0;padding:56px 18px 16px;color:#fff;font-size:1.4rem;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.5);background:linear-gradient(transparent,rgba(3,28,34,.72) 45%,rgba(3,28,34,.94))}
 .nw-page h4{margin:18px 0 4px;font-size:.98rem;color:var(--brand2)}.nw-page p{white-space:pre-wrap;overflow-wrap:anywhere}.nw-page h4+p{margin:0}.nw-page .nw-l{white-space:normal}
 .nw-page dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:18px 0 0}.nw-page dt{color:var(--muted)}.nw-page dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.lnw #nwP{width:100%;font:inherit;font-size:16px;margin:0 0 14px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.nw-fs{display:flex;align-items:flex-end;gap:8px}.lnw .nw-f{display:block;flex:1;min-width:0;margin:0}.nw-f span{display:block;margin:0 4px 4px;font-size:.78rem;font-weight:800;color:var(--muted)}
+.lnw .nw-f select,.lnw #nwQ{width:100%;height:46px;margin:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-overflow:ellipsis}
+.lnw .nw-sb{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:14px}.nw-sb .i{width:22px;height:22px}.lnw .nw-sb.on{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
+.lnw #nwQ{margin-top:8px}
+.nw-strip{display:block;height:5px;background:linear-gradient(90deg,#0da9a6,#f0b34a,#f0892e,#f0b34a,#0da9a6);background-size:200% 100%;animation:flow 5s linear infinite}
+.nw-count{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:8px 4px;color:var(--muted);font-size:.9rem}.nw-count b{color:var(--ink);margin-inline-start:4px;margin-inline-end:auto}.lnw .nw-count button{min-height:36px;padding:4px 12px;font-size:.82rem}
 .lnw .nw-more{display:block;width:100%;margin-top:14px}
 @media (min-width:700px){#news{max-width:880px}.nw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nw-page{max-width:760px;margin:0 auto}.nw-in{padding:10px 26px 26px}.nw-hero{aspect-ratio:16/10}.nw-page .nw-hero h2{padding:70px 26px 20px;font-size:1.7rem}}
 @media (min-width:1000px){#news{max-width:1100px}}
@@ -223,7 +233,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=8"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=10"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);

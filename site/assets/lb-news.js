@@ -1,6 +1,6 @@
 /* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: المواعيد القادمة وتقارير التنفيذ. قراءة فقط ولا تكتب شيئاً. */
 window.lbNews = function (sb, box, esc, whoami) {
-  var data = {}, keep = 0, prog = "", shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
+  var data = {}, keep = 0, pick = { plan: "", who: "" }, find = "", finding = false, shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
   var TABS = [["next", "المواعيد القادمة"], ["done", "التقارير"]];
   var KIND = { meeting: "اجتماع", program: "برنامج", task: "مهمة", deadline: "موعد", calendar: "تقويم" };
   var icon = function (d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; };
@@ -8,6 +8,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     pin: icon('<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
     clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     cal: icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    search: icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
     plan: icon('<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>')
   };
   var pub = function (b, p) { return window.APP_CONFIG.supabaseUrl + "/storage/v1/object/public/" + b + "/" + String(p).split("/").map(encodeURIComponent).join("/"); };
@@ -139,13 +140,13 @@ window.lbNews = function (sb, box, esc, whoami) {
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
   var pic = function (u) { return '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">'; };
   function reportCard(x) {
-    return '<article class="nw-rc">' + (x.images[0] ? pic(x.images[0]) : "") + '<div class="nw-body"><h3>' + esc(x.title) + "</h3>" + person(x) + facts(x) + (x.description || x.outputs ? '<p class="nw-x">' + esc(String(x.description || x.outputs).replace(/\s+/g, " ").trim()) + "</p>" : "") +
+    return '<article class="nw-rc">' + (x.images[0] ? pic(x.images[0]) + '<i class="nw-strip"></i>' : "") + '<div class="nw-body"><h3>' + esc(x.title) + "</h3>" + person(x) + facts(x) + (x.description || x.outputs ? '<p class="nw-x">' + esc(String(x.description || x.outputs).replace(/\s+/g, " ").trim()) + "</p>" : "") +
       '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">اطّلع على التقرير كاملاً</button></div></article>';
   }
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
     var meta = [["مكان التنفيذ", x.location], ["الوقت / المدة", x.time], ["المشاركون", x.participants], ["المستفيدون", x.beneficiaries]].filter(function (m) { return m[1]; });
-    return '<button type="button" class="back" data-list>→ كل التقارير</button><article class="nw-page"><header class="nw-hero' + (x.images[0] ? "" : " none") + '">' + (x.images[0] ? pic(x.images[0]).replace('loading="lazy" ', "") : "") + "<h2>" + esc(x.title) + '</h2></header><div class="nw-in">' + person(x, "big") + facts(x) +
+    return '<button type="button" class="back" data-list>→ كل التقارير</button><article class="nw-page"><header class="nw-hero' + (x.images[0] ? "" : " none") + '">' + (x.images[0] ? pic(x.images[0]).replace('loading="lazy" ', "") : "") + "<h2>" + esc(x.title) + '</h2></header><i class="nw-strip"></i><div class="nw-in">' + person(x, "big") + facts(x) +
       part("ما نُفِّذ", x.description) + part("المخرجات", x.outputs) + part("التحديات", x.challenges) + part("التوصيات", x.corrective) +
       (meta.length ? "<dl>" + meta.map(function (m) { return "<dt>" + m[0] + "</dt><dd>" + esc(m[1]) + "</dd>"; }).join("") + "</dl>" : "") +
       '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></div></article>';
@@ -157,12 +158,31 @@ window.lbNews = function (sb, box, esc, whoami) {
         part("مواعيد مدرسة لبيد العامة", L.filter(function (e) { return !e.why; }), "لا مواعيد عامة خلال أسبوعين.");
     },
     done: function (L) {
-      var names = Array.from(new Set(L.map(function (x) { return x.title; }))).sort(function (a, b) { return a.localeCompare(b, "ar"); });
-      var F = prog ? L.filter(function (x) { return x.title === prog; }) : L;
-      return '<select id="nwP" aria-label="البرنامج"><option value="">كل البرامج (العدد: ' + L.length + ")</option>" + names.map(function (n) { return "<option" + (n === prog ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" +
-        '<div class="nw-grid">' + F.slice(0, shown).map(reportCard).join("") + "</div>" + (F.length > shown ? '<button type="button" class="nw-more" data-more>عرض المزيد (' + (F.length - shown) + ")</button>" : "");
+      var M = L.filter(named);
+      // عدد كل خيار يُحسب بعد تطبيق البحث والفرز الآخر
+      var select = function (f) {
+        var k = f[0], n = {};
+        M.forEach(function (x) { if (x[k] && FILTERS.every(function (o) { return o[0] === k || !pick[o[0]] || x[o[0]] === pick[o[0]]; })) n[x[k]] = (n[x[k]] || 0) + 1; });
+        if (pick[k] && !n[pick[k]]) n[pick[k]] = 0;
+        return '<label class="nw-f"><span>' + f[1] + '</span><select data-f="' + k + '"><option value="">' + f[2] + "</option>" +
+          Object.keys(n).sort(function (a, b) { return a.localeCompare(b, "ar"); }).map(function (v) { return '<option value="' + esc(v) + '"' + (v === pick[k] ? " selected" : "") + ">" + esc(v) + " (" + n[v] + ")</option>"; }).join("") + "</select></label>";
+      };
+      return '<div class="nw-fs">' + FILTERS.map(select).join("") + '<button type="button" class="nw-sb' + (finding ? " on" : "") + '" data-search aria-label="البحث باسم البرنامج" aria-expanded="' + finding + '">' + I.search + "</button></div>" +
+        (finding ? '<input type="search" id="nwQ" enterkeyhint="search" autocomplete="off" placeholder="اكتب اسم البرنامج" aria-label="اسم البرنامج" value="' + esc(find) + '">' : "") +
+        '<div id="nwR">' + results(L) + "</div>";
     }
   };
+  var FILTERS = [["plan", "حسب الخطة", "كل الخطط"], ["who", "حسب المنفّذ", "كل المنفّذين"]];
+  // البحث لا يفرّق بين صور الهمزة والتاء المربوطة والتشكيل
+  var plain = function (t) { return String(t || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase(); };
+  var named = function (x) { return plain(x.title).indexOf(plain(find)) > -1; };
+  function results(L) {
+    var F = L.filter(function (x) { return named(x) && FILTERS.every(function (f) { return !pick[f[0]] || x[f[0]] === pick[f[0]]; }); });
+    var on = find || FILTERS.some(function (f) { return pick[f[0]]; });
+    return '<p class="nw-count">عدد التقارير: <b>' + F.length + "</b>" + (on ? '<button type="button" data-clear>إلغاء الفرز</button>' : "") + "</p>" +
+      (F.length ? '<div class="nw-grid">' + F.slice(0, shown).map(reportCard).join("") + "</div>" : '<div class="empty">لا تقرير بهذا الاسم أو الفرز.</div>') +
+      (F.length > shown ? '<button type="button" class="nw-more" data-more>عرض المزيد (' + (F.length - shown) + ")</button>" : "");
+  }
   var LOAD = { next: events, done: reports };
   var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد." };
 
@@ -194,11 +214,21 @@ window.lbNews = function (sb, box, esc, whoami) {
     else if ("home" in b.dataset) location.hash = "";
     else if ("list" in b.dataset) location.hash = "news/done";
     else if ("again" in b.dataset) paint();
+    else if ("search" in b.dataset) {
+      finding = !finding; if (!finding) { find = ""; shown = 10; }
+      // التركيز داخل اللمسة نفسها حتى تظهر لوحة مفاتيح الآيفون
+      keep = scrollY; paint(); var q = box.querySelector("#nwQ"); if (q) q.focus({ preventScroll: true });
+    }
+    else if ("clear" in b.dataset) { pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); }
     else if ("more" in b.dataset) { shown += 10; keep = scrollY; paint(); }
   });
-  box.addEventListener("change", function (e) { if (e.target.id === "nwP") { prog = e.target.value; shown = 10; keep = 0; paint(); } });
+  box.addEventListener("change", function (e) { var f = e.target.dataset.f; if (f) { pick[f] = e.target.value; shown = 10; keep = 0; paint(); } });
+  box.addEventListener("input", function (e) {
+    if (e.target.id !== "nwQ") return;
+    find = e.target.value; shown = 10; box.querySelector("#nwR").innerHTML = results(data.done || []);
+  });
   return {
-    open: function () { data = {}; prog = ""; shown = 10; keep = 0; paint(); },
+    open: function () { data = {}; pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); },
     show: paint,
     refresh: function () { data = {}; return paint(); }
   };
