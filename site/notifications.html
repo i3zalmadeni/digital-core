@@ -260,8 +260,14 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .bar .who{flex-direction:column;gap:6px;margin-top:12px;text-align:center}
 .bar .who div{flex:none;max-width:100%}.bar .who b{font-size:1.12rem}
 .bar .av{width:92px;height:92px;font-size:2.1rem;border:3px solid transparent;background-origin:border-box;box-shadow:0 0 0 3px #f6c25e,0 0 0 8px rgba(246,194,94,.18),0 10px 24px rgba(0,0,0,.28)}
-.bar .cnt{display:inline-flex;align-items:center;gap:8px;margin-top:4px!important;padding:3px 16px;border-radius:99px;background:rgba(255,255,255,.1)}
-.bar .cnt strong{font-size:1.25rem}.bar .cnt span{font-size:.8rem}
+/* عدّاد «مطلوب منك»: رقم كبير على يسار الترويسة يعدّ عند الدخول */
+.bar .who{position:relative}
+.bar #who>div{box-sizing:border-box;width:100%;min-height:58px;padding-inline:84px}.bar #who b{white-space:normal}
+.bar .cnt{position:absolute;inset-inline-end:2px;top:6px;display:flex;flex-direction:column;align-items:center;min-width:78px}
+.bar .cnt strong{font-size:3.3rem;line-height:1.05;text-shadow:0 6px 18px rgba(0,0,0,.35)}.bar .cnt span{font-size:.8rem;font-weight:700}
+.bar .cnt em.roll{animation:roll .13s ease-out}@keyframes roll{from{transform:translateY(45%);opacity:.2}}
+@media (min-width:700px){.bar .cnt strong{font-size:4rem}}
+@media (prefers-reduced-motion:reduce){.bar .cnt em.roll{animation:none}}
 .lnw .tiles{margin-top:14px}
 @media (min-width:700px){.bar .av{width:108px;height:108px}}
 /* الصورة آخر ما في المنحنى: الاسم فوقها، وهي على حافته */
@@ -336,7 +342,7 @@ html{scroll-padding-top:96px}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=31"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=32"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -368,7 +374,7 @@ html{scroll-padding-top:96px}
     $("who").hidden = false;
     if (!m) { $("nm").textContent = "لا يوجد ملف منسوب مرتبط بهذا الحساب."; return; }
     var a = (await sb.from("pc_profiles").select("avatar_path").eq("staff_id", m.id).maybeSingle()).data;
-    $("nm").textContent = m.full_name || "";
+    $("nm").dataset.full = m.full_name || ""; $("nm").textContent = shortName(m.full_name);
     $("job").textContent = (m.job_titles && m.job_titles.name_ar) || (m.staff_categories && m.staff_categories.name_ar) || "";
     if (a && a.avatar_path) $("av").style.backgroundImage = 'url("' + sb.storage.from("pc-avatars").getPublicUrl(a.avatar_path).data.publicUrl + '")';
     else $("av").textContent = (m.full_name || "").charAt(0);
@@ -574,13 +580,17 @@ html{scroll-padding-top:96px}
       counted[k] = to;
       if (calm) return;
       var steps = Math.min(Math.abs(to - from), 24), i = 0, gap = Math.max(40, Math.min(140, 900 / steps));
+      var big = k === "need"; if (big) gap = Math.max(60, Math.min(150, 1300 / steps));
       el.textContent = from;
       var t = setInterval(function () {
         i++; el.textContent = Math.round(from + (to - from) * i / steps);
+        if (big) { el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); }
         if (i >= steps) { clearInterval(t); el.classList.add("pop"); }
       }, gap);
     });
   }
+  // الاسم الأول واسم العائلة (مع «عبد …» و«أبو …» و«آل …» كلمةً واحدة)
+  function shortName(n) { var w = String(n || "").trim().replace(/(^| )(عبد|أبو|ابو|آل) /g, "$1$2\u00a0").split(/ +/).filter(function (x) { return x !== "بن" && x !== "ابن"; }); return w.length > 1 ? w[0] + " " + w[w.length - 1] : w[0] || ""; }
   var num = function (key, n) { return '<em data-count="' + key + '" data-n="' + n + '">' + n + "</em>"; };
   var entering;
   function enter() { var L = $("list"); L.classList.remove("enter"); void L.offsetWidth; L.classList.add("enter"); clearTimeout(entering); entering = setTimeout(function () { L.classList.remove("enter"); }, 900); }
@@ -652,7 +662,8 @@ html{scroll-padding-top:96px}
     if (x) { $("pnm").textContent = x.name; $("pjob").textContent = x.sub; $("pav").style.backgroundImage = x.face ? 'url("' + x.face + '")' : ""; $("pav").textContent = x.face ? "" : x.name.charAt(0); }
     chrome(true);
   }
-  function home() { current = null; layout(); $("msg").textContent = ""; draw(); if (!wide.matches) { turn($("home"), true); scrollTo(0, 0); } }
+  var recount = function () { delete counted.need; $("cnt")._h = null; };
+  function home() { current = null; recount(); layout(); $("msg").textContent = ""; draw(); if (!wide.matches) { turn($("home"), true); scrollTo(0, 0); } }
   async function openItem(x, note) {
     current = x; see(x); layout(); draw(); $("msg").textContent = "";
     $("detail").innerHTML = '<div class="empty">جارٍ التحميل…</div>'; $("detail").scrollTop = 0; if (!wide.matches) scrollTo(0, 0);
@@ -717,7 +728,7 @@ html{scroll-padding-top:96px}
     };
     h.scrollIntoView({ block: "center" });
   }
-  var news = lbNews(sb, $("news"), esc, function () { return { id: me, name: $("nm").textContent }; }, function (back) { turn($("news"), back); }, headed);
+  var news = lbNews(sb, $("news"), esc, function () { return { id: me, name: $("nm").dataset.full || "" }; }, function (back) { turn($("news"), back); }, headed);
   // صفحة «يحدث في لبيد» على العنوان #news ليعمل زر الرجوع في الجوال
   function route() {
     // الستوري طبقة فوق الصفحة، فلا تُبدَّل الصفحة التي تحتها
@@ -726,7 +737,7 @@ html{scroll-padding-top:96px}
     if (on === !$("news").hidden) { if (on) news.show(); return; }
     $("news").hidden = !on; $("app").hidden = on; $("msg").textContent = "";
     if (!on) $("pwho").hidden = true;
-    if (on) { chrome(true); scrollTo(0, 0); news.open(); } else { layout(); draw(); turn($("app"), true); scrollTo(0, 0); }
+    if (on) { chrome(true); scrollTo(0, 0); news.open(); } else { recount(); layout(); draw(); turn($("app"), true); scrollTo(0, 0); }
   }
   var me_in = false;
   $("rep").onclick = function () { location.hash = "news/done"; };
