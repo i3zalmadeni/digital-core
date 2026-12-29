@@ -192,13 +192,13 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       list(function () { return sb.from("pc_profiles").select("staff_id,headline,experience_years,subjects,grades").eq("staff_id", id); }),
       list(function () { return sb.from("job_titles").select("code,category,name_ar"); }),
       list(function () { return sb.from("pc_community_members").select("community_id,role,status,staff_id").eq("staff_id", id); }),
-      list(function () { return sb.from("pc_communities").select("id,name,kind,status"); }),
+      list(function () { return sb.from("pc_communities").select("id,name,kind,status,leader_id"); }),
       list(function () { return sb.from("academic_years").select("id").eq("status", "current"); }),
       list(function () { return sb.from("teaching_assignments").select("year_id,section_id,subject_code,staff_id").eq("staff_id", id); }),
       list(function () { return sb.from("class_sections").select("id,name,grade_code"); }),
       list(function () { return sb.from("subjects").select("code,name_ar,sort_order"); }),
       list(function () { return sb.from("grade_levels").select("code,name_ar,sort_order"); }),
-      list(function () { return sb.from("pc_growth_records").select("staff_id,title,hours,done_on,status").eq("staff_id", id).eq("status", "approved"); }),
+      list(function () { return sb.from("pc_growth_records").select("staff_id,title,provider,hours,done_on,status").eq("staff_id", id).eq("status", "approved"); }),
       list(function () { return sb.from("assignments").select("id,title,status,current_version,staff_id,assignment_versions(version_no,title,ack_at)").eq("staff_id", id); }),
       soft(reports).then(function (x) { return x || []; })
     ]);
@@ -209,7 +209,6 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     var job = (r[2].find(function (j) { return j.code === s.job_title && j.category === s.category; }) || {}).name_ar || "";
     var some = function (v) { return Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []; };
     var uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
-    var chips = function (a) { return '<div class="nw-chips">' + a.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; };
     var part = function (t, body) { return body ? '<section class="nw-ps"><h3>' + t + '</h3><div class="nw-pc">' + body + "</div></section>" : ""; };
 
     // إسناد التدريس في العام الحالي: الصفوف وفصولها، والمواد. وإلا ما كتبه في ملفه المهني
@@ -229,29 +228,35 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     var about = facts.length ? "<dl>" + facts.map(function (x) { return "<dt>" + x[0] + '</dt><dd style="white-space:pre-line">' + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "";
 
     var joined = mineOnly(r[3]).filter(function (m) { return m.status === "active"; }).map(function (m) {
-      return r[4].find(function (x) { return x.id === m.community_id && x.status === "active"; });
+      var g = r[4].find(function (x) { return x.id === m.community_id && x.status === "active"; });
+      return g ? { name: g.name, kind: g.kind, role: g.leader_id === m.staff_id ? "قائد" : "عضو" } : null;
     }).filter(Boolean);
-    var plc = joined.filter(function (g) { return g.kind !== "team"; }).map(function (g) { return g.name; });
-    var teams = joined.filter(function (g) { return g.kind === "team"; }).map(function (g) { return g.name; });
+    var plc = joined.filter(function (g) { return g.kind !== "team"; });
+    var teams = joined.filter(function (g) { return g.kind === "team"; });
 
     var growth = mineOnly(r[10]).filter(function (g) { return g.status === "approved"; });
     var hours = Math.round(growth.reduce(function (n, g) { return n + (+g.hours || 0); }, 0) * 10) / 10;
     var duties = mineOnly(r[11]).map(function (a) {
       var v = (a.assignment_versions || []).find(function (x) { return x.version_no === a.current_version; });
-      return v && v.ack_at && a.status !== "cancelled" ? v.title || a.title : "";
+      return v && v.ack_at && a.status !== "cancelled" ? { title: v.title || a.title, at: v.ack_at } : null;
     }).filter(Boolean);
     var done = r[12].filter(function (x) { return String(x.sid) === String(id); });
 
-    var stat = function (n, t, attr) { return n ? (attr ? '<button type="button" ' + attr + ">" : "<div>") + "<b>" + n + "</b><small>" + t + "</small>" + (attr ? "</button>" : "</div>") : ""; };
-    var stats = stat(hours, "ساعة نمو معتمدة") + stat(done.length, "برنامج منفّذ", done.length ? 'data-done="' + esc(done[0].who) + '"' : "") + stat(duties.length, "تكليف معتمد") + stat(joined.length, "مجتمع وفريق");
+    // أعماله سجلّ يُرجع إليه: كل عمل باسمه وتاريخه. القائمة الطويلة تعرض ثلاثة ثم الباقي عند الطلب
+    var on = function (d) { return d ? date(d, { day: "numeric", month: "long", year: "numeric" }) : ""; };
+    var row = function (t, meta, badge, tone, attr) { var tag = attr ? "button" : "div"; return "<" + tag + (attr ? ' type="button" ' + attr : "") + ' class="nw-it"><i class="nw-dot ' + (tone || "") + '"></i><span class="nw-grow"><b>' + esc(t) + "</b>" + (meta.filter(Boolean).length ? "<small>" + esc(meta.filter(Boolean).join(" · ")) + "</small>" : "") + "</span>" + (badge ? '<em class="nw-bdg ' + (tone || "") + '">' + esc(badge) + "</em>" : "") + "</" + tag + ">"; };
+    var recs = function (t, L, total) { return L.length ? '<section class="nw-ps nw-list"><header><h3>' + t + "</h3><span>" + esc(total || L.length) + "</span></header>" + L.slice(0, 3).join("") + (L.length > 3 ? '<details class="nw-all"><summary>عرض الكل (' + L.length + ")</summary>" + L.slice(3).join("") + "</details>" : "") + "</section>" : ""; };
+    var latest = function (k) { return function (a, b) { return String(b[k] || "").localeCompare(String(a[k] || "")); }; };
+    var hrs = function (n) { n = +n || 0; return n ? (n === 1 ? "ساعة واحدة" : n === 2 ? "ساعتان" : n + (n % 100 >= 3 && n % 100 <= 10 ? " ساعات" : " ساعة")) : ""; };
     var head = [p.headline, [job, s.specialty].filter(Boolean).join("، ")].filter(Boolean);
     // الاسم والصورة في ترويسة الصفحة كالرئيسية، والبيانات تحتها
     return { head: { name: s.full_name, sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
       part("المعلومات الأساسية", about) +
-      (stats ? '<section class="nw-ps"><h3>أعماله</h3><div class="nw-stats">' + stats + "</div></section>" : "") +
-      part("المجتمعات المهنية", plc.length ? chips(plc) : "") +
-      part("اللجان والفرق", teams.length ? chips(teams) : "") +
-      part("التكليفات المعتمدة", duties.length ? "<ul>" + duties.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+      recs("ساعات النمو المهني المعتمدة", growth.sort(latest("done_on")).map(function (g) { return row(g.title, [hrs(g.hours), g.provider, on(g.done_on)], "معتمد", "ok"); }), hrs(hours)) +
+      recs("البرامج المنفّذة", done.map(function (x) { return row(x.title, [x.plan, on(x.at)], "التقرير", "info", 'data-mine="' + esc(x.rid) + '"'); })) +
+      recs("التكليفات المعتمدة", duties.map(function (d) { return row(d.title, [d.at ? "أُقرّ في " + on(d.at) : ""], "معتمد", "ok"); })) +
+      recs("المجتمعات المهنية", plc.map(function (g) { return row(g.name, [], g.role, "gold"); })) +
+      recs("اللجان والفرق", teams.map(function (g) { return row(g.name, [], g.role, "gold"); })) +
       '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>' };
   }
   var DRAW = {
@@ -287,7 +292,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
 
   // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
   function at() { var p = location.hash.split("/"); return p[1] === "p" ? { tab: "done", person: decodeURIComponent(p[2] || "") } : p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
-  var seq = 0, shownAt = "", depth = 0;
+  var seq = 0, shownAt = "", depth = 0, fromProfile = false;
   // تُحرَّك الصفحة عند الانتقال إليها فقط، لا عند الفرز داخلها
   function moveTo(w) {
     var h = location.hash; if (h === shownAt) return;
@@ -412,6 +417,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       var his = (data.done || []).find(function (i) { return String(i.sid) === b.dataset.p; });
       if (his) { pick.who = his.who; shown = 10; keep = 0; if (location.hash === "#news/done") paint(); else location.hash = "news/done"; return; }
     }
+    if (b.dataset.mine) { keep = scrollY; fromProfile = true; location.hash = "news/r/" + encodeURIComponent(b.dataset.mine); return; }
     if (b.dataset.done) { pick.who = b.dataset.done; shown = 10; location.hash = "news/done"; return; }
     if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
     if (b.dataset.sort) { order = b.dataset.sort; keep = scrollY; paint(); return; }
@@ -421,7 +427,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
     else if (b.dataset.invite) location.hash = "go=" + encodeURIComponent("/smart-meetings/meeting.html?id=" + b.dataset.invite);
     else if ("home" in b.dataset) location.hash = "";
-    else if ("list" in b.dataset) location.hash = "news/done";
+    else if ("list" in b.dataset) { if (fromProfile) { fromProfile = false; history.back(); } else location.hash = "news/done"; }
     else if ("again" in b.dataset) paint();
     else if ("search" in b.dataset) {
       finding = !finding; if (!finding) { find = ""; shown = 10; }
