@@ -323,15 +323,16 @@ html{scroll-padding-top:96px}
 .lbf-moe{display:flex;flex-direction:column;line-height:1.3;padding-inline-start:16px;border-inline-start:2px solid #f0a35e}.lbf-moe b{font-size:.92rem}.lbf-moe small{font-size:.62rem;color:var(--muted)}
 .lbf-row{display:flex;align-items:flex-start;justify-content:center;gap:4px;max-width:900px;margin:16px auto 0}
 .lbf-sys{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;gap:0;min-width:0;flex:1;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 0}.lbf-sys::-webkit-scrollbar{display:none}
-.lbf-sys a{flex:0 0 25%;min-width:0;background:none!important;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.lbf-sys a{flex:0 0 33.333%;min-width:0;background:none!important;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted);-webkit-tap-highlight-color:transparent}
 .lbf-sys span{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--brand2);transition:background .15s,color .15s,border-color .15s}
 .lbf-sys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lbf-sys small{font-size:.66rem;font-weight:700;white-space:nowrap}
+.lbf-sys small{white-space:normal;width:100%;box-sizing:border-box;overflow-wrap:break-word;font-size:.68rem;font-weight:700;line-height:1.45;text-align:center;padding:0 3px}
 .lbf-sys a:active span,.lbf-sys a:focus-visible span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:active small,.lbf-sys a:focus-visible small{color:var(--newink)}
 @media (hover:hover){.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:hover small{color:var(--newink)}}
 .lbf .lbf-ar{flex:none;width:30px;height:42px;min-height:0;margin-top:3px;padding:0;border:0;background:none;box-shadow:none;color:var(--brand2);font-size:1.7rem;line-height:1;cursor:pointer}.lbf .lbf-ar:active{color:var(--new)}
-@media (min-width:760px){.lbf .lbf-ar{display:none}.lbf-sys{justify-content:center}.lbf-sys a{flex:0 0 66px}}
-@media (min-width:960px){.lbf-sys a{flex-basis:74px}}
+@media (min-width:760px){.lbf-sys a{flex:0 0 104px}}
+@media (min-width:1220px){.lbf .lbf-ar{display:none}.lbf-row{max-width:1180px}.lbf-sys{justify-content:center}}
+.lbf{display:flex;flex-direction:column}.lbf-row{order:1;width:100%;margin-top:0}.lbf-end{order:2}.lbf-top{order:3;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .lbf-end{margin:14px 0 0;font-size:.72rem;color:var(--muted)}
 @media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
@@ -374,9 +375,8 @@ html{scroll-padding-top:96px}
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", smart_exams: "الاختبارات الذكية", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", meetings: "الاجتماعات الذكية", mirat: "مرآة" };
-  var SHORT = ["النواة", "التقويم", "الخطط", "المجتمع", "انضباطي", "الاختبارات", "قيمي", "المرافق", "الاجتماعات", "أثر", "مرآة"];
   $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-top"><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="34" height="34"><b>النواة الرقمية</b></span><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span></div>' +
-    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">›</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + SHORT[k] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">‹</button></div>' +
+    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">›</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">‹</button></div>' +
     '<p class="lbf-end">إشعارات لبيد 1448هـ</p></footer>';
   /* صف الأنظمة: سهمان للتنقل، ولمس الأيقونة يلوّنها بالذهبي (سفاري يحتاج مستمع اللمس) */
   (function () {
