@@ -227,7 +227,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .st-ov.st-ready .st-text p,.st-ov.st-ready .st-row{animation:strise .8s .8s cubic-bezier(.2,.8,.2,1) forwards}@keyframes strise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .st-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;opacity:0}
 .st-card{display:flex;align-items:center;gap:12px;min-width:0}
-.st-read{flex:none;display:flex;align-items:center;gap:7px;min-height:46px;padding:8px 18px;border:0;border-radius:99px;background:linear-gradient(135deg,#f6c25e,#f0a530);color:#2b1d03;font:inherit;font-weight:800;font-size:.88rem;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}.st-read .i{width:20px;height:20px}
+.st-read{position:relative;flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px;border:0;border-radius:99px;background:linear-gradient(135deg,#f6c25e,#f0a530);color:#2b1d03;font:inherit;font-weight:700;font-size:.68rem;line-height:1.4;cursor:pointer;pointer-events:auto}.st-read .i{width:12px;height:12px}
+.st-read::after{content:"";position:absolute;inset:-12px -8px}
 .st-card .nw-av{width:54px;height:54px;border-width:3px}.st-card small{display:block;font-size:.76rem;color:#f3e3a8}.st-card b{display:block;font-size:1.05rem;line-height:1.5}
 .st-ov.st-held .st-img{animation-play-state:paused}
 .st-end{display:flex;align-items:center;gap:10px}
@@ -244,6 +245,13 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .st-wait{flex-direction:column;align-items:center;justify-content:center}.st-wait .st-x{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:12px}
 .st-wait p{display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:700;padding:0 20px;text-align:center}.st-wait i{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--new);animation:stspin .9s linear infinite}@keyframes stspin{to{transform:rotate(360deg)}}
 .st-n{margin-inline-start:6px;font-weight:500;font-size:.8rem;opacity:.8}
+/* ملف المنسوب */
+.lnw button.nw-av{padding:0;min-height:0;border:2px solid var(--new);border-radius:50%;background:var(--okbg) center/cover;color:var(--okink);box-shadow:none}
+.nw-prof>header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 18px;text-align:center;background:linear-gradient(160deg,#0a4750,#052b33);color:#fff}
+.nw-prof>header .nw-av{width:96px;height:96px;font-size:2rem;border-width:3px}.nw-prof>header h2{margin:6px 0 0;color:#fff;font-size:1.2rem}.nw-prof>header h2::after,.nw-prof>header h2::before{content:none!important}.nw-prof>header p{margin:0;color:#cfe8ec;font-size:.88rem;white-space:normal}
+.nw-cs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-c{display:block;min-width:0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:var(--ink);overflow-wrap:anywhere}.nw-c.wide{grid-column:1/-1}.nw-c small{display:block;color:var(--muted);font-size:.74rem}.nw-c b{display:block;text-align:start;font-size:.9rem}
+.nw-gs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.nw-gs li{padding:10px 12px;border-radius:14px;background:var(--okbg)}.nw-gs b{display:block;font-size:.92rem}.nw-gs small{color:var(--muted);font-size:.76rem}
+.nw-sec dl{margin:0!important}
 .st-x:focus-visible,.st-read:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.st-count{display:none}.st-bars .st-now b{width:100%}.st-img,.st-text p,.st-row{opacity:1}.st-w>span{transform:none}}
 /* الخط الزمني للتقارير */
@@ -293,7 +301,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=24"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=25"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);

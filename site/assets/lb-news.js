@@ -26,15 +26,19 @@ window.lbNews = function (sb, box, esc, whoami) {
     if (data.people) return data.people;
     var S = (await soft(function () { return rows(sb.from("staff_members").select("id,full_name,public_photo_path,publish_public")); })) || [];
     var P = (await soft(function () { return rows(sb.from("pc_profiles").select("staff_id,avatar_path")); })) || [];
-    var av = {}, m = {};
+    var av = {}, m = {}, ids = (data.ids = {});
     P.forEach(function (p) { if (p.avatar_path) av[p.staff_id] = pub("pc-avatars", p.avatar_path); });
     S.forEach(function (s) {
       var u = s.publish_public && s.public_photo_path ? pub("public-photos", s.public_photo_path) : av[s.id] || "";
-      m[s.id] = u; if (s.full_name) m[s.full_name.trim()] = u;
+      m[s.id] = u; if (s.full_name) { m[s.full_name.trim()] = u; ids[s.full_name.trim()] = s.id; }
     });
     return (data.people = m);
   }
-  var avatar = function (name, url, cls) { return '<span class="nw-av ' + (cls || "") + '"' + (url ? ' style="background-image:url(\'' + esc(url) + "')\"" : "") + ">" + (url ? "" : esc(String(name || "؟").trim().charAt(0))) + "</span>"; };
+  // صورة المنسوب؛ إن عُرف معرّفه صارت زرًّا يفتح ملفه
+  var avatar = function (name, url, cls, id) {
+    var tag = id ? "button" : "span";
+    return "<" + tag + ' class="nw-av ' + (cls || "") + '"' + (id ? ' type="button" data-p="' + esc(id) + '" aria-label="ملف ' + esc(name) + '"' : "") + (url ? ' style="background-image:url(\'' + esc(url) + "')\"" : "") + ">" + (url ? "" : esc(String(name || "؟").trim().charAt(0))) + "</" + tag + ">";
+  };
 
   // خطة كل برنامج: خطط برامج الأساس (1..38) كما في الخطط الذكية، ثم ما أُضيف أو عُدّل
   var BASE_PLAN = "11111111111111111122223333333333333333";
@@ -66,7 +70,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     var R = await records(), P = await people();
     return R.all.filter(function (r) { return !(r.data || {}).type; }).map(function (r) {
       var d = r.data, who = String(d.executor || "").trim();
-      return Object.assign({}, d, { rid: String(r.id), title: R.names[d.programId] || "توثيق تنفيذ", plan: R.planOf(d.programId), at: d.date || r.created_at, who: who, face: P[d.executor_staff_id] || P[who] || "",
+      return Object.assign({}, d, { sid: d.executor_staff_id || data.ids[who] || "", rid: String(r.id), title: R.names[d.programId] || "توثيق تنفيذ", plan: R.planOf(d.programId), at: d.date || r.created_at, who: who, face: P[d.executor_staff_id] || P[who] || "",
         images: (d.images || []).filter(function (i) { return i && (/^https:\/\//.test(i.url || "") || /\.(png|jpe?g|webp|gif)$/i.test(i.id || "")); })
           .map(function (i) { return /^https:\/\//.test(i.url || "") ? i.url : pub("sp-evidence", i.id); }) });
     }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
@@ -110,6 +114,7 @@ window.lbNews = function (sb, box, esc, whoami) {
       var pid = e.kind === "program" && String(e.link || "").split("#p-")[1];
       e.plan = pid && R ? R.planOf(pid) : "";
       e.face = P[String(e.owner || "").trim()] || "";
+      e.sid = data.ids[String(e.owner || "").trim()] || "";
       e.why = why(e, m, e.plan);
     });
     return L.sort(function (a, b) { return (a.day + (a.starts_at || "")).localeCompare(b.day + (b.starts_at || "")); }).slice(0, 40);
@@ -143,9 +148,9 @@ window.lbNews = function (sb, box, esc, whoami) {
     return '<article class="nw-ev ' + e.kind + (e.why ? " mine" : "") + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
       '<div class="nw-body">' + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : "") + "<em>" + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
       line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? "" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
-      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
+      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face, "", e.sid) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
   }
-  var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(short(x.who)) + "</b></span></div>" : ""; };
+  var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls, x.sid) + "<span><small>منفّذ البرنامج</small><b>" + esc(short(x.who)) + "</b></span></div>" : ""; };
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
   var pic = function (u) { return '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">'; };
   var ago = function (d) {
@@ -155,7 +160,7 @@ window.lbNews = function (sb, box, esc, whoami) {
   // التقرير على هيئة منشور: صورة المنفّذ جانباً، ثم اسمه وما نفّذه وصورة التنفيذ
   function reportCard(x) {
     var text = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim(), who = short(x.who) || "منفّذ غير مسمّى";
-    return '<article class="nw-rc" data-post="' + esc(x.rid) + '">' + avatar(who, x.face) + '<div class="nw-pb"><p class="nw-ph"><b>' + esc(who) + "</b><time>" + esc(ago(x.at)) + "</time></p>" +
+    return '<article class="nw-rc" data-post="' + esc(x.rid) + '">' + avatar(who, x.face, "", x.sid) + '<div class="nw-pb"><p class="nw-ph"><b>' + esc(who) + "</b><time>" + esc(ago(x.at)) + "</time></p>" +
       (x.plan ? '<p class="nw-pp">' + esc(x.plan) + "</p>" : "") + "<h3>" + esc(x.title) + "</h3>" + (text ? '<p class="nw-x">' + esc(text) + "</p>" : "") +
       (x.images[0] ? '<div class="nw-shot">' + pic(x.images[0]) + (x.images.length > 1 ? "<span>" + x.images.length + " صور</span>" : "") + "</div>" : "") +
       '<div class="nw-pa">' + (x.location ? "<span>" + I.pin + esc(x.location) + "</span>" : "") + '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">التقرير كاملاً</button></div></div></article>';
@@ -174,6 +179,40 @@ window.lbNews = function (sb, box, esc, whoami) {
       part("ما نُفِّذ", x.description) + part("المخرجات", x.outputs) + part("التحديات", x.challenges) + part("التوصيات", x.corrective) +
       (meta.length ? "<dl>" + meta.map(function (m) { return "<dt>" + m[0] + "</dt><dd>" + esc(m[1]) + "</dd>"; }).join("") + "</dl>" : "") +
       '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></div></article>';
+  }
+  // ملف المنسوب: بياناته التعريفية وتواصله ومجتمعاته. ما لا تسمح القاعدة للمستخدم بقراءته لا يظهر
+  async function profile(id) {
+    var one = function (t, cols, key) { return soft(function () { return rows(sb.from(t).select(cols).eq(key, id)); }); };
+    var P = await people();
+    var r = await Promise.all([
+      one("staff_members", "id,full_name,job_title,category,specialty,qualification", "id"),
+      one("pc_profiles", "staff_id,headline,bio,experience_years,subjects,grades,interests", "staff_id"),
+      one("pc_community_members", "community_id,role,status", "staff_id"),
+      one("staff_private", "staff_id,phone,email", "staff_id"),
+      soft(function () { return rows(sb.from("pc_communities").select("id,name,kind,status")); }),
+      soft(function () { return rows(sb.from("job_titles").select("code,category,name_ar")); })
+    ]);
+    var find1 = function (L, k) { return (L || []).find(function (x) { return String(x[k]) === String(id); }); };
+    var s = find1(r[0], "id"), p = find1(r[1], "staff_id") || {}, c = find1(r[3], "staff_id") || {};
+    var back = '<button type="button" class="back" data-back>→ رجوع</button>';
+    if (!s) return back + '<div class="empty">تعذر عرض الملف.</div>';
+    var job = ((r[5] || []).find(function (j) { return j.code === s.job_title && j.category === s.category; }) || {}).name_ar || "";
+    var list = function (v) { return Array.isArray(v) ? v.filter(Boolean).join("، ") : String(v || ""); };
+    var part = function (t, body) { return body ? '<section class="nw-sec"><h4>' + t + "</h4>" + body + "</section>" : ""; };
+    var tel = String(c.phone || "").replace(/[^\d+]/g, ""), wa = tel.replace(/^\+/, "").replace(/^00/, "").replace(/^0(?=5)/, "966");
+    var contact = (tel ? '<a class="nw-c" href="tel:' + esc(tel) + '"><small>اتصال</small><b dir="ltr">' + esc(c.phone) + '</b></a><a class="nw-c" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener"><small>واتساب</small><b>مراسلة</b></a>' : "") +
+      (c.email ? '<a class="nw-c wide" href="mailto:' + esc(c.email) + '"><small>البريد</small><b dir="ltr">' + esc(c.email) + "</b></a>" : "");
+    var mine = (r[2] || []).filter(function (m) { return m.status === "active"; });
+    var groups = mine.map(function (m) {
+      var g = (r[4] || []).find(function (x) { return x.id === m.community_id && x.status === "active"; });
+      return g ? "<li><b>" + esc(g.name) + "</b><small>" + (g.kind === "team" ? "فريق" : "مجموعة تعلم مهنية") + (m.role === "leader" ? "، قائد" : m.role === "secretary" ? "، مقرر" : "") + "</small></li>" : "";
+    }).join("");
+    var info = [["التخصص", s.specialty], ["المؤهل", s.qualification], ["سنوات الخبرة", p.experience_years], ["المواد", list(p.subjects)], ["الصفوف", list(p.grades)], ["الاهتمامات", list(p.interests)]].filter(function (x) { return x[1] || x[1] === 0; });
+    return back + '<article class="nw-page nw-prof"><header>' + avatar(s.full_name, P[s.id], "big") + "<h2>" + esc(s.full_name) + "</h2>" + (p.headline || job ? "<p>" + esc(p.headline || job) + "</p>" : "") + '</header><i class="nw-strip"></i><div class="nw-in">' +
+      part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
+      part("المجتمعات المنضم إليها", groups ? '<ul class="nw-gs">' + groups + "</ul>" : "") +
+      part("معلومات عامة", info.length ? "<dl>" + info.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "") +
+      part("نبذة", p.bio ? "<p>" + esc(p.bio) + "</p>" : "") + "</div></article>";
   }
   var DRAW = {
     next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
@@ -207,10 +246,16 @@ window.lbNews = function (sb, box, esc, whoami) {
   var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد." };
 
   // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
-  function at() { var p = location.hash.split("/"); return p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
+  function at() { var p = location.hash.split("/"); return p[1] === "p" ? { tab: "done", person: decodeURIComponent(p[2] || "") } : p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
   var seq = 0;
   async function paint() {
     var w = at(), k = w.tab, n = ++seq;
+    if (w.person) {
+      box.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
+      var card = await profile(w.person);
+      if (n === seq) { box.innerHTML = card; scrollTo(0, 0); }
+      return;
+    }
     var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">يحدث في لبيد</h2><div class="nw-t">' +
       TABS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (t[0] === k ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>";
     if (!data[k]) box.innerHTML = head + '<div class="empty">جارٍ التحميل…</div>';
@@ -312,6 +357,8 @@ window.lbNews = function (sb, box, esc, whoami) {
   box.addEventListener("click", function (e) {
     var b = e.target.closest("button"), post = e.target.closest("[data-post]");
     if (!b) { if (post) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(post.dataset.post); } return; }
+    if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
+    if ("back" in b.dataset) { history.back(); return; }
     if ("face" in b.dataset) { pick.who = b.dataset.face; shown = 10; keep = scrollY; var x = box.querySelector(".nw-sts").scrollLeft; paint().then(function () { box.querySelector(".nw-sts").scrollLeft = x; }); return; }
     if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
     else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
