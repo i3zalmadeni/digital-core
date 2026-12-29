@@ -345,6 +345,16 @@ html{scroll-padding-top:96px}
 .lbf .lbf-sys a:active small,.lbf .lbf-sys a:focus-visible small,.lbf .lbf-sys a:hover small{color:#000}
 .lbf .lbf-row .lbf-ar{width:28px;height:28px;border-radius:50%;background:#fff;color:#052b33;font-size:1.3rem;display:grid;place-items:center;padding-bottom:3px;box-shadow:0 2px 6px rgba(46,32,4,.3)}
 .lbf .lbf-row .lbf-ar[hidden]{display:none}
+/* شريط الأنظمة بطاقة منفصلة فوق التذييل، بذهبي هادئ ونص بأخضر الترويسة */
+.lbf{background:none}
+.lbf::before{margin-bottom:12px}
+.lbf .lbf-row{width:auto;margin:0 10px 14px;border-radius:16px;background:#fbefd3;border:1px solid #efd9a4}
+.lbf .lbf-sys a,.lbf .lbf-sys a:hover small,.lbf .lbf-sys a:active small,.lbf .lbf-sys a:focus-visible small{color:#0a4750}
+.lbf .lbf-sys a+a::before{background:rgba(10,71,80,.18)}
+.lbf .lbf-sys span{background:linear-gradient(160deg,#0a4750,#052b33);border-color:#0a4750;color:#f8d999}
+.lbf .lbf-row .lbf-ar{color:#0a4750;border:1px solid #efd9a4;box-shadow:none}
+.lbf-top{background:linear-gradient(160deg,#0a4750,#052b33)}
+@media (min-width:760px){.lbf .lbf-row{width:min(1192px,100% - 24px);margin-inline:auto}}
 @media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
