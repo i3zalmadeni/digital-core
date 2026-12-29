@@ -321,13 +321,17 @@ html{scroll-padding-top:96px}
 .lbf-top{display:flex;align-items:center;justify-content:center;gap:16px}
 .lbf-core{display:flex;align-items:center;gap:8px;color:var(--brand2);font-size:1.02rem}
 .lbf-moe{display:flex;flex-direction:column;line-height:1.3;padding-inline-start:16px;border-inline-start:2px solid #f0a35e}.lbf-moe b{font-size:.92rem}.lbf-moe small{font-size:.62rem;color:var(--muted)}
-.lbf-sys{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 2px;max-width:900px;margin:16px auto 0}
-.lbf-sys a{width:58px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted)}
-.lbf-sys span{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--brand2)}
+.lbf-row{display:flex;align-items:flex-start;justify-content:center;gap:4px;max-width:900px;margin:16px auto 0}
+.lbf-sys{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;gap:0;min-width:0;flex:1;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 0}.lbf-sys::-webkit-scrollbar{display:none}
+.lbf-sys a{flex:0 0 25%;min-width:0;background:none!important;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.lbf-sys span{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--brand2);transition:background .15s,color .15s,border-color .15s}
 .lbf-sys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lbf-sys small{font-size:.66rem;font-weight:700;white-space:nowrap}
-.lbf-sys a:hover span{background:var(--brand2);color:#fff}.lbf-sys a:focus-visible{outline:3px solid #f0a35e;outline-offset:2px;border-radius:12px}
-@media (min-width:700px){.lbf-sys a{width:70px}}
+.lbf-sys a:active span,.lbf-sys a:focus-visible span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:active small,.lbf-sys a:focus-visible small{color:var(--newink)}
+@media (hover:hover){.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:hover small{color:var(--newink)}}
+.lbf .lbf-ar{flex:none;width:30px;height:42px;min-height:0;margin-top:3px;padding:0;border:0;background:none;box-shadow:none;color:var(--brand2);font-size:1.7rem;line-height:1;cursor:pointer}.lbf .lbf-ar:active{color:var(--new)}
+@media (min-width:760px){.lbf .lbf-ar{display:none}.lbf-sys{justify-content:center}.lbf-sys a{flex:0 0 66px}}
+@media (min-width:960px){.lbf-sys a{flex-basis:74px}}
 .lbf-end{margin:14px 0 0;font-size:.72rem;color:var(--muted)}
 @media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
@@ -372,8 +376,14 @@ html{scroll-padding-top:96px}
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", smart_exams: "الاختبارات الذكية", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", meetings: "الاجتماعات الذكية", mirat: "مرآة" };
   var SHORT = ["النواة", "التقويم", "الخطط", "المجتمع", "انضباطي", "الاختبارات", "قيمي", "المرافق", "الاجتماعات", "أثر", "مرآة"];
   $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-top"><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="34" height="34"><b>النواة الرقمية</b></span><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span></div>' +
-    '<nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + SHORT[k] + "</small></a>"; }).join("") + "</nav>" +
-    '<p class="lbf-end">مدير المدرسة: خالد بن عبدالرحمن الباش · إشعارات لبيد 1448هـ</p></footer>';
+    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">›</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + SHORT[k] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">‹</button></div>' +
+    '<p class="lbf-end">إشعارات لبيد 1448هـ</p></footer>';
+  /* صف الأنظمة: سهمان للتنقل، ولمس الأيقونة يلوّنها بالذهبي (سفاري يحتاج مستمع اللمس) */
+  (function () {
+    var row = document.querySelector(".lbf-sys");
+    row.addEventListener("touchstart", function () {}, { passive: true });
+    [].forEach.call(document.querySelectorAll(".lbf-ar"), function (b) { b.onclick = function () { row.scrollBy({ left: b.dataset.d * row.clientWidth, behavior: "smooth" }); }; });
+  })();
   var P = {
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>', pen: '<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19zM14 7l3 3M13 20h7"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', task: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',
