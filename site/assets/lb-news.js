@@ -207,7 +207,7 @@ window.lbNews = function (sb, box, esc, whoami) {
   var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد." };
 
   // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
-  function at() { var p = location.hash.split("/"); return p[1] === "story" ? { tab: "done", story: true } : p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
+  function at() { var p = location.hash.split("/"); return p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
   var seq = 0;
   async function paint() {
     var w = at(), k = w.tab, n = ++seq;
@@ -225,15 +225,28 @@ window.lbNews = function (sb, box, esc, whoami) {
     if (n !== seq) return;
     box.innerHTML = head + html;
     scrollTo(0, w.id ? 0 : keep);
-    if (w.story && data.done) story(data.done);
   }
 
   // «ستوري لبيد»: البرامج المنفّذة بملء الشاشة، واحداً بعد آخر
   var closeStory = null, moved = false;
+  var leave = function () { if (moved) history.back(); else location.replace("#"); };
+  // تُفتح الستوري فوق الصفحة الحالية مباشرة، وتُحمَّل التقارير وهي مفتوحة
+  function openStory() {
+    if (closeStory) return;
+    var w = document.createElement("div");
+    w.className = "st-ov st-wait"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "ستوري لبيد");
+    w.innerHTML = '<button type="button" class="st-x" aria-label="إغلاق">×</button><p role="status"><i></i>ستوري لبيد</p>';
+    w.querySelector(".st-x").onclick = leave;
+    closeStory = function () { w.remove(); document.documentElement.style.overflow = ""; closeStory = null; };
+    document.body.appendChild(w); document.documentElement.style.overflow = "hidden";
+    (data.done ? Promise.resolve(data.done) : reports()).then(function (L) {
+      data.done = L; if (!w.isConnected) return; closeStory(); story(L);
+    }, function () { if (w.isConnected) w.querySelector("p").textContent = "تعذر تحميل الستوري. أغلقها وأعد المحاولة."; });
+  }
   function story(all) {
     if (closeStory) return;
     var L = all.filter(function (x) { return x.images[0]; }).slice(0, 20), i = 0, t0 = 0, x0 = 0, y0 = 0;
-    if (!L.length) { location.replace("#news/done"); return; }
+    if (!L.length) { leave(); return; }
     var el = document.createElement("div"), from = document.activeElement;
     el.className = "st-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "ستوري لبيد");
     el.innerHTML = '<div class="st-box"><div class="st-stage"><img class="st-prev" alt="" draggable="false"><img class="st-img" alt="" draggable="false"><div class="st-shade"></div></div>' +
@@ -241,23 +254,22 @@ window.lbNews = function (sb, box, esc, whoami) {
       '<div class="st-thumbs">' + L.map(function (x, k) { return '<button type="button" data-n="' + k + '" aria-label="' + esc(x.title) + '"><i><img loading="lazy" decoding="async" alt="" src="' + esc(x.images[0]) + '"></i></button>'; }).join("") + "</div></div>" +
       '<div class="st-cap"><div class="st-text"></div><button type="button" class="st-card"></button></div></div>';
     var q = function (s) { return el.querySelector(s); }, img = q(".st-img"), prev = q(".st-prev"), text = q(".st-text"), strip = q(".st-thumbs"), thumbs = strip.children, num = q(".st-count b"), card = q(".st-card"), stage = q(".st-stage"), bars = el.querySelectorAll(".st-bars i");
-    var leave = function () { if (moved) history.back(); else location.replace("#news/done"); };
     var go = function (n) {
       if (n >= L.length) return leave();
       i = Math.max(0, n);
       var x = L[i], who = short(x.who) || "منفّذ غير مسمّى";
-      [].forEach.call(bars, function (b, k) { b.className = k < i ? "done" : ""; });
+      [].forEach.call(bars, function (b, k) { b.className = k < i ? "st-done" : ""; });
       // الصورة السابقة تبقى تحت الجديدة حتى تظهر الجديدة بالتدريج
       if (img.getAttribute("src")) prev.src = img.src;
-      el.classList.remove("ready"); void el.offsetWidth; bars[i].className = "now"; el.classList.toggle("alt", i % 2 === 1);
+      el.classList.remove("st-ready"); void el.offsetWidth; bars[i].className = "st-now"; el.classList.toggle("st-alt", i % 2 === 1);
       // المؤقّت لا يبدأ إلا بعد ظهور الصورة
-      img.onload = img.onerror = function () { el.classList.add("ready"); };
+      img.onload = img.onerror = function () { el.classList.add("st-ready"); };
       img.src = x.images[0];
       var about = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim();
       text.innerHTML = "<h2>" + String(x.title).split(/\s+/).map(function (w, k) { return '<span class="st-w"><span style="--i:' + k + '">' + esc(w) + "</span></span>"; }).join(" ") + "</h2>" + (about ? "<p>" + esc(about) + "</p>" : "");
       card.innerHTML = avatar(who, x.face) + "<span><small>منفّذ البرنامج</small><b>" + esc(who) + "</b></span>";
       // المصغّرة الحالية تبقى في وسط الشريط
-      [].forEach.call(thumbs, function (t, k) { t.className = k === i ? "on" : k < i ? "seen" : ""; });
+      [].forEach.call(thumbs, function (t, k) { t.className = k === i ? "st-on" : k < i ? "st-seen" : ""; });
       var a = thumbs[i].getBoundingClientRect(), b = strip.getBoundingClientRect();
       strip.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: "smooth" });
       num.textContent = 8;
@@ -265,7 +277,7 @@ window.lbNews = function (sb, box, esc, whoami) {
       if (L[i + 1]) new Image().src = L[i + 1].images[0];
     };
     var key = function (e) { if (e.key === "Escape") leave(); else if (e.key === "ArrowLeft") go(i + 1); else if (e.key === "ArrowRight") go(i - 1); };
-    var hide = function () { el.classList.toggle("held", document.hidden); };
+    var hide = function () { el.classList.toggle("st-held", document.hidden); };
     el.addEventListener("animationend", function (e) { if (e.target.parentNode === bars[i]) go(i + 1); });
     q(".st-x").onclick = leave;
     strip.addEventListener("click", function (e) { var t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== i) go(+t.dataset.n); });
@@ -276,10 +288,10 @@ window.lbNews = function (sb, box, esc, whoami) {
     }, 100);
     card.onclick = function () { location.replace("#news/r/" + encodeURIComponent(L[i].rid)); };
     // لمسة: يسار الشاشة للتالي ويمينها للسابق. الضغط المطوّل يوقف، والسحب لأسفل يغلق
-    stage.addEventListener("pointerdown", function (e) { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; el.classList.add("held"); });
-    stage.addEventListener("pointercancel", function () { el.classList.remove("held"); });
+    stage.addEventListener("pointerdown", function (e) { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; el.classList.add("st-held"); });
+    stage.addEventListener("pointercancel", function () { el.classList.remove("st-held"); });
     stage.addEventListener("pointerup", function (e) {
-      el.classList.remove("held");
+      el.classList.remove("st-held");
       if (e.clientY - y0 > 70) return leave();
       if (Date.now() - t0 > 300 || Math.abs(e.clientX - x0) > 30) return;
       var r = stage.getBoundingClientRect();
@@ -319,6 +331,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     find = e.target.value; shown = 10; box.querySelector("#nwR").innerHTML = results(data.done || []);
   });
   return {
+    story: openStory,
     open: function () { data = {}; pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); },
     show: paint,
     refresh: function () { data = {}; return paint(); }
