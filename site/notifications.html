@@ -330,6 +330,10 @@ html{scroll-padding-top:96px}
 .lbf-sys a:active span,.lbf-sys a:focus-visible span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:active small,.lbf-sys a:focus-visible small{color:#f6c25e}
 @media (hover:hover){.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:hover small{color:#f6c25e}}
 .lbf .lbf-ar{flex:none;width:22px;height:34px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#f6c25e;font-size:1.6rem;line-height:1;cursor:pointer}.lbf .lbf-ar[hidden]{display:none}
+/* التذييل كله داكن: سطر الهوية أغمق قليلاً ويفصله خط بألوان الشريط العلوي */
+.lbf{background:#042028;border-top:0}
+.lbf-top{position:relative}.lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
+.lbf-core{color:#fff}.lbf-moe b{color:#fff}.lbf-moe small{color:#9fc4cb}
 @media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
