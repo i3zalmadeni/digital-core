@@ -131,17 +131,32 @@ window.lbNews = function (sb, box, esc, whoami) {
     var join = "";
     if (e.invite) join = '<div class="nw-join"><span>' + (e.rsvp === "pending" ? "دعوة للانضمام" : e.rsvp === "yes" ? "أكدت حضورك" : "أرسلت اعتذارك") + '</span><button type="button" class="' + (e.rsvp === "pending" ? "pri" : "") + '" data-invite="' + esc(e.invite) + '">' + (e.rsvp === "pending" ? "تأكيد الحضور" : "تفاصيل الدعوة") + "</button></div>";
     if (link) join += '<div class="nw-join"><span>اجتماع عن بعد</span><a class="nw-b pri" href="' + esc(link) + '" target="_blank" rel="noopener">انضم الآن</a></div>';
-    return '<article class="nw-ev ' + e.kind + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
-      '<div class="nw-body"><em>' + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
-      line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
+    return '<article class="nw-ev ' + e.kind + (e.why ? " mine" : "") + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
+      '<div class="nw-body">' + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : "") + "<em>" + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
+      line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? "" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
       (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
   }
   var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(x.who) + "</b></span></div>" : ""; };
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
   var pic = function (u) { return '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">'; };
+  var ago = function (d) {
+    var n = Math.round((new Date(today() + "T12:00:00") - new Date(String(d).slice(0, 10) + "T12:00:00")) / 864e5);
+    return n === 0 ? "اليوم" : n === 1 ? "أمس" : n === 2 ? "قبل يومين" : n > 2 && n < 11 ? "قبل " + n + " أيام" : date(d, { day: "numeric", month: "long" });
+  };
+  // التقرير على هيئة منشور: صورة المنفّذ جانباً، ثم اسمه وما نفّذه وصورة التنفيذ
   function reportCard(x) {
-    return '<article class="nw-rc">' + (x.images[0] ? pic(x.images[0]) + '<i class="nw-strip"></i>' : "") + '<div class="nw-body"><h3>' + esc(x.title) + "</h3>" + person(x) + facts(x) + (x.description || x.outputs ? '<p class="nw-x">' + esc(String(x.description || x.outputs).replace(/\s+/g, " ").trim()) + "</p>" : "") +
-      '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">اطّلع على التقرير كاملاً</button></div></article>';
+    var text = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim(), who = x.who || "منفّذ غير مسمّى";
+    return '<article class="nw-rc" data-post="' + esc(x.rid) + '">' + avatar(who, x.face) + '<div class="nw-pb"><p class="nw-ph"><b>' + esc(who) + "</b><time>" + esc(ago(x.at)) + "</time></p>" +
+      (x.plan ? '<p class="nw-pp">' + esc(x.plan) + "</p>" : "") + "<h3>" + esc(x.title) + "</h3>" + (text ? '<p class="nw-x">' + esc(text) + "</p>" : "") +
+      (x.images[0] ? '<div class="nw-shot">' + pic(x.images[0]) + (x.images.length > 1 ? "<span>" + x.images.length + " صور</span>" : "") + "</div>" : "") +
+      '<div class="nw-pa">' + (x.location ? "<span>" + I.pin + esc(x.location) + "</span>" : "") + '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">التقرير كاملاً</button></div></div></article>';
+  }
+  // دوائر المنفّذين أعلى الخط الزمني، والضغط عليها يفرز تقاريره
+  function faces(L) {
+    var seen = {}, list = [];
+    L.forEach(function (x) { if (x.who && !seen[x.who]) { seen[x.who] = 1; list.push(x); } });
+    var one = function (v, face, label) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '" data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i><span>" + esc(label) + "</span></button>"; };
+    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', "الجميع") + list.map(function (x) { return one(x.who, avatar(x.who, x.face), x.who.split(" ")[0]); }).join("") + "</div>";
   }
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
@@ -152,11 +167,7 @@ window.lbNews = function (sb, box, esc, whoami) {
       '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></div></article>';
   }
   var DRAW = {
-    next: function (L) {
-      var part = function (title, list, none) { return '<h3 class="nw-s">' + title + " <b>" + list.length + "</b></h3>" + (list.length ? '<div class="nw-grid">' + list.map(eventCard).join("") + "</div>" : '<p class="nw-none">' + none + "</p>"); };
-      return part("مواعيدك الخاصة", L.filter(function (e) { return e.why; }), "لا مواعيد تخصّك خلال أسبوعين.") +
-        part("مواعيد مدرسة لبيد العامة", L.filter(function (e) { return !e.why; }), "لا مواعيد عامة خلال أسبوعين.");
-    },
+    next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
     done: function (L) {
       var M = L.filter(named);
       // عدد كل خيار يُحسب بعد تطبيق البحث والفرز الآخر
@@ -167,7 +178,7 @@ window.lbNews = function (sb, box, esc, whoami) {
         return '<label class="nw-f"><span>' + f[1] + '</span><select data-f="' + k + '"><option value="">' + f[2] + "</option>" +
           Object.keys(n).sort(function (a, b) { return a.localeCompare(b, "ar"); }).map(function (v) { return '<option value="' + esc(v) + '"' + (v === pick[k] ? " selected" : "") + ">" + esc(v) + " (" + n[v] + ")</option>"; }).join("") + "</select></label>";
       };
-      return '<div class="nw-fs">' + FILTERS.map(select).join("") + '<button type="button" class="nw-sb' + (finding ? " on" : "") + '" data-search aria-label="البحث باسم البرنامج" aria-expanded="' + finding + '">' + I.search + "</button></div>" +
+      return faces(L) + '<div class="nw-fs">' + FILTERS.map(select).join("") + '<button type="button" class="nw-sb' + (finding ? " on" : "") + '" data-search aria-label="البحث باسم البرنامج" aria-expanded="' + finding + '">' + I.search + "</button></div>" +
         (finding ? '<input type="search" id="nwQ" enterkeyhint="search" autocomplete="off" placeholder="اكتب اسم البرنامج" aria-label="اسم البرنامج" value="' + esc(find) + '">' : "") +
         '<div id="nwR">' + results(L) + "</div>";
     }
@@ -180,7 +191,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     var F = L.filter(function (x) { return named(x) && FILTERS.every(function (f) { return !pick[f[0]] || x[f[0]] === pick[f[0]]; }); });
     var on = find || FILTERS.some(function (f) { return pick[f[0]]; });
     return '<p class="nw-count">عدد التقارير: <b>' + F.length + "</b>" + (on ? '<button type="button" data-clear>إلغاء الفرز</button>' : "") + "</p>" +
-      (F.length ? '<div class="nw-grid">' + F.slice(0, shown).map(reportCard).join("") + "</div>" : '<div class="empty">لا تقرير بهذا الاسم أو الفرز.</div>') +
+      (F.length ? '<div class="nw-feed"><i class="nw-strip"></i>' + F.slice(0, shown).map(reportCard).join("") + "</div>" : '<div class="empty">لا تقرير بهذا الاسم أو الفرز.</div>') +
       (F.length > shown ? '<button type="button" class="nw-more" data-more>عرض المزيد (' + (F.length - shown) + ")</button>" : "");
   }
   var LOAD = { next: events, done: reports };
@@ -207,7 +218,9 @@ window.lbNews = function (sb, box, esc, whoami) {
     scrollTo(0, w.id ? 0 : keep);
   }
   box.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
+    var b = e.target.closest("button"), post = e.target.closest("[data-post]");
+    if (!b) { if (post) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(post.dataset.post); } return; }
+    if ("face" in b.dataset) { pick.who = b.dataset.face; shown = 10; keep = scrollY; var x = box.querySelector(".nw-sts").scrollLeft; paint().then(function () { box.querySelector(".nw-sts").scrollLeft = x; }); return; }
     if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
     else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
     else if (b.dataset.invite) location.hash = "go=" + encodeURIComponent("/smart-meetings/meeting.html?id=" + b.dataset.invite);
