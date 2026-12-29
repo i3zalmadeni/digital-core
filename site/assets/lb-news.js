@@ -183,46 +183,75 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       (meta.length ? "<dl>" + meta.map(function (m) { return "<dt>" + m[0] + "</dt><dd>" + esc(m[1]) + "</dd>"; }).join("") + "</dl>" : "") +
       '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></div></article>';
   }
-  // ملف المنسوب بتوزيع «الملف المهني» في المجتمع المهني. التأمل المهني لا يُعرض هنا. ما لا تسمح القاعدة للمستخدم بقراءته لا يظهر
-  var SKILLS = [["skills_pedagogical", "المهارات التربوية"], ["skills_digital", "المهارات الرقمية"], ["skills_specialty", "المهارات التخصصية"], ["skills_leadership", "مهارات القيادة"], ["skills_collab", "التواصل والتعاون"], ["skills_ai", "توظيف الذكاء الاصطناعي"]];
+  // ملف المنسوب: أساسياته ثم أعماله في أنظمة النواة. لا تواصل هنا. ما لا تسمح القاعدة للمستخدم بقراءته لا يظهر
   async function profile(id) {
-    var get = function (t, cols, key) { return soft(function () { var q = sb.from(t).select(cols); return rows(key ? q.eq(key, id) : q); }); };
+    var list = function (f) { return soft(function () { return rows(f()); }).then(function (x) { return x || []; }); };
     var P = await people();
     var r = await Promise.all([
-      get("staff_members", "id,full_name,job_title,category,specialty,qualification", "id"),
-      get("pc_profiles", "staff_id,headline,bio,experience_years,subjects,grades,interests," + SKILLS.map(function (k) { return k[0]; }).join(","), "staff_id"),
-      get("pc_community_members", "community_id,role,status", "staff_id"),
-      get("staff_private", "staff_id,phone,email", "staff_id"),
-      get("pc_communities", "id,name,kind,status"),
-      get("job_titles", "code,category,name_ar")
+      list(function () { return sb.from("staff_members").select("id,full_name,job_title,category,specialty,qualification").eq("id", id); }),
+      list(function () { return sb.from("pc_profiles").select("staff_id,headline,experience_years,subjects,grades").eq("staff_id", id); }),
+      list(function () { return sb.from("job_titles").select("code,category,name_ar"); }),
+      list(function () { return sb.from("pc_community_members").select("community_id,role,status,staff_id").eq("staff_id", id); }),
+      list(function () { return sb.from("pc_communities").select("id,name,kind,status"); }),
+      list(function () { return sb.from("academic_years").select("id").eq("status", "current"); }),
+      list(function () { return sb.from("teaching_assignments").select("year_id,section_id,subject_code,staff_id").eq("staff_id", id); }),
+      list(function () { return sb.from("class_sections").select("id,name,grade_code"); }),
+      list(function () { return sb.from("subjects").select("code,name_ar,sort_order"); }),
+      list(function () { return sb.from("grade_levels").select("code,name_ar,sort_order"); }),
+      list(function () { return sb.from("pc_growth_records").select("staff_id,title,hours,done_on,status").eq("staff_id", id).eq("status", "approved"); }),
+      list(function () { return sb.from("assignments").select("id,title,status,current_version,staff_id,assignment_versions(version_no,title,ack_at)").eq("staff_id", id); }),
+      soft(reports).then(function (x) { return x || []; })
     ]);
-    var find1 = function (L, k) { return (L || []).find(function (x) { return String(x[k]) === String(id); }); };
-    var s = find1(r[0], "id"), p = find1(r[1], "staff_id") || {}, c = find1(r[3], "staff_id") || {};
+    var mineOnly = function (L) { return L.filter(function (x) { return String(x.staff_id) === String(id); }); };
+    var s = r[0].find(function (x) { return String(x.id) === String(id); }), p = mineOnly(r[1])[0] || {};
     var back = '<button type="button" class="back" data-back>→ رجوع</button>';
     if (!s) return { head: null, html: back + '<div class="empty">تعذر عرض الملف.</div>' };
-    var job = ((r[5] || []).find(function (j) { return j.code === s.job_title && j.category === s.category; }) || {}).name_ar || "";
-    var chips = function (a) { return '<div class="nw-chips">' + a.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; };
+    var job = (r[2].find(function (j) { return j.code === s.job_title && j.category === s.category; }) || {}).name_ar || "";
     var some = function (v) { return Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []; };
-    var part = function (t, body) { return body ? '<section class="nw-ps"><h3>' + t + "</h3>" + body + "</section>" : ""; };
-    var box1 = function (body) { return body ? '<div class="nw-pc">' + body + "</div>" : ""; };
-    var tel = String(c.phone || "").replace(/[^\d+]/g, ""), wa = tel.replace(/^\+/, "").replace(/^00/, "").replace(/^0(?=5)/, "966");
-    var contact = (tel ? '<a class="nw-c" href="tel:' + esc(tel) + '"><small>اتصال</small><b dir="ltr">' + esc(c.phone) + '</b></a><a class="nw-c" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener"><small>واتساب</small><b>مراسلة</b></a>' : "") +
-      (c.email ? '<a class="nw-c wide" href="mailto:' + esc(c.email) + '"><small>البريد</small><b dir="ltr">' + esc(c.email) + "</b></a>" : "");
-    // مختصر: حقائق قليلة، وأبرز المهارات. التفاصيل كاملةً في الملف المهني
-    var facts = [["المؤهل", s.qualification], ["الخبرة", p.experience_years ? p.experience_years + " سنة" : ""], ["المواد", some(p.subjects).join("، ")]].filter(function (x) { return x[1]; });
-    var about = facts.length ? "<dl>" + facts.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "";
-    var skills = SKILLS.reduce(function (all, k) { return all.concat(some(p[k[0]])); }, []).slice(0, 6);
-    var groups = (r[2] || []).filter(function (m) { return m.status === "active"; }).map(function (m) {
-      var g = (r[4] || []).find(function (x) { return x.id === m.community_id && x.status === "active"; });
-      return g ? esc(g.name) : "";
+    var uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
+    var chips = function (a) { return '<div class="nw-chips">' + a.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; };
+    var part = function (t, body) { return body ? '<section class="nw-ps"><h3>' + t + '</h3><div class="nw-pc">' + body + "</div></section>" : ""; };
+
+    // إسناد التدريس في العام الحالي: الصفوف وفصولها، والمواد. وإلا ما كتبه في ملفه المهني
+    var year = (r[5][0] || {}).id, T = mineOnly(r[6]).filter(function (t) { return !year || t.year_id === year; });
+    var by = function (L, k, v) { return L.find(function (x) { return x[k] === v; }) || {}; };
+    var order = function (code) { return by(r[9], "code", code).sort_order || 99; };
+    var G = {};
+    T.forEach(function (t) { var c = by(r[7], "id", t.section_id); if (!c.grade_code) return; (G[c.grade_code] = G[c.grade_code] || []).push(String(c.name || "").replace(/^فصل\s*/, "")); });
+    var classes = Object.keys(G).sort(function (a, b) { return order(a) - order(b); }).map(function (code) {
+      var n = uniq(G[code]).sort(function (a, b) { return a.localeCompare(b, "ar", { numeric: true }); });
+      return (by(r[9], "code", code).name_ar || code) + ": " + (n.length > 1 ? "الفصول " : "الفصل ") + n.join("، ");
+    });
+    if (!classes.length) classes = some(p.grades);
+    var subjects = uniq(T.map(function (t) { return by(r[8], "code", t.subject_code).name_ar; }));
+    if (!subjects.length) subjects = some(p.subjects);
+    var facts = [["التخصص", s.specialty], ["المؤهل", s.qualification], ["الخبرة", p.experience_years ? p.experience_years + " سنة" : ""], ["المواد", subjects.join("، ")], ["الصفوف المسندة", classes.join("\n")]].filter(function (x) { return x[1]; });
+    var about = facts.length ? "<dl>" + facts.map(function (x) { return "<dt>" + x[0] + '</dt><dd style="white-space:pre-line">' + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "";
+
+    var joined = mineOnly(r[3]).filter(function (m) { return m.status === "active"; }).map(function (m) {
+      return r[4].find(function (x) { return x.id === m.community_id && x.status === "active"; });
     }).filter(Boolean);
+    var plc = joined.filter(function (g) { return g.kind !== "team"; }).map(function (g) { return g.name; });
+    var teams = joined.filter(function (g) { return g.kind === "team"; }).map(function (g) { return g.name; });
+
+    var growth = mineOnly(r[10]).filter(function (g) { return g.status === "approved"; });
+    var hours = Math.round(growth.reduce(function (n, g) { return n + (+g.hours || 0); }, 0) * 10) / 10;
+    var duties = mineOnly(r[11]).map(function (a) {
+      var v = (a.assignment_versions || []).find(function (x) { return x.version_no === a.current_version; });
+      return v && v.ack_at && a.status !== "cancelled" ? v.title || a.title : "";
+    }).filter(Boolean);
+    var done = r[12].filter(function (x) { return String(x.sid) === String(id); });
+
+    var stat = function (n, t, attr) { return n ? (attr ? '<button type="button" ' + attr + ">" : "<div>") + "<b>" + n + "</b><small>" + t + "</small>" + (attr ? "</button>" : "</div>") : ""; };
+    var stats = stat(hours, "ساعة نمو معتمدة") + stat(done.length, "برنامج منفّذ", done.length ? 'data-done="' + esc(done[0].who) + '"' : "") + stat(duties.length, "تكليف معتمد") + stat(joined.length, "مجتمع وفريق");
     var head = [p.headline, [job, s.specialty].filter(Boolean).join("، ")].filter(Boolean);
     // الاسم والصورة في ترويسة الصفحة كالرئيسية، والبيانات تحتها
     return { head: { name: s.full_name, sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
-      part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
-      part("معلومات عامة", box1(about)) +
-      part("المهارات", skills.length ? box1(chips(skills)) : "") +
-      part("المجتمعات المنضم إليها", groups.length ? box1('<div class="nw-chips">' + groups.map(function (g) { return "<span>" + g + "</span>"; }).join("") + "</div>") : "") +
+      part("المعلومات الأساسية", about) +
+      (stats ? '<section class="nw-ps"><h3>أعماله</h3><div class="nw-stats">' + stats + "</div></section>" : "") +
+      part("المجتمعات المهنية", plc.length ? chips(plc) : "") +
+      part("اللجان والفرق", teams.length ? chips(teams) : "") +
+      part("التكليفات المعتمدة", duties.length ? "<ul>" + duties.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
       '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>' };
   }
   var DRAW = {
@@ -383,6 +412,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       var his = (data.done || []).find(function (i) { return String(i.sid) === b.dataset.p; });
       if (his) { pick.who = his.who; shown = 10; keep = 0; if (location.hash === "#news/done") paint(); else location.hash = "news/done"; return; }
     }
+    if (b.dataset.done) { pick.who = b.dataset.done; shown = 10; location.hash = "news/done"; return; }
     if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
     if (b.dataset.sort) { order = b.dataset.sort; keep = scrollY; paint(); return; }
     if ("back" in b.dataset) { history.back(); return; }
