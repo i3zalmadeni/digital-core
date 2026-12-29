@@ -146,6 +146,21 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   .pane-empty .i{width:58px;height:58px;stroke-width:1.3;color:var(--brand2)}.pane-empty b{color:var(--ink);font-size:1.15rem}
   .lnw #msg:not(:empty){position:fixed;z-index:60;bottom:18px;left:24px;margin:0;background:var(--lbn);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:var(--shadow2)}
 }
+/* يحدث في لبيد */
+@media (max-width:430px){.top1{gap:8px}.bar .mark{width:40px;height:40px}.bar .top1 button{width:38px;height:38px;border-radius:12px}.bar .ttl h1{font-size:1.18rem;white-space:nowrap}.ttl small{font-size:.74rem;white-space:nowrap}}
+.nw-link{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.nw-h{margin:0 2px 10px;font-size:1.35rem}
+.nw-t{display:flex;gap:8px;margin-bottom:6px}.lnw .nw-t button{flex:1;border-radius:99px;padding:8px 6px;font-size:.88rem}.lnw .nw-t button.on{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
+.nw-d{margin:16px 2px 8px;font-size:.95rem;color:var(--brand2)}
+.nw-e,.nw-g,.nw-r{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px}
+.nw-e,.nw-g,.nw-r summary{display:flex;gap:12px;align-items:center}
+.nw-e em{flex:none;width:58px;text-align:center;font-style:normal;font-size:.75rem;font-weight:800;border-radius:10px;padding:6px 0;background:var(--newbg);color:var(--newink)}
+.nw-e.meeting em{background:var(--okbg);color:var(--okink)}
+.nw-e div,.nw-g div,.nw-r summary span{flex:1;min-width:0}.nw-e b,.nw-g b,.nw-r b{display:block;line-height:1.5;overflow-wrap:anywhere}.nw-e small,.nw-g small,.nw-r small{display:block;color:var(--muted);font-size:.8rem}
+.nw-r summary{cursor:pointer;list-style:none}.nw-r summary::-webkit-details-marker{display:none}
+.nw-r summary img,.nw-r summary i{flex:none;width:68px;height:68px;border-radius:14px;object-fit:cover;background:var(--okbg)}
+.nw-r p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.nw-r img.more{width:31%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-inline-end:2%}
+#news{max-width:620px;margin:0 auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -153,7 +168,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <body class="pubsite">
 <div class="bar" id="bar"><div class="in">
   <div class="top1"><span class="mark" id="mark"></span><div class="ttl"><h1>إشعارات لبيد</h1><small>متوسطة لبيد بن ربيعة</small></div>
-    <button type="button" id="ref" aria-label="تحديث" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
+    <button type="button" id="nws" aria-label="يحدث في لبيد" title="يحدث في لبيد" hidden></button><button type="button" id="ref" aria-label="تحديث" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
   <div class="who" id="who" hidden><span class="av" id="av"></span><div><b id="nm"></b><small id="job"></small></div><p class="cnt" id="cnt" style="margin:0"><strong></strong><span></span></p></div>
 </div></div>
 <main class="lnw">
@@ -165,15 +180,17 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
+    <button type="button" class="nw-link" id="nwl"></button>
   </div>
   <div id="detail" hidden></div>
 </div>
+<div id="news" hidden></div>
 <p id="msg" role="status" class="mute"></p>
 </main>
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=1"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -188,9 +205,9 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', check: '<path d="M4 12l5 5L20 6"/>',
     ref: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>', out: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
     back: '<path d="M5 12h14M13 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
+    x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
-  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("hide").innerHTML = icon("x");
+  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("nwl").innerHTML = icon("pulse") + "يحدث في لبيد"; $("hide").innerHTML = icon("x");
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;
@@ -458,7 +475,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   }
   var swap = function (f) { if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(f); else f(); };
   var read = function (id) { var q = sb.from("lb_notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); return Array.isArray(id) ? q.in("id", id) : id ? q.eq("id", id) : q; };
-  function chrome(inDetail) { $("who").hidden = inDetail; $("bar").classList.toggle("tall", !inDetail); }
+  function chrome(inDetail) { inDetail = inDetail || !$("news").hidden; $("who").hidden = inDetail; $("bar").classList.toggle("tall", !inDetail); }
   function home() { current = null; swap(function () { layout(); $("msg").textContent = ""; draw(); if (!wide.matches) scrollTo(0, 0); }); }
   async function openItem(x, note) {
     current = x; see(x); layout(); draw(); $("msg").textContent = "";
@@ -523,6 +540,17 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     };
     h.scrollIntoView({ block: "center" });
   }
+  var news = lbNews(sb, $("news"), esc);
+  // صفحة «يحدث في لبيد» على العنوان #news ليعمل زر الرجوع في الجوال
+  function route() {
+    var on = location.hash === "#news" && !!me_in;
+    if (on === !$("news").hidden) return;
+    $("news").hidden = !on; $("app").hidden = on; $("msg").textContent = ""; $("nws").setAttribute("aria-pressed", on);
+    if (on) { chrome(true); news.open(); } else { layout(); draw(); }
+    scrollTo(0, 0);
+  }
+  var me_in = false;
+  $("nws").onclick = $("nwl").onclick = function () { location.hash = location.hash === "#news" ? "" : "news"; };
   function openLinked() {
     var m = location.hash.match(/^#go=(.+)$/); if (!m || $("app").hidden) return;
     var u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
@@ -532,7 +560,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   }
   $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) swap(function () { filter = filter === b.dataset.s ? "" : b.dataset.s; draw(); enter(); }); };
   $("seg").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); enter(); } };
-  $("ref").onclick = async function () { await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
+  $("ref").onclick = async function () { if (!$("news").hidden) { await news.refresh(); return; } await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
   $("retry").onclick = load;
   $("hide").onclick = function () { $("act").hidden = true; try { localStorage.setItem("lbeed-nopush", "1"); } catch (e) {} };
   $("list").onclick = async function (e) { if (e.target.closest("#all")) { await read(); load(); return; } var b = e.target.closest("[data-key]"); if (!b) return; var x = items.find(function (i) { return i.key === b.dataset.key; }); if (x) openItem(x); };
@@ -560,8 +588,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   };
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
-    $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = $("ref").hidden = !s; $("bar").classList.toggle("tall", !!s);
-    if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); }
+    $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = $("ref").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
+    if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); route(); }
   }
   $("login").onsubmit = async function (e) {
     e.preventDefault(); var v = $("u").value.trim().toLowerCase(); $("msg").textContent = "جارٍ الدخول…";
@@ -575,7 +603,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   setInterval(function () { if (!document.hidden && !$("app").hidden && (!current || wide.matches)) load(); }, 60000);
   wide.addEventListener("change", function () { if (!$("app").hidden) { layout(); draw(); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden && !current) { counted = {}; load().then(function () { $("cnt")._h = $("tabs")._h = null; draw(); enter(); }); } });
-  window.addEventListener("hashchange", openLinked);
+  window.addEventListener("hashchange", function () { route(); openLinked(); });
   show();
 })();
 </script>
