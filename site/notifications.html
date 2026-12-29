@@ -15,7 +15,7 @@
 body.pubsite{background:var(--surface);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 /* خلفية بيضاء، ودوائرها امتداد لدوائر الترويسة: المركز نفسه والتباعد والحركة */
 body.pubsite{position:relative}
-body.pubsite::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:calc(var(--barh,160px) - 30px);height:min(1100px,calc(100% - var(--barh,160px) + 30px));background:repeating-radial-gradient(circle at 0 30px,transparent 0 var(--w),color-mix(in srgb,var(--brand) 13%,transparent) var(--w) calc(var(--w) + 1px),transparent calc(var(--w) + 1px) 34px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);animation:waves 5s linear infinite}
+body.pubsite::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:calc(var(--barh,160px) - 30px);height:min(1100px,calc(100% - var(--barh,160px) + 30px));background:repeating-radial-gradient(circle at 0 30px,transparent 0 var(--w),color-mix(in srgb,var(--brand) 7%,transparent) var(--w) calc(var(--w) + 1px),transparent calc(var(--w) + 1px) 34px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);animation:waves 5s linear infinite}
 body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>main{flex:1 0 auto;width:100%}
 .i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lnw{max-width:620px;margin:0 auto;padding:0 14px 8px}
@@ -41,7 +41,7 @@ body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>m
 #list.enter section{animation:rise .5s both}#list.enter section:nth-child(2){animation-delay:.08s}#list.enter section:nth-child(3){animation-delay:.16s}#list.enter section:nth-child(4){animation-delay:.24s}
 #list.enter .row{animation:slide .45s both}#list.enter .row:nth-of-type(3){animation-delay:.07s}#list.enter .row:nth-of-type(4){animation-delay:.14s}#list.enter .row:nth-of-type(n+5){animation-delay:.21s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
-.row.new .ic{animation:wiggle 4s ease-in-out infinite}@keyframes wiggle{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-9deg)}92%{transform:rotate(7deg)}96%{transform:rotate(-3deg)}}
+.row.unseen .ic{animation:wiggle 4s ease-in-out infinite}@keyframes wiggle{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-9deg)}92%{transform:rotate(7deg)}96%{transform:rotate(-3deg)}}
 .lnw .tiles button.on .i{animation:pop .45s ease}
 .lnw button.pri:not(:disabled){position:relative;overflow:hidden}
 .lnw button.pri:not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
@@ -600,7 +600,7 @@ html{scroll-padding-top:96px}
   function row(x, added) {
     var c = CATS.find(function (c) { return c[0] === x.cat; }), n = isNew(x);
     var st = x.done ? icon("check") + esc(x.done) : n ? "جديد" : x.cat === "i" ? "لم يُقرأ" : "بانتظارك";
-    return '<button type="button" class="row' + (current && current.key === x.key ? " sel" : "") + (x.done ? " ok" : n ? " new" : "") + (added && added.indexOf(x.key) > -1 ? " fresh" : "") + '" data-key="' + esc(x.key) + '"><span class="ic">' + icon(c[2]) + '</span><span class="tx"><small>' + esc(x.sys) + " · " + esc(x.kind) + "</small><b>" + esc(x.title) + '</b><span class="st">' + st + "</span></span></button>";
+    return '<button type="button" class="row' + (current && current.key === x.key ? " sel" : "") + (x.done ? " ok" : " new" + (n ? " unseen" : "")) + (added && added.indexOf(x.key) > -1 ? " fresh" : "") + '" data-key="' + esc(x.key) + '"><span class="ic">' + icon(c[2]) + '</span><span class="tx"><small>' + esc(x.sys) + " · " + esc(x.kind) + "</small><b>" + esc(x.title) + '</b><span class="st">' + st + "</span></span></button>";
   }
   var put = function (el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
   function draw(added) {
