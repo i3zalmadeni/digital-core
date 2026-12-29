@@ -156,6 +156,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .mark{cursor:pointer;-webkit-tap-highlight-color:transparent}.mark:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 #nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}
 .lnw #nwk button{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 8px;min-height:54px;border-radius:16px;box-shadow:var(--shadow);font-size:.86rem;line-height:1.45;min-width:0}
+.lnw #nwk button.s{grid-column:1/-1;background:var(--surface);border-color:var(--line);color:var(--ink);font-size:.95rem}
+#nwk .s i{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid transparent;background:radial-gradient(closest-side,var(--new) 45%,var(--surface) 50%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
 .lnw #nwk button.d{background:linear-gradient(160deg,#0a4750,#052b33);border-color:#0a4750;color:#fff}.lnw #nwk .d .i{color:var(--new)}
 .lnw #nwk button.g{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
 #nwk .i{width:20px;height:20px}
@@ -201,11 +203,26 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .nw-strip{display:block;height:5px;background:linear-gradient(90deg,#0da9a6,#f0b34a,#f0892e,#f0b34a,#0da9a6);background-size:200% 100%;animation:flow 5s linear infinite}
 .nw-count{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:8px 4px;color:var(--muted);font-size:.9rem}.nw-count b{color:var(--ink);margin-inline-start:4px;margin-inline-end:auto}.lnw .nw-count button{min-height:36px;padding:4px 12px;font-size:.82rem}
 .lnw .nw-more{display:block;width:100%;margin-top:14px}
+/* ستوري لبيد */
+.st-ov{position:fixed;inset:0;z-index:100;background:#000;color:#fff;display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+.st-box{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden}
+.st-stage{position:absolute;inset:0;touch-action:none;-webkit-touch-callout:none;cursor:pointer}
+.st-bg{position:absolute;inset:-30px;background:center/cover;filter:blur(24px) brightness(.55)}
+.st-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.st-top{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 28px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
+.st-bars{display:flex;gap:3px}.st-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.st-bars b{display:block;height:100%;width:0;background:#fff}
+.st-bars .done b{width:100%}.st-ov.ready .st-bars .now b{animation:stbar 6s linear forwards}.st-ov.held .st-bars .now b{animation-play-state:paused}
+@keyframes stbar{from{width:0}to{width:100%}}
+.st-head{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:.95rem}.st-x{pointer-events:auto;width:44px;height:44px;border:0;background:none;color:#fff;font-size:2rem;line-height:1;cursor:pointer}
+.st-card{position:absolute;inset:auto 12px calc(env(safe-area-inset-bottom) + 16px);display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:20px;background:rgba(3,28,34,.78);color:#fff;font:inherit;text-align:start;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.st-card .nw-av{width:52px;height:52px}.st-card>span:last-child{min-width:0}.st-card b{display:block;font-size:.95rem;line-height:1.5}.st-card small{display:block;font-size:.86rem;color:#f6c873;line-height:1.55;overflow-wrap:anywhere}
+.st-x:focus-visible,.st-card:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.st-bars .now b{width:100%}}
 /* الخط الزمني للتقارير */
 .nw-sts{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.nw-sts::-webkit-scrollbar{display:none}
-.lnw .nw-st{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;box-shadow:none}
-.nw-st i{font-style:normal;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6)}.nw-st.on i{box-shadow:0 0 0 3px var(--new)}
-.nw-st .nw-av{width:58px;height:58px;font-size:1.05rem;border:3px solid var(--surface)}.nw-st>span{max-width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.76rem;color:var(--muted)}.nw-st.on>span{color:var(--ink);font-weight:800}
+.lnw .nw-st{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;border:0;background:none;padding:0;box-shadow:none}
+.nw-st i{margin-bottom:5px;font-style:normal;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6)}.nw-st.on i{box-shadow:0 0 0 3px var(--new)}
+.nw-st .nw-av{width:58px;height:58px;font-size:1.05rem;border:3px solid var(--surface)}.nw-st>span{max-width:72px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.76rem;color:var(--muted)}.nw-st.on>span{color:var(--ink);font-weight:800}
 .nw-feed{max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
 .nw-feed .nw-rc{display:flex;align-items:flex-start;gap:11px;padding:14px 13px;border:0;border-radius:0;box-shadow:none;background:none;cursor:pointer;overflow:visible}.nw-feed .nw-rc+.nw-rc{border-top:1px solid var(--line)}
 .nw-feed .nw-rc>.nw-av{width:46px;height:46px}.nw-pb{flex:1;min-width:0}
@@ -237,7 +254,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
-    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
+    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="s" data-news="news/story"><i></i>ستوري لبيد</button><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -247,7 +264,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=12"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=14"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -265,7 +282,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
   $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("hide").innerHTML = icon("x");
-  [].forEach.call($("nwk").children, function (b, i) { b.insertAdjacentHTML("afterbegin", icon(i ? "task" : "cal")); });
+  [].forEach.call($("nwk").children, function (b, i) { if (i) b.insertAdjacentHTML("afterbegin", icon(i > 1 ? "task" : "cal")); });
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;

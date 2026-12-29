@@ -115,6 +115,15 @@ window.lbNews = function (sb, box, esc, whoami) {
     return L.sort(function (a, b) { return (a.day + (a.starts_at || "")).localeCompare(b.day + (b.starts_at || "")); }).slice(0, 40);
   }
 
+  // الاسم المختصر: الأول واسم العائلة، مع إبقاء المركّب منهما (عبد الله، آل فلان)
+  function parts(name) {
+    var w = String(name || "").trim().split(/\s+/), n = w.length;
+    if (n < 2) return [w[0] || "", ""];
+    var head = /^(عبد|أبو|ابو)$/.test(w[0]) && n > 2 ? 2 : 1;
+    var tail = n - head > 1 && /^(آل|ال|أبو|ابو|بو|عبد)$/.test(w[n - 2]) ? 2 : 1;
+    return [w.slice(0, head).join(" "), w.slice(n - tail).join(" ")];
+  }
+  var short = function (name) { return parts(name).join(" ").trim(); };
   var line = function (ic, text) { return text ? '<p class="nw-l">' + ic + "<span>" + esc(text) + "</span></p>" : ""; };
   // المكان قد يكون رابط اجتماع عن بعد
   var url = function (s) { var m = String(s || "").match(/https:\/\/\S+/); return m ? m[0] : ""; };
@@ -136,7 +145,7 @@ window.lbNews = function (sb, box, esc, whoami) {
       line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? "" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
       (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
   }
-  var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(x.who) + "</b></span></div>" : ""; };
+  var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(short(x.who)) + "</b></span></div>" : ""; };
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
   var pic = function (u) { return '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">'; };
   var ago = function (d) {
@@ -145,7 +154,7 @@ window.lbNews = function (sb, box, esc, whoami) {
   };
   // التقرير على هيئة منشور: صورة المنفّذ جانباً، ثم اسمه وما نفّذه وصورة التنفيذ
   function reportCard(x) {
-    var text = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim(), who = x.who || "منفّذ غير مسمّى";
+    var text = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim(), who = short(x.who) || "منفّذ غير مسمّى";
     return '<article class="nw-rc" data-post="' + esc(x.rid) + '">' + avatar(who, x.face) + '<div class="nw-pb"><p class="nw-ph"><b>' + esc(who) + "</b><time>" + esc(ago(x.at)) + "</time></p>" +
       (x.plan ? '<p class="nw-pp">' + esc(x.plan) + "</p>" : "") + "<h3>" + esc(x.title) + "</h3>" + (text ? '<p class="nw-x">' + esc(text) + "</p>" : "") +
       (x.images[0] ? '<div class="nw-shot">' + pic(x.images[0]) + (x.images.length > 1 ? "<span>" + x.images.length + " صور</span>" : "") + "</div>" : "") +
@@ -155,8 +164,8 @@ window.lbNews = function (sb, box, esc, whoami) {
   function faces(L) {
     var seen = {}, list = [];
     L.forEach(function (x) { if (x.who && !seen[x.who]) { seen[x.who] = 1; list.push(x); } });
-    var one = function (v, face, label) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '" data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i><span>" + esc(label) + "</span></button>"; };
-    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', "الجميع") + list.map(function (x) { return one(x.who, avatar(x.who, x.face), x.who.split(" ")[0]); }).join("") + "</div>";
+    var one = function (v, face, label) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '" data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i>" + label.map(function (t) { return t ? "<span>" + esc(t) + "</span>" : ""; }).join("") + "</button>"; };
+    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face), parts(x.who)); }).join("") + "</div>";
   }
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
@@ -176,7 +185,7 @@ window.lbNews = function (sb, box, esc, whoami) {
         M.forEach(function (x) { if (x[k] && FILTERS.every(function (o) { return o[0] === k || !pick[o[0]] || x[o[0]] === pick[o[0]]; })) n[x[k]] = (n[x[k]] || 0) + 1; });
         if (pick[k] && !n[pick[k]]) n[pick[k]] = 0;
         return '<label class="nw-f"><span>' + f[1] + '</span><select data-f="' + k + '"><option value="">' + f[2] + "</option>" +
-          Object.keys(n).sort(function (a, b) { return a.localeCompare(b, "ar"); }).map(function (v) { return '<option value="' + esc(v) + '"' + (v === pick[k] ? " selected" : "") + ">" + esc(v) + " (" + n[v] + ")</option>"; }).join("") + "</select></label>";
+          Object.keys(n).sort(function (a, b) { return a.localeCompare(b, "ar"); }).map(function (v) { return '<option value="' + esc(v) + '"' + (v === pick[k] ? " selected" : "") + ">" + esc(k === "who" ? short(v) : v) + " (" + n[v] + ")</option>"; }).join("") + "</select></label>";
       };
       return faces(L) + '<div class="nw-fs">' + FILTERS.map(select).join("") + '<button type="button" class="nw-sb' + (finding ? " on" : "") + '" data-search aria-label="البحث باسم البرنامج" aria-expanded="' + finding + '">' + I.search + "</button></div>" +
         (finding ? '<input type="search" id="nwQ" enterkeyhint="search" autocomplete="off" placeholder="اكتب اسم البرنامج" aria-label="اسم البرنامج" value="' + esc(find) + '">' : "") +
@@ -198,7 +207,7 @@ window.lbNews = function (sb, box, esc, whoami) {
   var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد." };
 
   // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
-  function at() { var p = location.hash.split("/"); return p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
+  function at() { var p = location.hash.split("/"); return p[1] === "story" ? { tab: "done", story: true } : p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
   var seq = 0;
   async function paint() {
     var w = at(), k = w.tab, n = ++seq;
@@ -216,7 +225,59 @@ window.lbNews = function (sb, box, esc, whoami) {
     if (n !== seq) return;
     box.innerHTML = head + html;
     scrollTo(0, w.id ? 0 : keep);
+    if (w.story && data.done) story(data.done);
   }
+
+  // «ستوري لبيد»: البرامج المنفّذة بملء الشاشة، واحداً بعد آخر
+  var closeStory = null, moved = false;
+  function story(all) {
+    if (closeStory) return;
+    var L = all.filter(function (x) { return x.images[0]; }).slice(0, 20), i = 0, t0 = 0, x0 = 0, y0 = 0;
+    if (!L.length) { location.replace("#news/done"); return; }
+    var el = document.createElement("div"), from = document.activeElement;
+    el.className = "st-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "ستوري لبيد");
+    el.innerHTML = '<div class="st-box"><div class="st-stage"><div class="st-bg"></div><img alt="" draggable="false"></div>' +
+      '<div class="st-top"><div class="st-bars">' + L.map(function () { return "<i><b></b></i>"; }).join("") + '</div><div class="st-head"><strong>ستوري لبيد</strong><button type="button" class="st-x" aria-label="إغلاق">×</button></div></div>' +
+      '<button type="button" class="st-card"></button></div>';
+    var q = function (s) { return el.querySelector(s); }, img = q("img"), card = q(".st-card"), stage = q(".st-stage"), bars = el.querySelectorAll(".st-bars i");
+    var leave = function () { if (moved) history.back(); else location.replace("#news/done"); };
+    var go = function (n) {
+      if (n >= L.length) return leave();
+      i = Math.max(0, n);
+      var x = L[i], who = short(x.who) || "منفّذ غير مسمّى";
+      [].forEach.call(bars, function (b, k) { b.className = k < i ? "done" : ""; });
+      el.classList.remove("ready"); void el.offsetWidth; bars[i].className = "now";
+      // المؤقّت لا يبدأ إلا بعد ظهور الصورة
+      img.onload = img.onerror = function () { el.classList.add("ready"); };
+      img.src = x.images[0]; q(".st-bg").style.backgroundImage = 'url("' + x.images[0].replace(/"/g, "%22") + '")';
+      card.innerHTML = avatar(who, x.face) + "<span><b>" + esc(who) + "</b><small>" + esc(x.title) + "</small></span>";
+      card.setAttribute("aria-label", "تقرير " + x.title + "، " + who);
+      if (L[i + 1]) new Image().src = L[i + 1].images[0];
+    };
+    var key = function (e) { if (e.key === "Escape") leave(); else if (e.key === "ArrowLeft") go(i + 1); else if (e.key === "ArrowRight") go(i - 1); };
+    var hide = function () { el.classList.toggle("held", document.hidden); };
+    el.addEventListener("animationend", function (e) { if (e.target.parentNode === bars[i]) go(i + 1); });
+    q(".st-x").onclick = leave;
+    card.onclick = function () { location.replace("#news/r/" + encodeURIComponent(L[i].rid)); };
+    // لمسة: يسار الشاشة للتالي ويمينها للسابق. الضغط المطوّل يوقف، والسحب لأسفل يغلق
+    stage.addEventListener("pointerdown", function (e) { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; el.classList.add("held"); });
+    stage.addEventListener("pointercancel", function () { el.classList.remove("held"); });
+    stage.addEventListener("pointerup", function (e) {
+      el.classList.remove("held");
+      if (e.clientY - y0 > 70) return leave();
+      if (Date.now() - t0 > 300 || Math.abs(e.clientX - x0) > 30) return;
+      var r = stage.getBoundingClientRect();
+      go((e.clientX - r.left) / r.width > 0.66 ? i - 1 : i + 1);
+    });
+    stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("keydown", key); document.addEventListener("visibilitychange", hide);
+    closeStory = function () {
+      document.removeEventListener("keydown", key); document.removeEventListener("visibilitychange", hide);
+      el.remove(); document.documentElement.style.overflow = ""; closeStory = null; if (from && from.focus) from.focus({ preventScroll: true });
+    };
+    document.body.appendChild(el); document.documentElement.style.overflow = "hidden"; q(".st-x").focus(); go(0);
+  }
+  addEventListener("hashchange", function () { moved = true; if (location.hash !== "#news/story" && closeStory) closeStory(); });
   box.addEventListener("click", function (e) {
     var b = e.target.closest("button"), post = e.target.closest("[data-post]");
     if (!b) { if (post) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(post.dataset.post); } return; }
