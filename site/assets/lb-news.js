@@ -363,10 +363,10 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     if (!L.length) { leave(); return; }
     var el = document.createElement("div"), from = document.activeElement;
     el.className = "st-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "ستوري لبيد");
-    el.innerHTML = '<div class="st-box"><div class="st-stage"><img class="st-prev" alt="" draggable="false"><img class="st-img" alt="" draggable="false"><div class="st-shade"></div></div>' +
+    el.innerHTML = '<div class="st-box"><img class="st-bg" alt="" draggable="false"><div class="st-stage"><img class="st-prev" alt="" draggable="false"><img class="st-img" alt="" draggable="false"><div class="st-shade"></div></div>' +
       '<div class="st-top"><div class="st-bars">' + L.map(function () { return "<i><b></b></i>"; }).join("") + '</div><div class="st-head"><span class="st-end"><span class="st-count" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="f" cx="18" cy="18" r="15.5" pathLength="1"/></svg><b></b></span><strong>ستوري لبيد <small class="st-n"></small></strong></span><button type="button" class="st-x" aria-label="إغلاق">×</button></div>' +
       '<div class="st-thumbs">' + L.map(function (x, k) { return '<button type="button" data-n="' + k + '" aria-label="' + esc(x.title) + '"><i><img loading="lazy" decoding="async" alt="" src="' + esc(x.images[0]) + '"></i></button>'; }).join("") + "</div></div>" +
-      '<div class="st-cap"><div class="st-text"></div><div class="st-row"><div class="st-card"></div><button type="button" class="st-read"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>التفاصيل</button></div></div></div>';
+      '<button type="button" class="st-nav st-nx" aria-label="البرنامج التالي"></button><button type="button" class="st-nav st-pv" aria-label="البرنامج السابق"></button><div class="st-cap"><div class="st-text"></div><div class="st-row"><div class="st-card"></div><button type="button" class="st-read"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>التفاصيل</button></div></div></div>';
     var q = function (s) { return el.querySelector(s); }, img = q(".st-img"), prev = q(".st-prev"), text = q(".st-text"), strip = q(".st-thumbs"), thumbs = strip.children, num = q(".st-count b"), card = q(".st-card"), stage = q(".st-stage"), bars = el.querySelectorAll(".st-bars i");
     var go = function (n) {
       if (n >= L.length) return leave();
@@ -380,7 +380,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       el.classList.remove("st-ready"); void el.offsetWidth; bars[i].className = "st-now"; el.classList.toggle("st-alt", i % 2 === 1);
       // المؤقّت لا يبدأ إلا بعد ظهور الصورة
       img.onload = img.onerror = function () { el.classList.add("st-ready"); };
-      img.src = x.images[0];
+      img.src = x.images[0]; q(".st-bg").src = x.images[0];
       var about = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim();
       text.innerHTML = "<h2>" + String(x.title).split(/\s+/).map(function (w, k) { return '<span class="st-w"><span style="--i:' + k + '">' + esc(w) + "</span></span>"; }).join(" ") + "</h2>" + (about ? "<p>" + esc(about) + "</p>" : "");
       card.innerHTML = avatar(who, x.face, "", x.sid) + "<span><small>منفّذ البرنامج</small><b>" + esc(who) + '</b></span>';
@@ -396,6 +396,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     var hide = function () { el.classList.toggle("st-held", document.hidden); };
     el.addEventListener("animationend", function (e) { if (e.target.parentNode === bars[i]) go(i + 1); });
     q(".st-x").onclick = leave;
+    q(".st-nx").onclick = function () { go(i + 1); }; q(".st-pv").onclick = function () { go(i - 1); };
     strip.addEventListener("click", function (e) { var t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== i) go(+t.dataset.n); });
     // العدّ التنازلي يقرأ من حركة الشريط نفسها، فيقف حين تقف
     var tick = setInterval(function () {

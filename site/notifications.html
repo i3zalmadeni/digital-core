@@ -225,6 +225,34 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .st-thumbs .st-seen{background:rgba(255,255,255,.35)}.st-thumbs .st-seen img{opacity:.6}
 .st-thumbs .st-on{transform:scale(1.12);background:var(--new)}
 .st-thumbs button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+/* الستوري على كل مقاس: بالطول ملء الشاشة، وبالعرض الصورة كاملةً يساراً وبيانات البرنامج يميناً */
+.st-bg,.st-nav{display:none}
+@media (orientation:portrait) and (min-width:700px){
+  .st-box{max-width:none}.st-top{padding-inline:28px}.st-head{font-size:1.2rem}
+  .st-thumbs{gap:12px;margin-top:12px}.st-thumbs button{width:66px;height:86px;border-radius:19px}.st-thumbs i{border-radius:17px}
+  .st-cap{padding:0 48px calc(env(safe-area-inset-bottom) + 44px)}.st-text h2{font-size:3.6rem}.st-text p{font-size:1.25rem;max-width:40em;margin-top:12px}
+  .st-row{margin-top:24px}.st-card .nw-av{width:74px;height:74px}.st-card small{font-size:.95rem}.st-card b{font-size:1.35rem}
+  .st-read{font-size:.95rem;padding:10px 22px;gap:8px}.st-read .i{width:18px;height:18px}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .st-box{--panel:clamp(260px,36vw,540px);--top:clamp(118px,19vh,160px);max-width:none}
+  .st-bg{display:block;position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(38px) brightness(.34) saturate(1.2);pointer-events:none}
+  .st-bg:not([src]){visibility:hidden}
+  .st-stage{inset:var(--top) var(--panel) calc(env(safe-area-inset-bottom) + 20px) 24px;overflow:hidden;border-radius:22px}
+  .st-stage img{object-fit:contain}.st-shade{display:none}
+  .st-top{padding-inline:max(24px,env(safe-area-inset-left));background:linear-gradient(rgba(5,43,51,.92),rgba(5,43,51,.4) 70%,transparent)}
+  .st-thumbs button{width:44px;height:56px}
+  .st-cap{inset:var(--top) 0 0 auto;width:var(--panel);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(18px,2.6vw,42px) 20px}
+  .st-text h2{font-size:clamp(1.8rem,3.4vw,3.2rem)}.st-text p{font-size:clamp(.95rem,1.25vw,1.15rem);-webkit-line-clamp:6;margin-top:12px}
+  .st-row{flex-direction:column;align-items:flex-start;gap:18px;margin-top:26px}.st-read{font-size:.95rem;padding:10px 26px;gap:8px}.st-read .i{width:18px;height:18px}
+  .st-nav{display:grid;place-items:center;position:absolute;top:calc(var(--top) + (100% - var(--top)) / 2 - 24px);width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(3,28,34,.66);cursor:pointer;z-index:2}
+  .st-nav::before{content:"";width:11px;height:11px;border:solid #fff;border-width:0 0 2.5px 2.5px}
+  .st-nx{left:36px}.st-nx::before{transform:rotate(45deg);margin-left:4px}.st-pv{right:calc(var(--panel) + 12px)}.st-pv::before{transform:rotate(225deg);margin-right:4px}
+  .st-nav:hover{background:var(--new)}.st-nav:focus-visible{outline:3px solid #fff}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:520px){
+  .st-box{--top:72px}.st-thumbs{display:none}.st-text h2{font-size:1.6rem}.st-text p{-webkit-line-clamp:3;font-size:.85rem}.st-row{margin-top:12px;gap:10px}.st-card .nw-av{width:42px;height:42px}
+}
 .st-wait{flex-direction:column;align-items:center;justify-content:center}.st-wait .st-x{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:12px}
 .st-wait p{display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:700;padding:0 20px;text-align:center}.st-wait i{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--new);animation:stspin .9s linear infinite}@keyframes stspin{to{transform:rotate(360deg)}}
 .st-n{margin-inline-start:6px;font-weight:500;font-size:.8rem;opacity:.8}
@@ -366,7 +394,7 @@ html{scroll-padding-top:96px}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=40"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=41"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
