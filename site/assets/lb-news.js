@@ -169,6 +169,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
   function faces(L) {
     var seen = {}, list = [];
     L.forEach(function (x) { if (x.who && !seen[x.who]) list.push(x); if (x.who) seen[x.who] = (seen[x.who] || 0) + 1; });
+    list.sort(function (a, b) { return short(a.who).localeCompare(short(b.who), "ar"); });
     var one = function (v, face, label, sid) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '"' + (sid ? ' data-sid="' + esc(sid) + '"' : "") + ' data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i>" + label.map(function (t) { return t ? "<span>" + esc(t) + "</span>" : ""; }).join("") + "</button>"; };
     return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face) + '<em class="nw-num" aria-label="عدد التقارير ' + seen[x.who] + '">' + seen[x.who] + "</em>", parts(x.who), x.sid); }).join("") + "</div>";
   }
