@@ -156,8 +156,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .mark{cursor:pointer;-webkit-tap-highlight-color:transparent}.mark:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 #nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}
 .lnw #nwk button{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 8px;min-height:54px;border-radius:16px;box-shadow:var(--shadow);font-size:.86rem;line-height:1.45;min-width:0}
-.lnw #nwk button.s{grid-column:1/-1;background:var(--surface);border-color:var(--line);color:var(--ink);font-size:.95rem}
-#nwk .s i{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid transparent;background:radial-gradient(closest-side,var(--new) 45%,var(--surface) 50%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
+.lnw #nwk button.st-open{grid-column:1/-1;background:var(--surface);border-color:var(--line);color:var(--ink);font-size:.95rem}
+#nwk .st-open i{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid transparent;background:radial-gradient(closest-side,var(--new) 45%,var(--surface) 50%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
 .lnw #nwk button.d{background:linear-gradient(160deg,#0a4750,#052b33);border-color:#0a4750;color:#fff}.lnw #nwk .d .i{color:var(--new)}
 .lnw #nwk button.g{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
 #nwk .i{width:20px;height:20px}
@@ -254,7 +254,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
-    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="s" data-news="news/story"><i></i>ستوري لبيد</button><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
+    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="st-open" data-news="news/story"><i></i>ستوري لبيد</button><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -264,7 +264,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=14"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=15"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
