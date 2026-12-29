@@ -316,43 +316,23 @@ html{scroll-padding-top:96px}
 .nw-feed .nw-rc{transition:background-color .18s}.nw-feed .nw-rc.touch,.nw-feed .nw-rc:active{background:color-mix(in srgb,#f0b34a 9%,var(--surface));transform:none}
 @media (hover:hover){.nw-feed .nw-rc:hover{background:color-mix(in srgb,#f0b34a 6%,var(--surface))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* تذييل إشعارات لبيد: شريط أنظمة داكن، وتحته النواة ووزارة التعليم */
-.lbf{margin-top:24px;display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--line);text-align:center;color:var(--ink)}
-.lbf-row{order:1;display:flex;align-items:center;justify-content:center;gap:2px;width:100%;padding:6px 6px;box-sizing:border-box;background:linear-gradient(135deg,#0a4750,#052b33)}
-.lbf-top{order:2;display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
-.lbf-core{display:flex;align-items:center;gap:7px;color:var(--brand2);font-size:.92rem}.lbf-core img{width:26px;height:26px}
-.lbf-moe{display:flex;flex-direction:column;line-height:1.25;padding-inline-start:14px;border-inline-start:2px solid #f0a35e}.lbf-moe b{font-size:.82rem}.lbf-moe small{font-size:.58rem;color:var(--muted)}
-.lbf-sys{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;gap:0;min-width:0;flex:1;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0}.lbf-sys::-webkit-scrollbar{display:none}
-.lbf-sys a{flex:0 0 auto;background:none!important;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;padding:0 10px;text-decoration:none;color:#d7eef1;-webkit-tap-highlight-color:transparent;position:relative}.lbf-sys a+a::before{content:"";position:absolute;inset-inline-start:0;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.22)}
-.lbf-sys span{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;transition:background .15s,color .15s,border-color .15s}
-.lbf-sys svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lbf-sys small{font-size:.72rem;font-weight:700;white-space:nowrap}
-.lbf-sys a:active span,.lbf-sys a:focus-visible span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:active small,.lbf-sys a:focus-visible small{color:#f6c25e}
-@media (hover:hover){.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:hover small{color:#f6c25e}}
-.lbf-row .lbf-ar{flex:none;width:22px;height:34px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#f6c25e;font-size:1.6rem;line-height:1;cursor:pointer}.lbf-row .lbf-ar[hidden]{display:none}
-/* التذييل كله داكن: سطر الهوية أغمق قليلاً ويفصله خط بألوان الشريط العلوي */
-.lbf{background:#042028;border-top:0}
-.lbf-top{position:relative}.lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
-.lbf-core{color:#fff}.lbf-moe b{color:#fff}.lbf-moe small{color:#9fc4cb}
-/* خط فوق شريط الأنظمة يفصله عن محتوى الصفحة، مثل الخط الذي تحته */
-.lbf-row[hidden]{display:none}
-/* شريط الأنظمة ذهبي ليتميّز عن التذييل الداكن، والضغط يبيّض الأيقونة */
-.lbf .lbf-row{background:linear-gradient(135deg,#f8d183,#f0b34a 55%,#e9a23b)}
-.lbf .lbf-sys a{color:#2e2004}.lbf .lbf-sys a+a::before{background:rgba(46,32,4,.22)}
-.lbf .lbf-sys span{background:#052b33;border-color:#052b33;color:#f8d183}
-.lbf .lbf-sys a:active span,.lbf .lbf-sys a:focus-visible span,.lbf .lbf-sys a:hover span{background:#fff;border-color:#fff;color:#8a5a00}
-.lbf .lbf-sys a:active small,.lbf .lbf-sys a:focus-visible small,.lbf .lbf-sys a:hover small{color:#000}
-.lbf .lbf-row .lbf-ar{width:28px;height:28px;border-radius:50%;background:#fff;color:#052b33;font-size:1.3rem;display:grid;place-items:center;padding-bottom:3px;box-shadow:0 2px 6px rgba(46,32,4,.3)}
-.lbf .lbf-row .lbf-ar[hidden]{display:none}
-/* شريط الأنظمة بطاقة منفصلة فوق التذييل، بذهبي هادئ ونص بأخضر الترويسة */
-.lbf{background:none}
-.lbf .lbf-row{width:auto;margin:0 10px 14px;border-radius:20px;background:linear-gradient(135deg,rgba(15,138,148,.13),rgba(255,255,255,.5) 45%,rgba(240,179,74,.14));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(5,43,51,.12),0 0 0 1px rgba(10,71,80,.08),inset 0 1px 0 #fff}
-.lbf .lbf-sys a,.lbf .lbf-sys a:hover small,.lbf .lbf-sys a:active small,.lbf .lbf-sys a:focus-visible small{color:#0a4750}
-.lbf .lbf-sys a+a::before{background:rgba(10,71,80,.18)}
-.lbf .lbf-sys span{background:rgba(15,138,148,.1);border-color:rgba(15,138,148,.18);color:#0f7580}
-.lbf .lbf-row .lbf-ar{color:#0a4750;background:rgba(255,255,255,.7);border:1px solid rgba(10,71,80,.14);box-shadow:none}
-.lbf-top{background:linear-gradient(160deg,#0a4750,#052b33)}
-@media (min-width:760px){.lbf .lbf-row{width:min(1192px,100% - 24px);margin-inline:auto}}
+/* تذييل إشعارات لبيد: وزارة التعليم ثم النواة الرقمية ثم زر يفتح الأنظمة إلى أعلى */
+.lbf{position:relative;z-index:30;margin-top:24px}
+.lbf-top{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(160deg,#0a4750,#052b33)}
+.lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
+.lbf-moe{display:flex;flex-direction:column;line-height:1.25;text-align:center}.lbf-moe b{font-size:.82rem;color:#fff}.lbf-moe small{font-size:.58rem;color:#9fc4cb}
+.lbf-core{display:flex;align-items:center;gap:7px;color:#fff;font-size:.92rem;padding-inline-start:14px;border-inline-start:2px solid #f0a35e}.lbf-core img{width:26px;height:26px}
+.lbf .lbf-open{flex:none;width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);box-shadow:none;color:#f8d999;cursor:pointer}
+.lbf .lbf-open[hidden],.lbf-pop[hidden]{display:none}
+.lbf .lbf-open[aria-expanded=true]{background:var(--new);border-color:var(--new);color:#3b2a06}
+.lbf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbf-pop{position:absolute;bottom:calc(100% + 8px);left:10px;right:10px;max-width:460px;margin-inline:auto;max-height:65vh;overflow:auto;overscroll-behavior:contain;padding:10px;border-radius:20px;background:linear-gradient(135deg,rgba(238,248,249,.9),rgba(255,255,255,.92) 45%,rgba(253,244,226,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 40px rgba(5,43,51,.24),0 0 0 1px rgba(10,71,80,.08);animation:lbfUp .25s cubic-bezier(.22,.8,.24,1)}
+@keyframes lbfUp{from{opacity:0;transform:translateY(12px)}}
+.lbf-sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.lbf-sys a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;text-decoration:none;color:#0a4750;text-align:center;-webkit-tap-highlight-color:transparent}
+.lbf-sys span{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(15,138,148,.1);border:1px solid rgba(15,138,148,.18);color:#0f7580}
+.lbf-sys small{font-size:.68rem;font-weight:700;line-height:1.4}
+.lbf-sys a:active span,.lbf-sys a:focus-visible span,.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}
 @media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
@@ -394,19 +374,19 @@ html{scroll-padding-top:96px}
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", smart_exams: "الاختبارات الذكية", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", meetings: "الاجتماعات الذكية", mirat: "مرآة" };
-  $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-top"><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="34" height="34"><b>النواة الرقمية</b></span><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span></div>' +
-    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">‹</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" target="_blank" rel="noopener" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">›</button></div>' +
-    '</footer>';
-  /* صف الأنظمة: سهمان للتنقل، ولمس الأيقونة يلوّنها بالذهبي (سفاري يحتاج مستمع اللمس) */
+  $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-pop" id="lbfPop" role="dialog" aria-label="أنظمة النواة الرقمية" hidden><nav class="lbf-sys">' +
+    UB_SYS.map(function (s) { return '<a href="/' + s[0] + '" target="_blank" rel="noopener"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + "</nav></div>" +
+    '<div class="lbf-top"><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="26" height="26"><b>النواة الرقمية</b></span>' +
+    '<button type="button" class="lbf-open" id="lbfBtn" aria-label="أنظمة النواة الرقمية" title="أنظمة النواة الرقمية" aria-haspopup="true" aria-expanded="false" aria-controls="lbfPop" hidden>' + ubIco("layers") + "</button></div></footer>";
+  /* زر الأنظمة يفتح قائمتها إلى أعلى، ولا يظهر إلا بعد تسجيل الدخول. اللمس خارجها أو زر الهروب يغلقها */
   (function () {
-    var row = document.querySelector(".lbf-sys");
-    row.addEventListener("touchstart", function () {}, { passive: true });
-    /* السهمان يظهران فقط إن لم تتسع الشاشة لكل الأنظمة */
-    var fit = function () { var ar = document.querySelectorAll(".lbf-ar"); ar[0].hidden = ar[1].hidden = true; var over = row.scrollWidth > row.clientWidth + 2; ar[0].hidden = ar[1].hidden = !over; row.style.justifyContent = over ? "" : "center"; };
-    addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(row); fit();
-    /* شريط الأنظمة لا يظهر إلا بعد تسجيل الدخول */
-    var strip = document.querySelector(".lbf-row"); strip.hidden = true;
-    [].forEach.call(document.querySelectorAll(".lbf-ar"), function (b) { b.onclick = function () { row.scrollBy({ left: b.dataset.d * row.clientWidth, behavior: "smooth" }); }; });
+    var pop = $("lbfPop"), btn = $("lbfBtn");
+    var show = function (on) { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    btn.onclick = function () { show(pop.hidden); };
+    pop.addEventListener("touchstart", function () {}, { passive: true });
+    pop.addEventListener("click", function (e) { if (e.target.closest("a")) show(false); });
+    document.addEventListener("click", function (e) { if (!pop.hidden && !e.target.closest("#lbfPop,#lbfBtn")) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { show(false); btn.focus(); } });
   })();
   var P = {
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>', pen: '<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19zM14 7l3 3M13 20h7"/>',
@@ -854,7 +834,7 @@ html{scroll-padding-top:96px}
   };
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
-    $("login").hidden = !!s; $("app").hidden = !s; document.querySelector(".lbf-row").hidden = !s; $("out").hidden = $("rep").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
+    $("login").hidden = !!s; $("app").hidden = !s; $("lbfBtn").hidden = !s; $("out").hidden = $("rep").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
     if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); route(); }
   }
   $("login").onsubmit = async function (e) {
