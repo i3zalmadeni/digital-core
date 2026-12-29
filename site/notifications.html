@@ -276,6 +276,14 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 @media (min-width:700px){.bar.tall .av{margin-bottom:-94px}.bar.tall~main .tiles{margin-top:72px}}
 .nw-prof>header{overflow:visible}.nw-prof>header .nw-av{order:3;margin-top:10px;margin-bottom:-78px;box-shadow:0 0 0 4px var(--surface),0 0 0 7px #f6c25e;background-color:#dcebee}
 .nw-prof>header~.nw-ps:first-of-type{margin-top:66px}
+/* صف العنوان والأزرار ثابت أعلى الشاشة في كل الصفحات */
+html{scroll-padding-top:96px}
+.bar,.bar.tall{z-index:20;padding-top:calc(env(safe-area-inset-top) + 68px)}
+.bar .top1{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) max(14px,calc((100% - 592px)/2)) 10px;transition:background-color .2s,box-shadow .2s,border-radius .2s}
+.bar.stuck .top1{background:linear-gradient(160deg,#0a4750,#052b33);border-radius:0 0 22px 22px;box-shadow:0 8px 20px rgba(3,32,39,.28)}
+.bar.stuck .top1::before{content:"";position:absolute;inset:env(safe-area-inset-top) 0 auto;height:4px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
+@media (min-width:700px){.bar .top1{padding-inline:max(24px,calc((100% - 832px)/2))}}
+@media (min-width:1000px){.bar .top1{padding-inline:max(24px,calc((100% - 1192px)/2))}}
 .st-x:focus-visible,.st-read:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.st-count{display:none}.st-bars .st-now b{width:100%}.st-img,.st-text p,.st-row{opacity:1}.st-w>span{transform:none}}
 /* الخط الزمني للتقارير */
@@ -721,6 +729,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   var me_in = false;
   $("rep").onclick = function () { location.hash = "news/done"; };
   $("nws").onclick = function () { location.hash = "news/story"; };
+  var stick = function () { $("bar").classList.toggle("stuck", scrollY > 8); };
+  addEventListener("scroll", stick, { passive: true }); stick();
   $("av").onclick = function () { if (me) location.hash = "news/p/" + encodeURIComponent(me); };
   $("av").onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.click(); } };
   // الجرس يعيدك إلى الصفحة الرئيسية للإشعارات من أي مكان
