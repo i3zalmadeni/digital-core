@@ -157,6 +157,9 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 #nwk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 0 6px}
 .lnw #nwk button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:9px 4px;min-height:62px;min-width:0;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:none;font-size:.76rem;font-weight:700;line-height:1.45}
 #nwk .st-open i{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid transparent;background:radial-gradient(closest-side,var(--new) 40%,var(--surface) 46%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
+/* علامة الستوري في الترويسة: حلقة متدرجة تدور ببطء */
+.bar #nws i{position:relative;display:block;width:26px;height:26px}.bar #nws i::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#22c9c3,#f6c25e,#f0892e,#22c9c3);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:spin 6s linear infinite}
+.bar #nws i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--new)}
 #nwk .i{width:20px;height:20px}
 /* الخانتان في أسفل الصفحة فوق التذييل */
 @media (max-width:999px){main.lnw{display:flex;flex-direction:column}main.lnw>*{width:100%}#app:not([hidden]),#home:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}#nwk{margin-top:auto}}
@@ -264,7 +267,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <body class="pubsite">
 <div class="bar" id="bar"><div class="in">
   <div class="top1"><span class="mark" id="mark" role="button" tabindex="0" aria-label="الصفحة الرئيسية للإشعارات"></span><div class="ttl"><h1>إشعارات لبيد</h1><small>متوسطة لبيد بن ربيعة</small></div>
-    <button type="button" id="nws" aria-label="يحدث في لبيد" title="يحدث في لبيد" hidden></button><button type="button" id="ref" aria-label="تحديث" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
+    <button type="button" id="nws" aria-label="ستوري لبيد" title="ستوري لبيد" hidden></button><button type="button" id="ref" aria-label="تحديث" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
   <div class="who" id="who" hidden><span class="av" id="av"></span><div><b id="nm"></b><small id="job"></small></div><p class="cnt" id="cnt" style="margin:0"><strong></strong><span></span></p></div>
 </div></div>
 <main class="lnw">
@@ -303,7 +306,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     back: '<path d="M5 12h14M13 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
-  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("hide").innerHTML = icon("x");
+  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = "<i></i>"; $("hide").innerHTML = icon("x");
   [].forEach.call($("nwk").children, function (b) { var n = b.dataset.news; if (n !== "news/story") b.insertAdjacentHTML("afterbegin", icon(n === "news" ? "cal" : "task")); });
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -644,12 +647,12 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     if (location.hash === "#news/story") { if (me_in) news.story(); return; }
     var on = /^#news(\/|$)/.test(location.hash) && !!me_in;
     if (on === !$("news").hidden) { if (on) news.show(); return; }
-    $("news").hidden = !on; $("app").hidden = on; $("msg").textContent = ""; $("nws").setAttribute("aria-pressed", on);
+    $("news").hidden = !on; $("app").hidden = on; $("msg").textContent = "";
     if (on) { chrome(true); scrollTo(0, 0); news.open(); } else { layout(); draw(); scrollTo(0, 0); }
   }
   var me_in = false;
   $("nwk").onclick = function (e) { var b = e.target.closest("[data-news]"); if (b) location.hash = b.dataset.news; };
-  $("nws").onclick = function () { location.hash = /^#news/.test(location.hash) ? "" : "news"; };
+  $("nws").onclick = function () { location.hash = "news/story"; };
   // الجرس يعيدك إلى الصفحة الرئيسية للإشعارات من أي مكان
   $("mark").onclick = function () {
     if ($("app").hidden && $("news").hidden) return;
