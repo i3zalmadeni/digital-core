@@ -74,7 +74,7 @@ body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>m
 .lnw .tiles button.on b{background:var(--lbn);color:#fff}
 .lnw .tiles.ok button.on{background:var(--okc);border-color:var(--okc);color:#fff}
 /* على الجوال: بطاقات الفرز أصغر وبهامش أوسع من الجانبين */
-@media (max-width:699px){.tiles{margin-inline:18px;gap:8px}.lnw .tiles button{padding:7px 2px 6px;gap:2px;border-radius:14px;font-size:.72rem;min-height:0}.tiles button .i{width:18px;height:18px}.tiles button b{min-width:17px;height:17px;line-height:17px;font-size:.66rem;top:-6px;inset-inline-start:-12px}}
+@media (max-width:699px){.seg{margin-inline:18px}.tiles{margin-inline:18px;gap:8px}.lnw .tiles button{padding:7px 2px 6px;gap:2px;border-radius:14px;font-size:.72rem;min-height:0}.tiles button .i{width:18px;height:18px}.tiles button b{min-width:17px;height:17px;line-height:17px;font-size:.66rem;top:-6px;inset-inline-start:-12px}}
 
 /* الجديد / المعتمد */
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px;margin:14px 0 4px}
@@ -301,8 +301,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 /* الصورة آخر ما في المنحنى: الاسم فوقها، وهي على حافته */
 .bar.tall{overflow:visible;z-index:3}.bar.tall::after{border-radius:inherit}
 .bar.tall .who{margin-top:14px}.bar.tall .av{order:3;margin-top:10px;margin-bottom:-76px;box-shadow:0 0 0 4px var(--surface),0 0 0 7px #f6c25e,0 12px 24px rgba(0,0,0,.22);background-color:#0a4750}
-.bar.tall~main .tiles{margin-top:64px}
-@media (min-width:700px){.bar.tall .av{margin-bottom:-84px}.bar.tall~main .tiles{margin-top:72px}}
+.bar.tall~main .seg{margin-top:64px}.lnw #home .tiles{margin-top:10px}
+@media (min-width:700px){.bar.tall .av{margin-bottom:-84px}.bar.tall~main .seg{margin-top:72px}}
 /* صف العنوان والأزرار ثابت أعلى الشاشة في كل الصفحات */
 html{scroll-padding-top:96px}
 .bar,.bar.tall{z-index:20;padding-top:calc(env(safe-area-inset-top) + 68px)}
@@ -380,10 +380,10 @@ html{scroll-padding-top:96px}
 <div id="login" hidden><form id="f" class="login card"><img class="lgi" src="assets/lb-192.png" alt=""><h2 style="text-align:center">إشعارات لبيد</h2><p class="sub">تسجيل دخول المنسوبين · النواة الرقمية</p><label for="u">معرّف الدخول</label><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" dir="ltr" required><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><button class="pri" style="width:100%;margin-top:14px">دخول</button></form></div>
 <div id="app" hidden>
   <div id="home">
+    <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div class="tiles" id="tabs"></div>
     <div class="note" id="act" hidden><span id="actT"></span><button class="pri" id="on" type="button" hidden>تفعيل</button><button type="button" id="hide" aria-label="إخفاء التنبيه" hidden></button></div>
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
-    <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
   </div>
   <div id="detail" hidden></div>
