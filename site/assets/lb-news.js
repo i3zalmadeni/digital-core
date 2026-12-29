@@ -117,6 +117,14 @@ window.lbNews = function (sb, box, esc, whoami) {
   var line = function (ic, text) { return text ? '<p class="nw-l">' + ic + "<span>" + esc(text) + "</span></p>" : ""; };
   // المكان قد يكون رابط اجتماع عن بعد
   var url = function (s) { var m = String(s || "").match(/https:\/\/\S+/); return m ? m[0] : ""; };
+  // زر الانتقال إلى صفحة الموعد في بوابته
+  function go(e) {
+    var u = e.invite ? "/smart-meetings/meeting.html?id=" + encodeURIComponent(e.invite) : String(e.link || "");
+    // صفحة التقويم المدرسي للفريق، فلا تظهر لغير المعنيّ بالموعد
+    if (!/^\/(?!\/)/.test(u) || (/^\/self-evaluation\//.test(u) && !e.why)) return "";
+    var to = e.kind === "program" ? "صفحة البرنامج" : /^\/self-evaluation\//.test(u) ? "التقويم المدرسي" : e.invite ? "صفحة الاجتماع" : /#\/community\//.test(u) ? (e.kind === "task" ? "صفحة المهمة في المجموعة" : "صفحة المجموعة") : "البوابة";
+    return '<a class="nw-to" href="' + esc(u) + '" target="_blank" rel="noopener">انتقل إلى ' + to + "</a>";
+  }
   function eventCard(e) {
     var t = today(), link = url(e.place), when = e.day === t ? "اليوم" : e.day === plus(t, 1) ? "غداً" : date(e.day, { weekday: "long" });
     var join = "";
@@ -125,7 +133,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     return '<article class="nw-ev ' + e.kind + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
       '<div class="nw-body"><em>' + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
       line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
-      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + "</div></article>";
+      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
   }
   var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(x.who) + "</b></span></div>" : ""; };
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
