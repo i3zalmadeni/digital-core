@@ -13,11 +13,9 @@
 :root{--lbn:#17414f;--lbn2:#0f2f3b;--new:#f0b34a;--newink:#8a5a07;--newbg:#fff6e3;--okc:#1f9d63;--okink:#146c44;--okbg:#e5f5ed}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--newink:#f6c873;--newbg:#3a2c10;--okink:#7ddcab;--okbg:#123526}}
 body.pubsite{background:var(--surface);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-/* خلفية بيضاء، ودوائر رفيعة خافتة تتحرك حركة هادئة */
-body.pubsite::before,body.pubsite::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:150vmax;height:150vmax;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 52px,color-mix(in srgb,var(--brand) 7%,transparent) 52px 53.5px,transparent 53.5px 66px);-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
-body.pubsite::before{top:-60vmax;right:-70vmax;animation:drift 11s ease-in-out infinite alternate}
-body.pubsite::after{bottom:-80vmax;left:-70vmax;animation:drift 15s ease-in-out infinite alternate-reverse}
-@keyframes drift{from{transform:translate(-6vmax,-4vmax) scale(.9)}to{transform:translate(8vmax,7vmax) scale(1.12)}}
+/* خلفية بيضاء، ودوائرها امتداد لدوائر الترويسة: المركز نفسه والتباعد والحركة */
+body.pubsite{position:relative}
+body.pubsite::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:calc(var(--barh,160px) - 30px);height:min(1100px,calc(100% - var(--barh,160px) + 30px));background:repeating-radial-gradient(circle at 0 30px,transparent 0 var(--w),color-mix(in srgb,var(--brand) 13%,transparent) var(--w) calc(var(--w) + 1px),transparent calc(var(--w) + 1px) 34px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);animation:waves 5s linear infinite}
 body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>main{flex:1 0 auto;width:100%}
 .i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lnw{max-width:620px;margin:0 auto;padding:0 14px 8px}
@@ -729,6 +727,8 @@ html{scroll-padding-top:96px}
   var me_in = false;
   $("rep").onclick = function () { location.hash = "news/done"; };
   $("nws").onclick = function () { location.hash = "news/story"; };
+  var bar = $("bar"), measure = function () { document.body.style.setProperty("--barh", bar.offsetHeight + "px"); };
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(bar); measure();
   var stick = function () { $("bar").classList.toggle("stuck", scrollY > 8); };
   addEventListener("scroll", stick, { passive: true }); stick();
   $("av").onclick = function () { if (me) location.hash = "news/p/" + encodeURIComponent(me); };
