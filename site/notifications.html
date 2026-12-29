@@ -148,10 +148,16 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 }
 /* يحدث في لبيد */
 @media (max-width:430px){.top1{gap:8px}.bar .mark{width:40px;height:40px}.bar .top1 button{width:38px;height:38px;border-radius:12px}.bar .ttl h1{font-size:1.18rem;white-space:nowrap}.ttl small{font-size:.74rem;white-space:nowrap}}
-#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}#nwk:empty{display:none}
-.lnw #nwk button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:start;padding:12px;border-radius:18px;box-shadow:var(--shadow);min-width:0}
-#nwk button>span:last-child{display:block;width:100%;min-width:0}#nwk small{display:block;color:var(--brand2);font-size:.8rem;font-weight:800}#nwk button>span:last-child b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;font-size:.9rem}#nwk i{display:block;font-style:normal;font-weight:500;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nw-mini{width:100%;height:76px;border-radius:14px;object-fit:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0a4750,#052b33);color:#cfe8ec;font-size:.8rem;font-weight:500;line-height:1.3}.nw-mini b{font-size:1.8rem;color:var(--new);line-height:1.1}
+#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}#nwk:empty{display:none}
+.lnw #nwk button{display:flex;gap:9px;align-items:center;text-align:start;padding:8px;min-height:62px;border-radius:16px;box-shadow:var(--shadow);min-width:0}
+#nwk button>span:last-child{flex:1;min-width:0;display:block}#nwk button>span:last-child b{display:block;color:var(--brand2);font-size:.76rem;line-height:1.45}
+#nwk small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:.72rem;font-weight:500;line-height:1.45}
+.nw-mini{flex:none;width:42px;height:46px;border-radius:12px;object-fit:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0a4750,#052b33);color:#cfe8ec;font-size:.6rem;font-weight:500;line-height:1.2}.nw-mini b{font-size:1.15rem;color:var(--new);line-height:1.15}.nw-mini .i{width:20px;height:20px}
+/* الخانتان في أسفل الصفحة فوق التذييل */
+@media (max-width:999px){main.lnw{display:flex;flex-direction:column}main.lnw>*{width:100%}#app:not([hidden]),#home:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}#nwk{margin-top:auto}}
+.nw-s{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:1.02rem}.nw-s b{min-width:24px;height:24px;border-radius:12px;background:var(--newbg);color:var(--newink);font-size:.78rem;display:grid;place-items:center;padding:0 6px}
+.nw-none{margin:0 2px;color:var(--muted);font-size:.9rem}
+.nw-why{margin:8px 0;padding:7px 10px;border-radius:12px;background:var(--okbg);color:var(--okink);font-weight:800;font-size:.82rem;line-height:1.55}
 .nw-x{margin:10px 0 0;line-height:1.7;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nw-page .nw-go{display:flex;justify-content:center;text-align:center;min-height:48px;margin-top:20px}
 .nw-h{margin:0 2px 10px;font-size:1.35rem}
@@ -196,11 +202,11 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="app" hidden>
   <div id="home">
     <div class="tiles" id="tabs"></div>
-    <div id="nwk" aria-label="يحدث في لبيد"></div>
     <div class="note" id="act" hidden><span id="actT"></span><button class="pri" id="on" type="button" hidden>تفعيل</button><button type="button" id="hide" aria-label="إخفاء التنبيه" hidden></button></div>
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
+    <div id="nwk" aria-label="يحدث في لبيد"></div>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -210,7 +216,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=4"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=5"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -560,7 +566,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     };
     h.scrollIntoView({ block: "center" });
   }
-  var news = lbNews(sb, $("news"), esc);
+  var news = lbNews(sb, $("news"), esc, function () { return { id: me, name: $("nm").textContent }; });
   // صفحة «يحدث في لبيد» على العنوان #news ليعمل زر الرجوع في الجوال
   function route() {
     var on = /^#news(\/|$)/.test(location.hash) && !!me_in;

@@ -1,5 +1,5 @@
 /* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: المواعيد القادمة وتقارير التنفيذ. قراءة فقط ولا تكتب شيئاً. */
-window.lbNews = function (sb, box, esc) {
+window.lbNews = function (sb, box, esc, whoami) {
   var data = {}, keep = 0, prog = "", shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
   var TABS = [["next", "المواعيد القادمة"], ["done", "التقارير"]];
   var KIND = { meeting: "اجتماع", program: "برنامج", task: "مهمة", deadline: "موعد", calendar: "تقويم" };
@@ -41,8 +41,9 @@ window.lbNews = function (sb, box, esc) {
   var BASE = ['رخصتي المهنية', 'الخطة المدرسية الإلكترونية', 'الخطة المدرسية الإلكترونية', 'نادي موهبة', 'المدرسة المؤثرة', 'خطة التحسين المدرسي', 'التعليم المتميز', 'استراتيجيات التدريس', 'التعلم الإلكتروني', 'المتعلم المفكر', 'ساعة برمجة', 'أدوات التقويم الذكية', 'مشروع نافس للقراءة', 'مشروع نافس للرياضيات', 'مشروع نافس للعلوم', 'مدرستي جاذبة', 'مدرستي جاذبة', 'فصلي تقني', 'تحسين التحصيل العلمي والدراسي', 'تنفيذ الدرس', 'الشراكة مع الأسرة والمجتمع', 'البرامج والأنشطة المدرسية الصفية وغير الصفية', 'وطن هو المجد', 'إلا وطني', 'الرقم المعلم', 'برنامج تبادل الزيارات', 'المهام الإشرافية', 'برنامج تبادل الزيارات', 'مدرستي آمنة', 'الإخلاء المدرسي', 'أنا مهيأ', 'الرحال الإنجليزي', 'الأب المعلم', 'الطالب الطبيب', 'راقٍ بأخلاقي', 'جائزة غياب صفر', 'جائزة الطالب المثالي – النسخة الأولى', 'جائزة غياب صفر'];
   var PLANS = { 1: "خطة تحسين نواتج التقويم الذاتي", 2: "خطة التحسين في مجالات الممارسات الإشرافية", 3: "الخطة التشغيلية 1448هـ" };
 
-  // كل تقارير التنفيذ المعتمدة في الخطط الذكية، مع اسم برنامج كل تقرير وخطته
-  async function reports() {
+  // سجل الخطط الذكية: التقارير، وأسماء البرامج، وخطة كل برنامج
+  async function records() {
+    if (data.rec) return data.rec;
     var all = [], from = 0, q;
     do {
       q = await sb.from("sp_records").select("id,data,created_at").eq("col", "executions").order("created_at").order("id").range(from, from + 999);
@@ -57,13 +58,41 @@ window.lbNews = function (sb, box, esc) {
       if (d.type === "add" && d.data) { names["c-" + r.id] = d.data.name; plan["c-" + r.id] = d.data.plan_id; }
       else if (d.type === "edit" && d.fields) { if (d.fields.name) names[d.progId] = d.fields.name; if (d.fields.plan_id) plan[d.progId] = d.fields.plan_id; }
     });
-    var P = await people();
-    return all.filter(function (r) { return !(r.data || {}).type; }).map(function (r) {
+    return (data.rec = { all: all, names: names, planOf: function (pid) { return planName[plan[pid]] || ""; } });
+  }
+  // كل تقارير التنفيذ المعتمدة في الخطط الذكية، مع اسم برنامج كل تقرير وخطته
+  async function reports() {
+    var R = await records(), P = await people();
+    return R.all.filter(function (r) { return !(r.data || {}).type; }).map(function (r) {
       var d = r.data, who = String(d.executor || "").trim();
-      return Object.assign({}, d, { rid: String(r.id), title: names[d.programId] || "توثيق تنفيذ", plan: planName[plan[d.programId]] || "", at: d.date || r.created_at, who: who, face: P[d.executor_staff_id] || P[who] || "",
+      return Object.assign({}, d, { rid: String(r.id), title: R.names[d.programId] || "توثيق تنفيذ", plan: R.planOf(d.programId), at: d.date || r.created_at, who: who, face: P[d.executor_staff_id] || P[who] || "",
         images: (d.images || []).filter(function (i) { return i && (/^https:\/\//.test(i.url || "") || /\.(png|jpe?g|webp|gif)$/i.test(i.id || "")); })
           .map(function (i) { return /^https:\/\//.test(i.url || "") ? i.url : pub("sp-evidence", i.id); }) });
     }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  }
+  // ما يخصّني: مجموعاتي وفرقي، ودعوات فريق التقويم الذاتي
+  async function mine() {
+    var u = whoami() || {}, g = {}, se = {};
+    if (!u.id) return { name: "", groups: g, se: se };
+    var C = (await soft(function () { return rows(sb.from("pc_communities").select("id,name,kind,leader_id")); })) || [];
+    var M = (await soft(function () { return rows(sb.from("pc_community_members").select("community_id").eq("staff_id", u.id).eq("status", "active")); })) || [];
+    C.forEach(function (c) {
+      var lead = c.leader_id === u.id, member = M.some(function (m) { return m.community_id === c.id; });
+      if (lead || member) g[c.id] = (lead ? "أنت قائد " : "أنت مدعو ضمن ") + (c.kind === "team" ? "فريق" : "مجموعة التعلم المهنية") + " «" + c.name + "»";
+    });
+    var V = (await soft(function () { return rows(sb.from("se_meeting_invitees").select("se_meetings(title,meeting_date)").eq("staff_id", u.id)); })) || [];
+    V.forEach(function (v) { if (v.se_meetings) se[v.se_meetings.meeting_date + "|" + v.se_meetings.title] = 1; });
+    return { name: String(u.name || "").trim(), groups: g, se: se };
+  }
+  // سبب ظهور الموعد ضمن «مواعيدك»، وإلا فهو موعد عام
+  function why(e, m, plan) {
+    var me = m.name && String(e.owner || "").indexOf(m.name) > -1;
+    var c = String(e.link || "").match(/#\/community\/([^/?#]+)/);
+    if (e.invite) return "أنت مدعو ضمن " + (e.team ? "«" + e.team + "»" : "اجتماع عام");
+    if (c && m.groups[c[1]]) return m.groups[c[1]];
+    if (e.sys === "saas" && e.kind === "meeting" && m.se[e.day + "|" + e.title]) return "أنت مدعو ضمن فريق التقويم الذاتي";
+    if (me) return e.kind === "program" ? "أنت منفّذ البرنامج" + (plan ? " ضمن " + plan : "") : e.kind === "task" ? "مهمة مسندة إليك" : "أنت قائد هذا الموعد";
+    return "";
   }
   async function events() {
     var t = today();
@@ -75,9 +104,14 @@ window.lbNews = function (sb, box, esc) {
       if (x.status !== "planned" || new Date(x.starts_at) < new Date() || !x.rsvp) return;
       L.push({ kind: "meeting", day: new Date(x.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }), title: x.title, team: x.body_name, starts_at: x.starts_at, place: x.location, invite: x.id, rsvp: x.rsvp });
     });
-    var P = await people();
-    L.forEach(function (e) { e.face = P[String(e.owner || "").trim()] || ""; });
-    return L.sort(function (a, b) { return (a.day + (a.starts_at || "")).localeCompare(b.day + (b.starts_at || "")); }).slice(0, 25);
+    var P = await people(), m = await mine(), R = await soft(records);
+    L.forEach(function (e) {
+      var pid = e.kind === "program" && String(e.link || "").split("#p-")[1];
+      e.plan = pid && R ? R.planOf(pid) : "";
+      e.face = P[String(e.owner || "").trim()] || "";
+      e.why = why(e, m, e.plan);
+    });
+    return L.sort(function (a, b) { return (a.day + (a.starts_at || "")).localeCompare(b.day + (b.starts_at || "")); }).slice(0, 40);
   }
 
   var line = function (ic, text) { return text ? '<p class="nw-l">' + ic + "<span>" + esc(text) + "</span></p>" : ""; };
@@ -90,7 +124,7 @@ window.lbNews = function (sb, box, esc) {
     if (link) join += '<div class="nw-join"><span>اجتماع عن بعد</span><a class="nw-b pri" href="' + esc(link) + '" target="_blank" rel="noopener">انضم الآن</a></div>';
     return '<article class="nw-ev ' + e.kind + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
       '<div class="nw-body"><em>' + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
-      line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + line(I.plan, e.team) +
+      line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
       (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + "</div></article>";
   }
   var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(x.who) + "</b></span></div>" : ""; };
@@ -110,7 +144,11 @@ window.lbNews = function (sb, box, esc) {
       '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></article>';
   }
   var DRAW = {
-    next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
+    next: function (L) {
+      var part = function (title, list, none) { return '<h3 class="nw-s">' + title + " <b>" + list.length + "</b></h3>" + (list.length ? '<div class="nw-grid">' + list.map(eventCard).join("") + "</div>" : '<p class="nw-none">' + none + "</p>"); };
+      return part("مواعيدك الخاصة", L.filter(function (e) { return e.why; }), "لا مواعيد تخصّك خلال أسبوعين.") +
+        part("مواعيد مدرسة لبيد العامة", L.filter(function (e) { return !e.why; }), "لا مواعيد عامة خلال أسبوعين.");
+    },
     done: function (L) {
       var names = Array.from(new Set(L.map(function (x) { return x.title; }))).sort(function (a, b) { return a.localeCompare(b, "ar"); });
       var F = prog ? L.filter(function (x) { return x.title === prog; }) : L;
@@ -152,16 +190,16 @@ window.lbNews = function (sb, box, esc) {
     else if ("more" in b.dataset) { shown += 10; keep = scrollY; paint(); }
   });
   box.addEventListener("change", function (e) { if (e.target.id === "nwP") { prog = e.target.value; shown = 10; keep = 0; paint(); } });
-  // بطاقتا الصفحة الرئيسية: أقرب موعد وأحدث تقرير
+  // خانتا أسفل الصفحة: مواعيدك القادمة، وآخر الأعمال
   async function peek() {
     var el = document.getElementById("nwk"); if (!el) return;
     var got = await Promise.all(["next", "done"].map(function (k) { return soft(async function () { return (data[k] = data[k] || (await LOAD[k]())); }); }));
-    var e = got[0] && got[0][0], x = got[1] && got[1][0];
-    var card = function (to, title, pre, main, sub) { return '<button type="button" data-news="' + to + '">' + pre + "<span><small>" + title + "</small><b>" + esc(main) + "</b>" + (sub ? "<i>" + esc(sub) + "</i>" : "") + "</span></button>"; };
-    el.innerHTML = card("news", "المواعيد القادمة", e ? '<span class="nw-mini"><b>' + esc(date(e.day, { day: "numeric" })) + "</b>" + esc(date(e.day, { month: "short" })) + "</span>" : '<span class="nw-mini">' + I.cal + "</span>",
-        e ? e.title : got[0] ? "لا مواعيد قريبة" : "اعرض المواعيد", e ? [date(e.day, { weekday: "long" }), clock(e.starts_at)].filter(Boolean).join(" · ") : "") +
-      card("news/done", "التقارير", x && x.images[0] ? '<img class="nw-mini" alt="" src="' + esc(x.images[0]) + '">' : '<span class="nw-mini">' + I.plan + "</span>",
-        x ? x.title : got[1] ? "لا تقارير بعد" : "اعرض التقارير", x ? x.who : "");
+    var L = got[0] || [], own = L.find(function (e) { return e.why; }), e = own || L[0], x = got[1] && got[1][0];
+    var card = function (to, pre, title, sub) { return '<button type="button" data-news="' + to + '">' + pre + "<span><b>" + title + "</b><small>" + esc(sub) + "</small></span></button>"; };
+    el.innerHTML = card("news", '<span class="nw-mini">' + (e ? "<b>" + esc(date(e.day, { day: "numeric" })) + "</b>" + esc(date(e.day, { month: "short" })) : I.cal) + "</span>",
+        own || !e ? "مواعيدك القادمة" : "المواعيد القادمة", e ? e.title : got[0] ? "لا مواعيد قريبة" : "اعرض المواعيد") +
+      card("news/done", x && x.images[0] ? '<img class="nw-mini" alt="" src="' + esc(x.images[0]) + '">' : '<span class="nw-mini">' + I.plan + "</span>",
+        "اطّلع على آخر الأعمال", x ? x.title : got[1] ? "لا تقارير بعد" : "اعرض التقارير");
   }
   return {
     peek: function (fresh) { if (fresh) data = {}; return peek(); },
