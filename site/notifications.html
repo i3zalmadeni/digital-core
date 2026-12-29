@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#0f2f3b">
 <link rel="manifest" href="notifications.webmanifest"><link rel="apple-touch-icon" href="assets/lb-touch.png"><link rel="icon" href="assets/lb-192.png">
 <meta name="apple-mobile-web-app-title" content="إشعارات لبيد">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/core.css">
 <style>
@@ -362,14 +361,6 @@ html{scroll-padding-top:96px}
 .lbf-sys small{font-size:.68rem;font-weight:700;line-height:1.4}
 .lbf-sys a:active span,.lbf-sys a:focus-visible span,.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}
 @media print{.lbf{display:none}}
-/* كبسولة تحاكي تمدد الجزيرة العائمة: تبدأ بمقاسها وموضعها ثم تتسع. تظهر في التطبيق المثبّت على آيفون ذي جزيرة فقط */
-.isl{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:126px;height:37px;padding:0;border:0;border-radius:24px;background:#000;color:#fff;overflow:hidden;opacity:0;pointer-events:none;font:inherit;cursor:pointer;transition:width .45s cubic-bezier(.3,1.35,.5,1),height .45s cubic-bezier(.3,1.35,.5,1),border-radius .45s,opacity .15s .4s}
-.isl.on{opacity:1;pointer-events:auto;transition-delay:0s}
-.isl.open{width:min(350px,calc(100vw - 24px));height:100px;border-radius:40px}
-.isl span{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:12px;padding:0 18px;text-align:start;opacity:0;transition:opacity .15s}.isl.open span{opacity:1;transition:opacity .25s .2s}
-.isl em{flex:none;min-width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--new);color:#3b2a06;font-style:normal;font-weight:800;font-size:1rem}
-.isl b{display:block;font-size:.92rem;line-height:1.5}.isl small{display:block;color:#a9c4c9;font-size:.74rem}
-@media (prefers-reduced-motion:reduce){.isl,.isl span{transition:none!important}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
 .bar .av#av{position:relative}
@@ -436,29 +427,6 @@ html{scroll-padding-top:96px}
   $("mark").innerHTML = icon("bell") + "<u></u>"; $("rep").innerHTML = icon("doc"); $("out").innerHTML = icon("out"); $("nws").innerHTML = "<i></i>"; $("hide").innerHTML = icon("x");
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-
-  // الجزيرة: المتصفح لا يتيح التحكم بالحقيقية، فنرسم كبسولة فوق موضعها. ارتفاع الهامش العلوي الآمن يدل على وجودها
-  var isl = null, islTimer = 0, islShut = 0, islSeen = 0;
-  function island(n) {
-    clearTimeout(islTimer);
-    if (!navigator.standalone || n <= islSeen) return;
-    islTimer = setTimeout(function () {
-      var probe = document.createElement("div"); probe.className = "sa-probe"; probe.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)";
-      document.body.appendChild(probe); var top = parseFloat(getComputedStyle(probe).paddingTop) || 0; probe.remove();
-      if (top < 51 || innerWidth > 460 || document.querySelector(".st-ov")) return; // آيفون ذو جزيرة، بالطول
-      if (!isl) {
-        isl = document.createElement("button"); isl.type = "button"; isl.className = "isl"; isl.setAttribute("aria-live", "polite"); document.body.appendChild(isl);
-        isl.onclick = function () { shut(); location.hash = ""; scrollTo({ top: 0, behavior: "smooth" }); };
-      }
-      islSeen = n;
-      var t = "بانتظار إجرائك"; // العدد في الدائرة، فلا يتكرر في النص
-      isl.style.top = (top >= 66 ? 20 : top >= 61 ? 14 : 11) + "px";
-      isl.innerHTML = "<span><em>" + n + "</em><i style=\"font-style:normal\"><b>" + t + "</b><small>اضغط للعرض</small></i></span>";
-      isl.classList.add("on"); void isl.offsetWidth; isl.classList.add("open");
-      clearTimeout(islShut); islShut = setTimeout(shut, 4500);
-    }, 1200);
-    function shut() { if (!isl) return; isl.classList.remove("open"); isl.classList.remove("on"); }
-  }
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;
   var call = async function (body) { var r = await sb.functions.invoke("sp-push", { body: body }); if (r.error) throw r.error; return r.data; };
   var bytes = function (s) { var b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); };
@@ -720,7 +688,6 @@ html{scroll-padding-top:96px}
     if (need) $("av").setAttribute("data-n", need); else $("av").removeAttribute("data-n");
     $("av").setAttribute("aria-label", need ? "ملفي، " + need + " بانتظار اعتمادك" : "ملفي");
     $("mark").classList.toggle("busy", need > 0);
-    island(need);
     $("warn").hidden = !failed;
     $("tabs").className = "tiles" + (tab === "ok" ? " ok" : "");
     put($("tabs"), CATS.map(function (c) { var n = of(shown, c[0]).length; return '<button type="button" data-s="' + c[0] + '" aria-pressed="' + (c[0] === filter) + '" class="' + (c[0] === filter ? "on" : "") + '"><span>' + icon(c[2]) + (n ? "<b>" + num(tab + c[0], n) + "</b>" : "") + "</span>" + c[3] + "</button>"; }).join(""));
