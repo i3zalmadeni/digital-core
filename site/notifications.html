@@ -161,6 +161,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .nw-r summary img,.nw-r summary i{flex:none;width:68px;height:68px;border-radius:14px;object-fit:cover;background:var(--okbg)}
 .nw-r p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.nw-r img.more{width:31%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-inline-end:2%}
 #news{max-width:620px;margin:0 auto}
+.lnw #nwP{width:100%;font:inherit;font-size:16px;margin:4px 0 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.nw-r h4{margin:12px 0 2px;font-size:.9rem;color:var(--brand2)}.nw-r h4+p{margin:0}.nw-r>small{margin-top:6px}.nw-r div{margin-top:8px}.lnw .nw-more{display:block;width:100%}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -190,7 +192,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=1"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=2"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
