@@ -215,7 +215,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     }).filter(Boolean);
     var head = [p.headline, [job, s.specialty].filter(Boolean).join("، ")].filter(Boolean);
     // الاسم والصورة في ترويسة الصفحة كالرئيسية، والبيانات تحتها
-    return { head: { name: short(s.full_name), sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
+    return { head: { name: s.full_name, sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
       part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
       part("معلومات عامة", box1(about)) +
       part("المهارات", skills.length ? box1(chips(skills)) : "") +

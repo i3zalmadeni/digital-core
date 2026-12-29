@@ -262,9 +262,10 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .bar .av{width:92px;height:92px;font-size:2.1rem;border:3px solid transparent;background-origin:border-box;box-shadow:0 0 0 3px #f6c25e,0 0 0 8px rgba(246,194,94,.18),0 10px 24px rgba(0,0,0,.28)}
 /* عدّاد «مطلوب منك»: رقم كبير على يسار الترويسة يعدّ عند الدخول */
 .bar .who{position:relative}
-.bar #who>div{box-sizing:border-box;width:100%;min-height:58px;padding-inline:84px}.bar #who b{white-space:normal}
-.bar .cnt{position:absolute;inset-inline-end:2px;top:6px;display:flex;flex-direction:column;align-items:center;min-width:78px}
-.bar .cnt strong{font-size:3.3rem;line-height:1.05;text-shadow:0 6px 18px rgba(0,0,0,.35)}.bar .cnt span{font-size:.8rem;font-weight:700}
+.bar #who>div{box-sizing:border-box;width:100%;min-height:62px;padding-inline:6px;display:flex;flex-direction:column;justify-content:flex-end}.bar #who b{white-space:normal;font-size:1.4rem;line-height:1.35}
+.bar #who small,.bar #pwho small{font-size:.92rem;line-height:1.4}.bar #pwho b{font-size:1.4rem}.bar.tall .who .av{margin-top:4px}
+.bar .cnt{position:absolute;inset-inline-end:2px;top:36px;display:flex;flex-direction:column;align-items:center;min-width:78px}
+.bar .cnt strong{font-size:3rem;line-height:1.05;text-shadow:0 6px 18px rgba(0,0,0,.35)}.bar .cnt span{font-size:.8rem;font-weight:700}
 .bar .cnt em.roll{animation:roll .13s ease-out}@keyframes roll{from{transform:translateY(45%);opacity:.2}}
 @media (min-width:700px){.bar .cnt strong{font-size:4rem}}
 @media (prefers-reduced-motion:reduce){.bar .cnt em.roll{animation:none}}
@@ -342,7 +343,7 @@ html{scroll-padding-top:96px}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=32"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=33"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -589,8 +590,8 @@ html{scroll-padding-top:96px}
       }, gap);
     });
   }
-  // الاسم الأول واسم العائلة (مع «عبد …» و«أبو …» و«آل …» كلمةً واحدة)
-  function shortName(n) { var w = String(n || "").trim().replace(/(^| )(عبد|أبو|ابو|آل) /g, "$1$2\u00a0").split(/ +/).filter(function (x) { return x !== "بن" && x !== "ابن"; }); return w.length > 1 ? w[0] + " " + w[w.length - 1] : w[0] || ""; }
+  // الاسم الثلاثي: الأول والأب والعائلة (مع «عبد …» و«أبو …» و«آل …» كلمةً واحدة)
+  function shortName(n) { var w = String(n || "").trim().replace(/(^| )(عبد|أبو|ابو|آل) /g, "$1$2\u00a0").split(/ +/).filter(function (x) { return x !== "بن" && x !== "ابن"; }); return w.length > 2 ? w[0] + " " + w[1] + " " + w[w.length - 1] : w.join(" "); }
   var num = function (key, n) { return '<em data-count="' + key + '" data-n="' + n + '">' + n + "</em>"; };
   var entering;
   function enter() { var L = $("list"); L.classList.remove("enter"); void L.offsetWidth; L.classList.add("enter"); clearTimeout(entering); entering = setTimeout(function () { L.classList.remove("enter"); }, 900); }
@@ -659,7 +660,7 @@ html{scroll-padding-top:96px}
   function headed(x) {
     if ($("news").hidden) x = null;
     $("pwho").hidden = !x;
-    if (x) { $("pnm").textContent = x.name; $("pjob").textContent = x.sub; $("pav").style.backgroundImage = x.face ? 'url("' + x.face + '")' : ""; $("pav").textContent = x.face ? "" : x.name.charAt(0); }
+    if (x) { $("pnm").textContent = shortName(x.name); $("pjob").textContent = x.sub; $("pav").style.backgroundImage = x.face ? 'url("' + x.face + '")' : ""; $("pav").textContent = x.face ? "" : x.name.charAt(0); }
     chrome(true);
   }
   var recount = function () { delete counted.need; $("cnt")._h = null; };
