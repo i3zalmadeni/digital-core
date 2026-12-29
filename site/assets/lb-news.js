@@ -236,21 +236,25 @@ window.lbNews = function (sb, box, esc, whoami) {
     if (!L.length) { location.replace("#news/done"); return; }
     var el = document.createElement("div"), from = document.activeElement;
     el.className = "st-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "ستوري لبيد");
-    el.innerHTML = '<div class="st-box"><div class="st-stage"><div class="st-bg"></div><img alt="" draggable="false"></div>' +
+    el.innerHTML = '<div class="st-box"><div class="st-stage"><img class="st-prev" alt="" draggable="false"><img class="st-img" alt="" draggable="false"><div class="st-shade"></div></div>' +
       '<div class="st-top"><div class="st-bars">' + L.map(function () { return "<i><b></b></i>"; }).join("") + '</div><div class="st-head"><strong>ستوري لبيد</strong><button type="button" class="st-x" aria-label="إغلاق">×</button></div></div>' +
-      '<button type="button" class="st-card"></button></div>';
-    var q = function (s) { return el.querySelector(s); }, img = q("img"), card = q(".st-card"), stage = q(".st-stage"), bars = el.querySelectorAll(".st-bars i");
+      '<div class="st-cap"><div class="st-text"></div><button type="button" class="st-card"></button></div></div>';
+    var q = function (s) { return el.querySelector(s); }, img = q(".st-img"), prev = q(".st-prev"), text = q(".st-text"), card = q(".st-card"), stage = q(".st-stage"), bars = el.querySelectorAll(".st-bars i");
     var leave = function () { if (moved) history.back(); else location.replace("#news/done"); };
     var go = function (n) {
       if (n >= L.length) return leave();
       i = Math.max(0, n);
       var x = L[i], who = short(x.who) || "منفّذ غير مسمّى";
       [].forEach.call(bars, function (b, k) { b.className = k < i ? "done" : ""; });
-      el.classList.remove("ready"); void el.offsetWidth; bars[i].className = "now";
+      // الصورة السابقة تبقى تحت الجديدة حتى تظهر الجديدة بالتدريج
+      if (img.getAttribute("src")) prev.src = img.src;
+      el.classList.remove("ready"); void el.offsetWidth; bars[i].className = "now"; el.classList.toggle("alt", i % 2 === 1);
       // المؤقّت لا يبدأ إلا بعد ظهور الصورة
       img.onload = img.onerror = function () { el.classList.add("ready"); };
-      img.src = x.images[0]; q(".st-bg").style.backgroundImage = 'url("' + x.images[0].replace(/"/g, "%22") + '")';
-      card.innerHTML = avatar(who, x.face) + "<span><b>" + esc(who) + "</b><small>" + esc(x.title) + "</small></span>";
+      img.src = x.images[0];
+      var about = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim();
+      text.innerHTML = "<h2>" + String(x.title).split(/\s+/).map(function (w, k) { return '<span class="st-w"><span style="--i:' + k + '">' + esc(w) + "</span></span>"; }).join(" ") + "</h2>" + (about ? "<p>" + esc(about) + "</p>" : "");
+      card.innerHTML = avatar(who, x.face) + "<span><small>منفّذ البرنامج</small><b>" + esc(who) + "</b></span>";
       card.setAttribute("aria-label", "تقرير " + x.title + "، " + who);
       if (L[i + 1]) new Image().src = L[i + 1].images[0];
     };
