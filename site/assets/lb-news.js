@@ -198,8 +198,8 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       list(function () { return sb.from("class_sections").select("id,name,grade_code"); }),
       list(function () { return sb.from("subjects").select("code,name_ar,sort_order"); }),
       list(function () { return sb.from("grade_levels").select("code,name_ar,sort_order"); }),
-      list(function () { return sb.from("pc_growth_records").select("staff_id,title,provider,hours,done_on,status").eq("staff_id", id).eq("status", "approved"); }),
-      list(function () { return sb.from("assignments").select("id,title,status,current_version,staff_id,assignment_versions(version_no,title,ack_at)").eq("staff_id", id); }),
+      list(function () { return sb.from("pc_growth_records").select("staff_id,title,provider,hours,done_on,status,note,file_path").eq("staff_id", id).eq("status", "approved"); }),
+      list(function () { return sb.from("assignments").select("id,assignment_no,kind,title,status,current_version,staff_id,assignment_versions(version_no,title,description,tasks,notes,attachments,start_date,end_date,supervisor_id,ack_at)").eq("staff_id", id); }),
       soft(reports).then(function (x) { return x || []; })
     ]);
     var mineOnly = function (L) { return L.filter(function (x) { return String(x.staff_id) === String(id); }); };
@@ -229,7 +229,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
 
     var joined = mineOnly(r[3]).filter(function (m) { return m.status === "active"; }).map(function (m) {
       var g = r[4].find(function (x) { return x.id === m.community_id && x.status === "active"; });
-      return g ? { name: g.name, kind: g.kind, role: g.leader_id === m.staff_id ? "قائد" : "عضو" } : null;
+      return g ? { id: g.id, name: g.name, kind: g.kind, role: g.leader_id === m.staff_id ? "قائد" : "عضو" } : null;
     }).filter(Boolean);
     var plc = joined.filter(function (g) { return g.kind !== "team"; });
     var teams = joined.filter(function (g) { return g.kind === "team"; });
@@ -238,13 +238,19 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     var hours = Math.round(growth.reduce(function (n, g) { return n + (+g.hours || 0); }, 0) * 10) / 10;
     var duties = mineOnly(r[11]).map(function (a) {
       var v = (a.assignment_versions || []).find(function (x) { return x.version_no === a.current_version; });
-      return v && v.ack_at && a.status !== "cancelled" ? { title: v.title || a.title, at: v.ack_at } : null;
+      return v && v.ack_at && a.status !== "cancelled" ? { id: a.id, no: a.assignment_no, kind: a.kind, v: v, title: v.title || a.title, at: v.ack_at } : null;
     }).filter(Boolean);
     var done = r[12].filter(function (x) { return String(x.sid) === String(id); });
 
     // أعماله سجلّ يُرجع إليه: كل عمل باسمه وتاريخه. القائمة الطويلة تعرض ثلاثة ثم الباقي عند الطلب
     var on = function (d) { return d ? date(d, { day: "numeric", month: "long", year: "numeric" }) : ""; };
-    var row = function (t, meta, badge, tone, attr) { var tag = attr ? "button" : "div"; return "<" + tag + (attr ? ' type="button" ' + attr : "") + ' class="nw-it"><i class="nw-dot ' + (tone || "") + '"></i><span class="nw-grow"><b>' + esc(t) + "</b>" + (meta.filter(Boolean).length ? "<small>" + esc(meta.filter(Boolean).join(" · ")) + "</small>" : "") + "</span>" + (badge ? '<em class="nw-bdg ' + (tone || "") + '">' + esc(badge) + "</em>" : "") + "</" + tag + ">"; };
+    var row = function (t, meta, badge, tone, body) { return '<details class="nw-row"><summary class="nw-it"><i class="nw-dot ' + (tone || "") + '"></i><span class="nw-grow"><b>' + esc(t) + "</b>" + (meta.filter(Boolean).length ? "<small>" + esc(meta.filter(Boolean).join(" · ")) + "</small>" : "") + "</span>" + (badge ? '<em class="nw-bdg ' + (tone || "") + '">' + esc(badge) + "</em>" : "") + '<i class="nw-chev" aria-hidden="true"></i></summary><div class="nw-more-in">' + body + "</div></details>"; };
+    var info = function (L) { L = L.filter(function (x) { return x[1]; }); return L.length ? "<dl>" + L.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : ""; };
+    var sec = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
+    var link = function (href, t) { return '<a class="nw-go2" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>"; };
+    var mine = String((whoami() || {}).id) === String(id);
+    var names = {};
+    if (duties.length) (await list(function () { return sb.from("staff_members").select("id,full_name").in("id", uniq(duties.map(function (d) { return d.v.supervisor_id; }))); })).forEach(function (x) { names[x.id] = x.full_name; });
     var recs = function (t, L, total) { return L.length ? '<section class="nw-ps nw-list"><header><h3>' + t + "</h3><span>" + esc(total || L.length) + "</span></header>" + L.slice(0, 3).join("") + (L.length > 3 ? '<details class="nw-all"><summary>عرض الكل (' + L.length + ")</summary>" + L.slice(3).join("") + "</details>" : "") + "</section>" : ""; };
     var latest = function (k) { return function (a, b) { return String(b[k] || "").localeCompare(String(a[k] || "")); }; };
     var hrs = function (n) { n = +n || 0; return n ? (n === 1 ? "ساعة واحدة" : n === 2 ? "ساعتان" : n + (n % 100 >= 3 && n % 100 <= 10 ? " ساعات" : " ساعة")) : ""; };
@@ -252,11 +258,22 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     // الاسم والصورة في ترويسة الصفحة كالرئيسية، والبيانات تحتها
     return { head: { name: s.full_name, sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
       part("المعلومات الأساسية", about) +
-      recs("ساعات النمو المهني المعتمدة", growth.sort(latest("done_on")).map(function (g) { return row(g.title, [hrs(g.hours), g.provider, on(g.done_on)], "معتمد", "ok"); }), hrs(hours)) +
-      recs("البرامج المنفّذة", done.map(function (x) { return row(x.title, [x.plan, on(x.at)], "التقرير", "info", 'data-mine="' + esc(x.rid) + '"'); })) +
-      recs("التكليفات المعتمدة", duties.map(function (d) { return row(d.title, [d.at ? "أُقرّ في " + on(d.at) : ""], "معتمد", "ok"); })) +
-      recs("المجتمعات المهنية", plc.map(function (g) { return row(g.name, [], g.role, "gold"); })) +
-      recs("اللجان والفرق", teams.map(function (g) { return row(g.name, [], g.role, "gold"); })) +
+      recs("ساعات النمو المهني المعتمدة", growth.sort(latest("done_on")).map(function (g) {
+        return row(g.title, [hrs(g.hours), g.provider, on(g.done_on)], "معتمد", "ok", info([["الجهة", g.provider], ["التاريخ", on(g.done_on)], ["الساعات", hrs(g.hours)]]) + sec("ملاحظة", g.note) +
+          (mine && g.file_path ? '<button type="button" class="nw-go2" data-cert="' + esc(g.file_path) + '">افتح الشهادة</button>' : "") +
+          link("/teachers-community/" + (mine ? "#/growth" : "#/teacher/" + encodeURIComponent(id)), "انتقل إلى سجل النمو المهني")); }), hrs(hours)) +
+      recs("البرامج المنفّذة", done.map(function (x) {
+        return row(x.title, [x.plan, on(x.at)], "موثّق", "info", info([["الخطة", x.plan], ["تاريخ التنفيذ", on(x.at)], ["المكان", x.location]]) + sec("ما نُفِّذ", x.description) +
+          '<button type="button" class="nw-go2" data-mine="' + esc(x.rid) + '">التفاصيل هنا</button>' +
+          link("/smart-plans/" + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : ""), "انتقل إلى التقرير في الخطط الذكية")); })) +
+      recs("التكليفات المعتمدة", duties.map(function (d) {
+        var v = d.v, tasks = String(v.tasks || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        return row(d.title, [d.at ? "أُقرّ في " + on(d.at) : ""], "معتمد", "ok", info([["رقم التكليف", d.no], ["النوع", d.kind === "primary" ? "أساسي" : "فرعي"], ["المدة", [on(v.start_date), on(v.end_date)].filter(Boolean).join(" – ")], ["المسؤول المباشر", names[v.supervisor_id]]]) +
+          sec("الوصف والأهداف", v.description) + (tasks.length ? "<h4>المهام والمسؤوليات</h4><ul>" + tasks.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") + sec("التوجيهات والملاحظات", v.notes) +
+          (v.attachments || []).map(function (f) { return '<button type="button" class="nw-go2" data-file="' + esc(f.path) + '">' + esc(f.name) + "</button>"; }).join("") +
+          link("/digital-core/assignment.html?id=" + encodeURIComponent(d.id), "انتقل إلى التكليف في النواة الرقمية")); })) +
+      recs("المجتمعات المهنية", plc.map(function (g) { return row(g.name, [], g.role, "gold", info([["صفتك", mine ? g.role : ""], ["الصفة", mine ? "" : g.role]]) + link("/teachers-community/#/community/" + encodeURIComponent(g.id), "انتقل إلى المجتمع")); })) +
+      recs("اللجان والفرق", teams.map(function (g) { return row(g.name, [], g.role, "gold", info([["صفتك", mine ? g.role : ""], ["الصفة", mine ? "" : g.role]]) + link("/teachers-community/#/community/" + encodeURIComponent(g.id), "انتقل إلى الفريق")); })) +
       '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>' };
   }
   var DRAW = {
@@ -416,6 +433,15 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     if (b.dataset.p && /^#news\/(done$|r\/)/.test(location.hash)) {
       var his = (data.done || []).find(function (i) { return String(i.sid) === b.dataset.p; });
       if (his) { pick.who = his.who; shown = 10; keep = 0; if (location.hash === "#news/done") paint(); else location.hash = "news/done"; return; }
+    }
+    var path = b.dataset.cert || b.dataset.file;
+    if (path) {
+      var win = window.open("", "_blank");
+      sb.storage.from(b.dataset.cert ? "pc-certificates" : "assignment-files").createSignedUrl(path, 300).then(function (r) {
+        var u = r.data && r.data.signedUrl; if (!u) { if (win) win.close(); b.textContent = "تعذر فتح الملف"; return; }
+        if (win) win.location = u; else location.href = u;
+      });
+      return;
     }
     if (b.dataset.mine) { keep = scrollY; fromProfile = true; location.hash = "news/r/" + encodeURIComponent(b.dataset.mine); return; }
     if (b.dataset.done) { pick.who = b.dataset.done; shown = 10; location.hash = "news/done"; return; }
