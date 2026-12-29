@@ -1,18 +1,47 @@
-/* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: ما يعني المعلم فقط. قراءة من دوال lb_* ولا تكتب شيئاً. */
+/* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: المواعيد القادمة وتقارير التنفيذ. قراءة فقط ولا تكتب شيئاً. */
 window.lbNews = function (sb, box, esc) {
-  var tab = "next", data = {}, A = "ar-SA-u-ca-gregory-nu-latn";
-  var TABS = [["next", "القادم"], ["done", "التقارير"], ["grow", "النمو المهني"]];
+  var data = {}, keep = 0, prog = "", shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
+  var TABS = [["next", "المواعيد القادمة"], ["done", "التقارير"]];
   var KIND = { meeting: "اجتماع", program: "برنامج", task: "مهمة", deadline: "موعد", calendar: "تقويم" };
+  var icon = function (d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; };
+  var I = {
+    pin: icon('<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    cal: icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    plan: icon('<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>')
+  };
   var pub = function (b, p) { return window.APP_CONFIG.supabaseUrl + "/storage/v1/object/public/" + b + "/" + String(p).split("/").map(encodeURIComponent).join("/"); };
   var today = function () { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }); };
   var plus = function (d, n) { var x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("en-CA"); };
-  var day = function (d) { return new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString(A, { weekday: "long", day: "numeric", month: "long" }); };
-  var clock = function (e) { return e.starts_at ? new Date(e.starts_at).toLocaleTimeString(A, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }) : ""; };
+  var date = function (d, o) { return new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString(A, o); };
+  var day = function (d) { return date(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+  var clock = function (t) { return t ? new Date(t).toLocaleTimeString(A, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }) : ""; };
   var rpc = async function (fn, a) { var r = await sb.rpc(fn, a); if (r.error) throw r.error; return r.data; };
+  var soft = async function (f) { try { return (await f()) || null; } catch (e) { return null; } };
+  var rows = async function (q) { var r = await q; if (r.error) throw r.error; return r.data || []; };
+
+  // صور المنسوبين: الصورة المنشورة، وإلا صورة ملفه المهني
+  async function people() {
+    if (data.people) return data.people;
+    var S = (await soft(function () { return rows(sb.from("staff_members").select("id,full_name,public_photo_path,publish_public")); })) || [];
+    var P = (await soft(function () { return rows(sb.from("pc_profiles").select("staff_id,avatar_path")); })) || [];
+    var av = {}, m = {};
+    P.forEach(function (p) { if (p.avatar_path) av[p.staff_id] = pub("pc-avatars", p.avatar_path); });
+    S.forEach(function (s) {
+      var u = s.publish_public && s.public_photo_path ? pub("public-photos", s.public_photo_path) : av[s.id] || "";
+      m[s.id] = u; if (s.full_name) m[s.full_name.trim()] = u;
+    });
+    return (data.people = m);
+  }
+  var avatar = function (name, url, cls) { return '<span class="nw-av ' + (cls || "") + '"' + (url ? ' style="background-image:url(\'' + esc(url) + "')\"" : "") + ">" + (url ? "" : esc(String(name || "؟").trim().charAt(0))) + "</span>"; };
+
+  // خطة كل برنامج: خطط برامج الأساس (1..38) كما في الخطط الذكية، ثم ما أُضيف أو عُدّل
+  var BASE_PLAN = "11111111111111111122223333333333333333";
   // أسماء برامج الخطة الأساسية بترتيب معرّفاتها (1..38) كما في lb_base_programs
   var BASE = ['رخصتي المهنية', 'الخطة المدرسية الإلكترونية', 'الخطة المدرسية الإلكترونية', 'نادي موهبة', 'المدرسة المؤثرة', 'خطة التحسين المدرسي', 'التعليم المتميز', 'استراتيجيات التدريس', 'التعلم الإلكتروني', 'المتعلم المفكر', 'ساعة برمجة', 'أدوات التقويم الذكية', 'مشروع نافس للقراءة', 'مشروع نافس للرياضيات', 'مشروع نافس للعلوم', 'مدرستي جاذبة', 'مدرستي جاذبة', 'فصلي تقني', 'تحسين التحصيل العلمي والدراسي', 'تنفيذ الدرس', 'الشراكة مع الأسرة والمجتمع', 'البرامج والأنشطة المدرسية الصفية وغير الصفية', 'وطن هو المجد', 'إلا وطني', 'الرقم المعلم', 'برنامج تبادل الزيارات', 'المهام الإشرافية', 'برنامج تبادل الزيارات', 'مدرستي آمنة', 'الإخلاء المدرسي', 'أنا مهيأ', 'الرحال الإنجليزي', 'الأب المعلم', 'الطالب الطبيب', 'راقٍ بأخلاقي', 'جائزة غياب صفر', 'جائزة الطالب المثالي – النسخة الأولى', 'جائزة غياب صفر'];
-  var prog = "", shown = 10;
-  // كل تقارير التنفيذ المعتمدة في الخطط الذكية، مع اسم برنامج كل تقرير
+  var PLANS = { 1: "خطة تحسين نواتج التقويم الذاتي", 2: "خطة التحسين في مجالات الممارسات الإشرافية", 3: "الخطة التشغيلية 1448هـ" };
+
+  // كل تقارير التنفيذ المعتمدة في الخطط الذكية، مع اسم برنامج كل تقرير وخطته
   async function reports() {
     var all = [], from = 0, q;
     do {
@@ -20,72 +49,111 @@ window.lbNews = function (sb, box, esc) {
       if (q.error) throw q.error;
       all = all.concat(q.data); from += 1000;
     } while (q.data.length === 1000);
-    var names = {};
-    BASE.forEach(function (n, i) { names[String(i + 1)] = n; });
+    var names = {}, plan = {}, planName = Object.assign({}, PLANS);
+    BASE.forEach(function (n, i) { names[String(i + 1)] = n; plan[String(i + 1)] = BASE_PLAN[i]; });
+    ((await soft(function () { return rpc("lb_plans_detail"); })) || []).forEach(function (p) { if (p.name) planName[p.plan_id] = p.name; });
     all.forEach(function (r) {
       var d = r.data || {};
-      if (d.type === "add" && d.data) names["c-" + r.id] = d.data.name;
-      else if (d.type === "edit" && d.fields && d.fields.name) names[d.progId] = d.fields.name;
+      if (d.type === "add" && d.data) { names["c-" + r.id] = d.data.name; plan["c-" + r.id] = d.data.plan_id; }
+      else if (d.type === "edit" && d.fields) { if (d.fields.name) names[d.progId] = d.fields.name; if (d.fields.plan_id) plan[d.progId] = d.fields.plan_id; }
     });
+    var P = await people();
     return all.filter(function (r) { return !(r.data || {}).type; }).map(function (r) {
-      var d = r.data;
-      return Object.assign({}, d, { title: names[d.programId] || "توثيق تنفيذ", at: d.date || r.created_at,
+      var d = r.data, who = String(d.executor || "").trim();
+      return Object.assign({}, d, { rid: String(r.id), title: names[d.programId] || "توثيق تنفيذ", plan: planName[plan[d.programId]] || "", at: d.date || r.created_at, who: who, face: P[d.executor_staff_id] || P[who] || "",
         images: (d.images || []).filter(function (i) { return i && (/^https:\/\//.test(i.url || "") || /\.(png|jpe?g|webp|gif)$/i.test(i.id || "")); })
           .map(function (i) { return /^https:\/\//.test(i.url || "") ? i.url : pub("sp-evidence", i.id); }) });
     }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
   }
-  var LOAD = {
-    next: async function () {
-      var t = today(), w = await Promise.all([rpc("lb_week", { p_from: t }), rpc("lb_week", { p_from: plus(t, 7) })]);
-      return w.flatMap(function (x) { return (x && x.events) || []; }).filter(function (e) { return KIND[e.kind] && e.day >= t && e.state !== "cancelled" && e.state !== "ended"; }).slice(0, 25);
-    },
-    done: reports,
-    grow: function () { return rpc("lb_growth_latest", { p_n: 10 }); }
-  };
+  async function events() {
+    var t = today();
+    var w = await Promise.all([rpc("lb_week", { p_from: t }), rpc("lb_week", { p_from: plus(t, 7) })]);
+    var L = w.flatMap(function (x) { return (x && x.events) || []; }).filter(function (e) { return KIND[e.kind] && e.day >= t && e.state !== "cancelled" && e.state !== "ended"; });
+    // دعواتي إلى الاجتماعات العامة واللجان: منها بطاقة الانضمام
+    var my = await soft(function () { return rpc("mt_my"); });
+    ((my && my.meetings) || []).forEach(function (x) {
+      if (x.status !== "planned" || new Date(x.starts_at) < new Date() || !x.rsvp) return;
+      L.push({ kind: "meeting", day: new Date(x.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }), title: x.title, team: x.body_name, starts_at: x.starts_at, place: x.location, invite: x.id, rsvp: x.rsvp });
+    });
+    var P = await people();
+    L.forEach(function (e) { e.face = P[String(e.owner || "").trim()] || ""; });
+    return L.sort(function (a, b) { return (a.day + (a.starts_at || "")).localeCompare(b.day + (b.starts_at || "")); }).slice(0, 25);
+  }
+
+  var line = function (ic, text) { return text ? '<p class="nw-l">' + ic + "<span>" + esc(text) + "</span></p>" : ""; };
+  // المكان قد يكون رابط اجتماع عن بعد
+  var url = function (s) { var m = String(s || "").match(/https:\/\/\S+/); return m ? m[0] : ""; };
+  function eventCard(e) {
+    var t = today(), link = url(e.place), when = e.day === t ? "اليوم" : e.day === plus(t, 1) ? "غداً" : date(e.day, { weekday: "long" });
+    var join = "";
+    if (e.invite) join = '<div class="nw-join"><span>' + (e.rsvp === "pending" ? "دعوة للانضمام" : e.rsvp === "yes" ? "أكدت حضورك" : "أرسلت اعتذارك") + '</span><button type="button" class="' + (e.rsvp === "pending" ? "pri" : "") + '" data-invite="' + esc(e.invite) + '">' + (e.rsvp === "pending" ? "تأكيد الحضور" : "تفاصيل الدعوة") + "</button></div>";
+    if (link) join += '<div class="nw-join"><span>اجتماع عن بعد</span><a class="nw-b pri" href="' + esc(link) + '" target="_blank" rel="noopener">انضم الآن</a></div>';
+    return '<article class="nw-ev ' + e.kind + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
+      '<div class="nw-body"><em>' + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
+      line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + line(I.plan, e.team) +
+      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + "</div></article>";
+  }
+  var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls) + "<span><small>منفّذ البرنامج</small><b>" + esc(x.who) + "</b></span></div>" : ""; };
+  var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };
+  var pic = function (u) { return '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">'; };
+  function reportCard(x) {
+    return '<article class="nw-rc">' + (x.images[0] ? pic(x.images[0]) : "") + '<div class="nw-body"><h3>' + esc(x.title) + "</h3>" + person(x) + facts(x) +
+      '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">اطّلع على التقرير كاملاً</button></div></article>';
+  }
+  function reportPage(x) {
+    var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
+    var meta = [["مكان التنفيذ", x.location], ["الوقت / المدة", x.time], ["المشاركون", x.participants], ["المستفيدون", x.beneficiaries]].filter(function (m) { return m[1]; });
+    return '<button type="button" class="back" data-list>→ كل التقارير</button><article class="nw-page"><h2>' + esc(x.title) + "</h2>" + person(x, "big") + facts(x) +
+      (x.images.length ? '<div class="nw-pics' + (x.images.length > 1 ? " many" : "") + '">' + x.images.map(pic).join("") + "</div>" : "") +
+      part("ما نُفِّذ", x.description) + part("المخرجات", x.outputs) + part("التحديات", x.challenges) + part("التوصيات", x.corrective) +
+      (meta.length ? "<dl>" + meta.map(function (m) { return "<dt>" + m[0] + "</dt><dd>" + esc(m[1]) + "</dd>"; }).join("") + "</dl>" : "") + "</article>";
+  }
   var DRAW = {
-    next: function (L) {
-      var t = today(), last = "";
-      return L.map(function (e) {
-        var h = e.day === last ? "" : '<h3 class="nw-d">' + (e.day === t ? "اليوم" : e.day === plus(t, 1) ? "غداً" : esc(day(e.day))) + "</h3>"; last = e.day;
-        var sub = [clock(e), e.team, e.place, e.owner].filter(Boolean).join(" · ");
-        return h + '<div class="nw-e ' + e.kind + '"><em>' + KIND[e.kind] + "</em><div><b>" + esc(e.title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></div>";
-      }).join("");
-    },
+    next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
     done: function (L) {
       var names = Array.from(new Set(L.map(function (x) { return x.title; }))).sort(function (a, b) { return a.localeCompare(b, "ar"); });
       var F = prog ? L.filter(function (x) { return x.title === prog; }) : L;
-      var img = function (u, c) { return '<img' + (c ? ' class="' + c + '"' : "") + ' loading="lazy" alt="" src="' + esc(u) + '">'; };
-      var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
-      return '<select id="nwP" aria-label="البرنامج"><option value="">كل البرامج (' + L.length + " تقريراً)</option>" + names.map(function (n) { return "<option" + (n === prog ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" +
-        F.slice(0, shown).map(function (x) {
-          var meta = [["المكان", x.location], ["المشاركون", x.participants], ["المستفيدون", x.beneficiaries]].filter(function (m) { return m[1]; });
-          return '<details class="nw-r"><summary>' + (x.images[0] ? img(x.images[0]) : "<i></i>") + "<span><b>" + esc(x.title) + "</b><small>" + esc([x.executor, day(x.at)].filter(Boolean).join(" · ")) + "</small></span></summary>" +
-            part("ما نُفِّذ", x.description) + part("المخرجات", x.outputs) + part("التحديات", x.challenges) + part("التوصيات", x.corrective) +
-            meta.map(function (m) { return "<small>" + m[0] + ": " + esc(m[1]) + "</small>"; }).join("") +
-            (x.images.length > 1 ? "<div>" + x.images.slice(1).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + img(u, "more") + "</a>"; }).join("") + "</div>" : "") + "</details>";
-        }).join("") + (F.length > shown ? '<button type="button" class="nw-more" data-more>عرض المزيد (' + (F.length - shown) + ")</button>" : "");
-    },
-    grow: function (L) {
-      return L.map(function (x) {
-        return '<div class="nw-g"><span class="av"' + (x.photo ? ' style="background-image:url(\'' + esc(pub("public-photos", x.photo)) + "')\"" : "") + ">" + (x.photo ? "" : esc(String(x.who || "؟").charAt(0))) + "</span><div><b>" + esc(x.title) + "</b><small>" + esc([x.who, x.hours ? x.hours + " ساعات" : "", x.provider].filter(Boolean).join(" · ")) + "</small></div></div>";
-      }).join("");
+      return '<select id="nwP" aria-label="البرنامج"><option value="">كل البرامج (العدد: ' + L.length + ")</option>" + names.map(function (n) { return "<option" + (n === prog ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" +
+        '<div class="nw-grid">' + F.slice(0, shown).map(reportCard).join("") + "</div>" + (F.length > shown ? '<button type="button" class="nw-more" data-more>عرض المزيد (' + (F.length - shown) + ")</button>" : "");
     }
   };
-  var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد.", grow: "لا أنشطة مهنية بعد." };
+  var LOAD = { next: events, done: reports };
+  var EMPTY = { next: "لا مواعيد قادمة خلال أسبوعين.", done: "لا تقارير بعد." };
+
+  // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
+  function at() { var p = location.hash.split("/"); return p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
+  var seq = 0;
   async function paint() {
-    var k = tab;
-    box.innerHTML = '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">يحدث في لبيد</h2><div class="nw-t">' +
-      TABS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (t[0] === k ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + '</div><div id="nwB"><div class="empty">جارٍ التحميل…</div></div>';
+    var w = at(), k = w.tab, n = ++seq;
+    var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">يحدث في لبيد</h2><div class="nw-t">' +
+      TABS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (t[0] === k ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    if (!data[k]) box.innerHTML = head + '<div class="empty">جارٍ التحميل…</div>';
     var html;
-    try { var L = (data[k] = data[k] || (await LOAD[k]())) || []; html = L.length ? DRAW[k](L) : '<div class="empty">' + EMPTY[k] + "</div>"; }
-    catch (e) { delete data[k]; html = '<div class="empty">تعذر التحميل. <button type="button" data-t="' + k + '">إعادة المحاولة</button></div>'; }
-    if (k === tab) box.querySelector("#nwB").innerHTML = html;
+    try {
+      var L = (data[k] = data[k] || (await LOAD[k]())) || [];
+      if (w.id) {
+        var x = L.find(function (i) { return i.rid === w.id; });
+        html = x ? reportPage(x) : '<button type="button" class="back" data-list>→ كل التقارير</button><div class="empty">لم يعد هذا التقرير متاحاً.</div>';
+      } else html = L.length ? DRAW[k](L) : '<div class="empty">' + EMPTY[k] + "</div>";
+    } catch (e) { delete data[k]; html = '<div class="empty">تعذر التحميل. <button type="button" data-again>إعادة المحاولة</button></div>'; }
+    if (n !== seq) return;
+    box.innerHTML = head + html;
+    scrollTo(0, w.id ? 0 : keep);
   }
   box.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-t]");
-    if (t) { tab = t.dataset.t; paint(); } else if (e.target.closest("[data-home]")) location.hash = "";
-    else if (e.target.closest("[data-more]")) { shown += 10; box.querySelector("#nwB").innerHTML = DRAW.done(data.done); }
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
+    else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
+    else if (b.dataset.invite) location.hash = "go=" + encodeURIComponent("/smart-meetings/meeting.html?id=" + b.dataset.invite);
+    else if ("home" in b.dataset) location.hash = "";
+    else if ("list" in b.dataset) location.hash = "news/done";
+    else if ("again" in b.dataset) paint();
+    else if ("more" in b.dataset) { shown += 10; keep = scrollY; paint(); }
   });
-  box.addEventListener("change", function (e) { if (e.target.id === "nwP") { prog = e.target.value; shown = 10; box.querySelector("#nwB").innerHTML = DRAW.done(data.done); } });
-  return { open: function () { data = {}; prog = ""; shown = 10; paint(); }, refresh: function () { data = {}; return paint(); } };
+  box.addEventListener("change", function (e) { if (e.target.id === "nwP") { prog = e.target.value; shown = 10; keep = 0; paint(); } });
+  return {
+    open: function () { data = {}; prog = ""; shown = 10; keep = 0; paint(); },
+    show: paint,
+    refresh: function () { data = {}; return paint(); }
+  };
 };
