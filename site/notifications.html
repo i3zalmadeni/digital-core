@@ -154,12 +154,9 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 /* يحدث في لبيد */
 @media (max-width:430px){.top1{gap:8px}.bar .mark{width:40px;height:40px}.bar .top1 button{width:38px;height:38px;border-radius:12px}.bar .ttl h1{font-size:1.18rem;white-space:nowrap}.ttl small{font-size:.74rem;white-space:nowrap}}
 .mark{cursor:pointer;-webkit-tap-highlight-color:transparent}.mark:focus-visible{outline:3px solid var(--new);outline-offset:2px}
-#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}
-.lnw #nwk button{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 8px;min-height:54px;border-radius:16px;box-shadow:var(--shadow);font-size:.86rem;line-height:1.45;min-width:0}
-.lnw #nwk button.st-open{grid-column:1/-1;background:var(--surface);border-color:var(--line);color:var(--ink);font-size:.95rem}
-#nwk .st-open i{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid transparent;background:radial-gradient(closest-side,var(--new) 45%,var(--surface) 50%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
-.lnw #nwk button.d{background:linear-gradient(160deg,#0a4750,#052b33);border-color:#0a4750;color:#fff}.lnw #nwk .d .i{color:var(--new)}
-.lnw #nwk button.g{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
+#nwk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 0 6px}
+.lnw #nwk button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:9px 4px;min-height:62px;min-width:0;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:none;font-size:.76rem;font-weight:700;line-height:1.45}
+#nwk .st-open i{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid transparent;background:radial-gradient(closest-side,var(--new) 40%,var(--surface) 46%) padding-box,conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6) border-box}
 #nwk .i{width:20px;height:20px}
 /* الخانتان في أسفل الصفحة فوق التذييل */
 @media (max-width:999px){main.lnw{display:flex;flex-direction:column}main.lnw>*{width:100%}#app:not([hidden]),#home:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}#nwk{margin-top:auto}}
@@ -239,6 +236,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .st-thumbs button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .st-wait{flex-direction:column;align-items:center;justify-content:center}.st-wait .st-x{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:12px}
 .st-wait p{display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:700;padding:0 20px;text-align:center}.st-wait i{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--new);animation:stspin .9s linear infinite}@keyframes stspin{to{transform:rotate(360deg)}}
+.st-n{margin-inline-start:6px;font-weight:500;font-size:.8rem;opacity:.8}
 .st-x:focus-visible,.st-card:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.st-count{display:none}.st-bars .st-now b{width:100%}.st-img,.st-text p,.st-card{opacity:1}.st-w>span{transform:none}}
 /* الخط الزمني للتقارير */
@@ -278,7 +276,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
-    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="st-open" data-news="news/story"><i></i>ستوري لبيد</button><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
+    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" data-news="news">مواعيدك القادمة</button><button type="button" class="st-open" data-news="news/story"><i></i>ستوري لبيد</button><button type="button" data-news="news/done">تقارير لبيد</button></div>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -288,7 +286,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=19"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=20"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -306,7 +304,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
   $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("hide").innerHTML = icon("x");
-  [].forEach.call($("nwk").children, function (b, i) { if (i) b.insertAdjacentHTML("afterbegin", icon(i > 1 ? "task" : "cal")); });
+  [].forEach.call($("nwk").children, function (b) { var n = b.dataset.news; if (n !== "news/story") b.insertAdjacentHTML("afterbegin", icon(n === "news" ? "cal" : "task")); });
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;
