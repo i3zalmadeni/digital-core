@@ -283,6 +283,9 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 :is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(2){animation-delay:.07s}:is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(3){animation-delay:.14s}:is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(n+4){animation-delay:.2s}
 @keyframes pgu{from{opacity:0;transform:translateY(18px)}}
 .nw-rc:active,.nw-ev:active{transform:scale(.97);transition:transform .12s}
+/* المنشور تحت الإصبع أغمق قليلًا، حتى أثناء التمرير */
+.nw-feed .nw-rc{transition:background-color .18s}.nw-feed .nw-rc.touch,.nw-feed .nw-rc:active{background:color-mix(in srgb,var(--brand) 14%,var(--surface));transform:none}
+@media (hover:hover){.nw-feed .nw-rc:hover{background:color-mix(in srgb,var(--brand) 9%,var(--surface))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/arabic-400.css">
@@ -311,7 +314,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=29"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=30"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);

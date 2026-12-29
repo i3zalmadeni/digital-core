@@ -391,6 +391,11 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
     else if ("clear" in b.dataset) { pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); }
     else if ("more" in b.dataset) { shown += 10; keep = scrollY; paint(); }
   });
+  // تمييز المنشور الملموس: يبقى ما دام الإصبع على الشاشة، تمريرًا كان أو ضغطًا
+  var lit = null, unlit = function () { if (lit) lit.classList.remove("touch"); lit = null; };
+  box.addEventListener("touchstart", function (e) { unlit(); lit = e.target.closest(".nw-feed .nw-rc"); if (lit) lit.classList.add("touch"); }, { passive: true });
+  box.addEventListener("touchend", unlit, { passive: true });
+  box.addEventListener("touchcancel", unlit, { passive: true });
   box.addEventListener("change", function (e) { var f = e.target.dataset.f; if (f) { pick[f] = e.target.value; shown = 10; keep = 0; paint(); } });
   box.addEventListener("input", function (e) {
     if (e.target.id !== "nwQ") return;
