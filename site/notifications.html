@@ -329,12 +329,15 @@ html{scroll-padding-top:96px}
 .lbf-sys small{font-size:.72rem;font-weight:700;white-space:nowrap}
 .lbf-sys a:active span,.lbf-sys a:focus-visible span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:active small,.lbf-sys a:focus-visible small{color:#f6c25e}
 @media (hover:hover){.lbf-sys a:hover span{background:var(--new);border-color:var(--new);color:#3b2a06}.lbf-sys a:hover small{color:#f6c25e}}
-.lbf .lbf-ar{flex:none;width:22px;height:34px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#f6c25e;font-size:1.6rem;line-height:1;cursor:pointer}.lbf .lbf-ar[hidden]{display:none}
+.lbf-row .lbf-ar{flex:none;width:22px;height:34px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:#f6c25e;font-size:1.6rem;line-height:1;cursor:pointer}.lbf-row .lbf-ar[hidden]{display:none}
 /* التذييل كله داكن: سطر الهوية أغمق قليلاً ويفصله خط بألوان الشريط العلوي */
 .lbf{background:#042028;border-top:0}
 .lbf-top{position:relative}.lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
 .lbf-core{color:#fff}.lbf-moe b{color:#fff}.lbf-moe small{color:#9fc4cb}
-@media print{.lbf{display:none}}
+/* الشريط داخل الترويسة */
+.bar .lbf-row{position:relative;z-index:1;margin-top:2px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.lbf-row[hidden],.bar:has(#who[hidden]) .lbf-row{display:none}
+@media print{.lbf,.lbf-row{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
 .bar .av#av{position:relative}
@@ -384,7 +387,9 @@ html{scroll-padding-top:96px}
     row.addEventListener("touchstart", function () {}, { passive: true });
     /* السهمان يظهران فقط إن لم تتسع الشاشة لكل الأنظمة */
     var fit = function () { var ar = document.querySelectorAll(".lbf-ar"); ar[0].hidden = ar[1].hidden = true; var over = row.scrollWidth > row.clientWidth + 2; ar[0].hidden = ar[1].hidden = !over; row.style.justifyContent = over ? "" : "center"; };
-    addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(document.querySelector(".lbf")); fit();
+    addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(row); fit();
+    /* شريط الأنظمة في أعلى الصفحة، ولا يظهر إلا بعد تسجيل الدخول */
+    var strip = document.querySelector(".lbf-row"); strip.hidden = true; $("who").before(strip);
     [].forEach.call(document.querySelectorAll(".lbf-ar"), function (b) { b.onclick = function () { row.scrollBy({ left: b.dataset.d * row.clientWidth, behavior: "smooth" }); }; });
   })();
   var P = {
@@ -833,7 +838,7 @@ html{scroll-padding-top:96px}
   };
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
-    $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = $("rep").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
+    $("login").hidden = !!s; $("app").hidden = !s; document.querySelector(".lbf-row").hidden = !s; $("out").hidden = $("rep").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
     if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); route(); }
   }
   $("login").onsubmit = async function (e) {
