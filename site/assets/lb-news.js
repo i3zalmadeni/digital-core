@@ -169,8 +169,8 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
   function faces(L) {
     var seen = {}, list = [];
     L.forEach(function (x) { if (x.who && !seen[x.who]) { seen[x.who] = 1; list.push(x); } });
-    var one = function (v, face, label) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '" data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i>" + label.map(function (t) { return t ? "<span>" + esc(t) + "</span>" : ""; }).join("") + "</button>"; };
-    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face), parts(x.who)); }).join("") + "</div>";
+    var one = function (v, face, label, sid) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '"' + (sid ? ' data-sid="' + esc(sid) + '"' : "") + ' data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i>" + label.map(function (t) { return t ? "<span>" + esc(t) + "</span>" : ""; }).join("") + "</button>"; };
+    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face), parts(x.who), x.sid); }).join("") + "</div>";
   }
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
@@ -322,7 +322,7 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
       img.src = x.images[0];
       var about = String(x.description || x.outputs || "").replace(/\s+/g, " ").trim();
       text.innerHTML = "<h2>" + String(x.title).split(/\s+/).map(function (w, k) { return '<span class="st-w"><span style="--i:' + k + '">' + esc(w) + "</span></span>"; }).join(" ") + "</h2>" + (about ? "<p>" + esc(about) + "</p>" : "");
-      card.innerHTML = avatar(who, x.face) + "<span><small>منفّذ البرنامج</small><b>" + esc(who) + '</b></span>';
+      card.innerHTML = avatar(who, x.face, "", x.sid) + "<span><small>منفّذ البرنامج</small><b>" + esc(who) + '</b></span>';
       // المصغّرة الحالية تبقى في وسط الشريط
       [].forEach.call(thumbs, function (t, k) { t.className = k === i ? "st-on" : k < i ? "st-seen" : ""; });
       var a = thumbs[i].getBoundingClientRect(), b = strip.getBoundingClientRect();
@@ -341,6 +341,9 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
       var a = bars[i].firstChild.getAnimations()[0];
       num.textContent = Math.max(1, Math.ceil(8 - (a ? a.currentTime || 0 : 0) / 1000));
     }, 100);
+    card.onclick = function (e) { var a = e.target.closest("[data-p]"); if (a) location.replace("#news/p/" + encodeURIComponent(a.dataset.p)); };
+    card.addEventListener("pointerdown", function (e) { if (e.target.closest("[data-p]")) e.stopPropagation(); });
+    card.addEventListener("pointerup", function (e) { if (e.target.closest("[data-p]")) e.stopPropagation(); });
     q(".st-read").onclick = function () { location.replace("#news/r/" + encodeURIComponent(L[i].rid)); };
     // لمسة: يسار الشاشة للتالي ويمينها للسابق. الضغط المطوّل يوقف، والسحب لأسفل يغلق
     stage.addEventListener("pointerdown", function (e) { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; el.classList.add("st-held"); });
@@ -367,6 +370,7 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
     if (!b) { if (post) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(post.dataset.post); } return; }
     if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
     if ("back" in b.dataset) { history.back(); return; }
+    if (b.dataset.sid && e.target.closest(".nw-av")) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.sid); return; }
     if ("face" in b.dataset) { pick.who = b.dataset.face; shown = 10; keep = scrollY; var x = box.querySelector(".nw-sts").scrollLeft; paint().then(function () { box.querySelector(".nw-sts").scrollLeft = x; }); return; }
     if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
     else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
