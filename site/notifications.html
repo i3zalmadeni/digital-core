@@ -148,7 +148,12 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 }
 /* يحدث في لبيد */
 @media (max-width:430px){.top1{gap:8px}.bar .mark{width:40px;height:40px}.bar .top1 button{width:38px;height:38px;border-radius:12px}.bar .ttl h1{font-size:1.18rem;white-space:nowrap}.ttl small{font-size:.74rem;white-space:nowrap}}
-.nw-link{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}#nwk:empty{display:none}
+.lnw #nwk button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:start;padding:12px;border-radius:18px;box-shadow:var(--shadow);min-width:0}
+#nwk button>span:last-child{display:block;width:100%;min-width:0}#nwk small{display:block;color:var(--brand2);font-size:.8rem;font-weight:800}#nwk button>span:last-child b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;font-size:.9rem}#nwk i{display:block;font-style:normal;font-weight:500;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-mini{width:100%;height:76px;border-radius:14px;object-fit:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0a4750,#052b33);color:#cfe8ec;font-size:.8rem;font-weight:500;line-height:1.3}.nw-mini b{font-size:1.8rem;color:var(--new);line-height:1.1}
+.nw-x{margin:10px 0 0;line-height:1.7;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nw-page .nw-go{display:flex;justify-content:center;text-align:center;min-height:48px;margin-top:20px}
 .nw-h{margin:0 2px 10px;font-size:1.35rem}
 .nw-t{display:flex;gap:8px;margin-bottom:14px}.lnw .nw-t button{flex:1;border-radius:99px;padding:8px 6px;font-size:.92rem}.lnw .nw-t button.on{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
 #news{max-width:620px;margin:0 auto}
@@ -191,11 +196,11 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="app" hidden>
   <div id="home">
     <div class="tiles" id="tabs"></div>
+    <div id="nwk" aria-label="يحدث في لبيد"></div>
     <div class="note" id="act" hidden><span id="actT"></span><button class="pri" id="on" type="button" hidden>تفعيل</button><button type="button" id="hide" aria-label="إخفاء التنبيه" hidden></button></div>
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
-    <button type="button" class="nw-link" id="nwl"></button>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -205,7 +210,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=3"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=4"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -222,7 +227,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     back: '<path d="M5 12h14M13 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
-  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("nwl").innerHTML = icon("pulse") + "يحدث في لبيد"; $("hide").innerHTML = icon("x");
+  $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("hide").innerHTML = icon("x");
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;
@@ -507,7 +512,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
       (x.done ? '<div class="done" role="status">' + icon("check") + esc(x.done) + "</div>" : "") +
       '<div class="act">' + acts.map(function (a, i) { return '<button type="button" class="' + (i || a.plain ? "" : "pri") + '" data-act="' + i + '">' + esc(a.label) + "</button>"; }).join("") + "</div></div>" +
       (note ? '<div class="note warn">' + esc(note) + "</div>" : "") +
-      '<p><a class="go" href="' + esc(href(x.url)) + '" target="_blank" rel="noopener">' + icon("ext") + "انتقل للبوابة</a></p>";
+      '<p><a class="go" href="' + esc(href(x.url)) + '" target="_blank" rel="noopener">' + icon("ext") + "انتقل إلى " + esc(x.sys) + "</a></p>";
     var checks = [].slice.call($("detail").querySelectorAll(".c")), first = $("detail").querySelector('[data-act="0"]');
     var sync = function () { if (first && checks.length) first.disabled = !checks.every(function (c) { return c.checked; }); };
     checks.forEach(function (c) { c.onchange = sync; }); sync();
@@ -564,7 +569,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     if (on) { chrome(true); scrollTo(0, 0); news.open(); } else { layout(); draw(); scrollTo(0, 0); }
   }
   var me_in = false;
-  $("nws").onclick = $("nwl").onclick = function () { location.hash = /^#news/.test(location.hash) ? "" : "news"; };
+  $("nwk").onclick = function (e) { var b = e.target.closest("[data-news]"); if (b) location.hash = b.dataset.news; };
+  $("nws").onclick = function () { location.hash = /^#news/.test(location.hash) ? "" : "news"; };
   function openLinked() {
     var m = location.hash.match(/^#go=(.+)$/); if (!m || $("app").hidden) return;
     var u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
@@ -574,7 +580,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   }
   $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) swap(function () { filter = filter === b.dataset.s ? "" : b.dataset.s; draw(); enter(); }); };
   $("seg").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); enter(); } };
-  $("ref").onclick = async function () { if (!$("news").hidden) { await news.refresh(); return; } await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
+  $("ref").onclick = async function () { if (!$("news").hidden) { await news.refresh(); return; } news.peek(true); await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
   $("retry").onclick = load;
   $("hide").onclick = function () { $("act").hidden = true; try { localStorage.setItem("lbeed-nopush", "1"); } catch (e) {} };
   $("list").onclick = async function (e) { if (e.target.closest("#all")) { await read(); load(); return; } var b = e.target.closest("[data-key]"); if (!b) return; var x = items.find(function (i) { return i.key === b.dataset.key; }); if (x) openItem(x); };
@@ -603,7 +609,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
     $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = $("ref").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
-    if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); route(); }
+    if (s) { layout(); await profile(s.user.id); news.peek(); await load(); device(); openLinked(); route(); }
   }
   $("login").onsubmit = async function (e) {
     e.preventDefault(); var v = $("u").value.trim().toLowerCase(); $("msg").textContent = "جارٍ الدخول…";
