@@ -322,12 +322,15 @@ html{scroll-padding-top:96px}
 .lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
 .lbf-moe{display:flex;flex-direction:column;line-height:1.25;text-align:center}.lbf-moe b{font-size:.82rem;color:#fff}.lbf-moe small{font-size:.58rem;color:#9fc4cb}
 .lbf-core{display:flex;align-items:center;gap:7px;color:#fff;font-size:.92rem;padding-inline-start:14px;border-inline-start:2px solid #f0a35e}.lbf-core img{width:26px;height:26px}
-.lbf .lbf-open{flex:none;width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);box-shadow:none;color:#f8d999;cursor:pointer}
-.lbf .lbf-open[hidden],.lbf-pop[hidden]{display:none}
-.lbf .lbf-open[aria-expanded=true]{background:var(--new);border-color:var(--new);color:#3b2a06}
+.lbf #out{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:none;color:#cfe8ec;cursor:pointer}
+.lbf #out[hidden],.lbf-pop[hidden],.bar #lbfBtn[hidden]{display:none}
+.bar #lbfBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar .top1 #lbfBtn[aria-expanded=true]{background:var(--new);color:#3b2a06}
 .lbf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lbf-pop{position:absolute;bottom:calc(100% + 8px);left:10px;right:10px;max-width:460px;margin-inline:auto;max-height:65vh;overflow:auto;overscroll-behavior:contain;padding:10px;border-radius:20px;background:linear-gradient(135deg,rgba(238,248,249,.9),rgba(255,255,255,.92) 45%,rgba(253,244,226,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 40px rgba(5,43,51,.24),0 0 0 1px rgba(10,71,80,.08);animation:lbfUp .25s cubic-bezier(.22,.8,.24,1)}
-@keyframes lbfUp{from{opacity:0;transform:translateY(12px)}}
+.lbf-pop{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:10px;right:10px;max-width:460px;margin-inline:auto;max-height:calc(100vh - 90px);overflow:auto;overscroll-behavior:contain;padding:10px;border-radius:20px;background:linear-gradient(135deg,rgba(238,248,249,.9),rgba(255,255,255,.92) 45%,rgba(253,244,226,.9));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 40px rgba(5,43,51,.24),0 0 0 1px rgba(10,71,80,.08);animation:lbfUp .25s cubic-bezier(.22,.8,.24,1)}
+@keyframes lbfUp{from{opacity:0;transform:translateY(-12px)}}
+@media (min-width:700px){.lbf-pop{right:auto;width:440px;margin:0;left:max(24px,calc((100% - 832px)/2))}}
+@media (min-width:1000px){.lbf-pop{left:max(24px,calc((100% - 1192px)/2))}}
 .lbf-sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .lbf-sys a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;text-decoration:none;color:#0a4750;text-align:center;-webkit-tap-highlight-color:transparent}
 .lbf-sys span{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(15,138,148,.1);border:1px solid rgba(15,138,148,.18);color:#0f7580}
@@ -345,7 +348,7 @@ html{scroll-padding-top:96px}
 <body class="pubsite">
 <div class="bar" id="bar"><div class="in">
   <div class="top1"><span class="mark" id="mark" role="button" tabindex="0" aria-label="الصفحة الرئيسية للإشعارات"></span><div class="ttl"><h1>إشعارات لبيد</h1><small>متوسطة لبيد بن ربيعة</small></div>
-    <button type="button" id="nws" aria-label="ستوري لبيد" title="ستوري لبيد" hidden></button><button type="button" id="rep" aria-label="تقارير لبيد" title="تقارير لبيد" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
+    <button type="button" id="nws" aria-label="ستوري لبيد" title="ستوري لبيد" hidden></button><button type="button" id="rep" aria-label="تقارير لبيد" title="تقارير لبيد" hidden></button><button type="button" id="lbfBtn" aria-label="أنظمة النواة الرقمية" title="أنظمة النواة الرقمية" aria-haspopup="true" aria-expanded="false" aria-controls="lbfPop" hidden></button></div>
   <div class="who" id="who" hidden><span class="av" id="av" role="button" tabindex="0" aria-label="ملفي" style="cursor:pointer"></span><div><b id="nm"></b><small id="job"></small></div><p class="cnt" id="cnt" style="margin:0"><strong></strong><span></span></p></div>
   <div class="who" id="pwho" hidden><span class="av" id="pav"></span><div><b id="pnm"></b><small id="pjob" style="white-space:pre-line"></small></div></div>
 </div></div>
@@ -377,10 +380,11 @@ html{scroll-padding-top:96px}
   $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-pop" id="lbfPop" role="dialog" aria-label="أنظمة النواة الرقمية" hidden><nav class="lbf-sys">' +
     UB_SYS.map(function (s) { return '<a href="/' + s[0] + '" target="_blank" rel="noopener"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + "</nav></div>" +
     '<div class="lbf-top"><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="26" height="26"><b>النواة الرقمية</b></span>' +
-    '<button type="button" class="lbf-open" id="lbfBtn" aria-label="أنظمة النواة الرقمية" title="أنظمة النواة الرقمية" aria-haspopup="true" aria-expanded="false" aria-controls="lbfPop" hidden>' + ubIco("layers") + "</button></div></footer>";
-  /* زر الأنظمة يفتح قائمتها إلى أعلى، ولا يظهر إلا بعد تسجيل الدخول. اللمس خارجها أو زر الهروب يغلقها */
+    '<button type="button" id="out" aria-label="تسجيل الخروج" title="تسجيل الخروج" hidden></button></div></footer>';
+  /* زر الأنظمة في الترويسة (أيقونة لوحة التحكم) يفتح قائمتها، ولا يظهر إلا بعد تسجيل الدخول. اللمس خارجها أو زر الهروب يغلقها */
   (function () {
     var pop = $("lbfPop"), btn = $("lbfBtn");
+    btn.innerHTML = ubIco("apps");
     var show = function (on) { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
     btn.onclick = function () { show(pop.hidden); };
     pop.addEventListener("touchstart", function () {}, { passive: true });
