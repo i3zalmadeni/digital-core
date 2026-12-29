@@ -40,7 +40,7 @@ body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>m
 .pop{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.35)}}
 #list.enter section{animation:rise .5s both}#list.enter section:nth-child(2){animation-delay:.08s}#list.enter section:nth-child(3){animation-delay:.16s}#list.enter section:nth-child(4){animation-delay:.24s}
 #list.enter .row{animation:slide .45s both}#list.enter .row:nth-of-type(3){animation-delay:.07s}#list.enter .row:nth-of-type(4){animation-delay:.14s}#list.enter .row:nth-of-type(n+5){animation-delay:.21s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes slide{from{opacity:0;transform:translateY(16px)}}
 .row.unseen .ic{animation:wiggle 4s ease-in-out infinite}@keyframes wiggle{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-9deg)}92%{transform:rotate(7deg)}96%{transform:rotate(-3deg)}}
 .lnw .tiles button.on .i{animation:pop .45s ease}
 .lnw button.pri:not(:disabled){position:relative;overflow:hidden}
@@ -306,7 +306,7 @@ html{scroll-padding-top:96px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 /* انتقال الصفحات: الدخول من اليسار، والرجوع من اليمين، وتتابع العناصر */
 .pg-f{animation:pgf .42s cubic-bezier(.22,.8,.24,1) backwards}.pg-b{animation:pgb .42s cubic-bezier(.22,.8,.24,1) backwards}
-@keyframes pgf{from{opacity:0;transform:translateX(-46px)}}@keyframes pgb{from{opacity:0;transform:translateX(46px)}}
+@keyframes pgf{from{opacity:0;transform:translateY(30px)}}@keyframes pgb{from{opacity:0;transform:translateY(-24px)}}
 :is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*){animation:pgu .45s cubic-bezier(.22,.8,.24,1) backwards}
 :is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(2){animation-delay:.07s}:is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(3){animation-delay:.14s}:is(.pg-f,.pg-b) :is(.nw-rc,.nw-ev,.nw-in>*,.sheet>*):nth-child(n+4){animation-delay:.2s}
 @keyframes pgu{from{opacity:0;transform:translateY(18px)}}
