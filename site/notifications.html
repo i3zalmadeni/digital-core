@@ -290,7 +290,7 @@ html{scroll-padding-top:96px}
 .nw-sts{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.nw-sts::-webkit-scrollbar{display:none}
 .lnw .nw-st{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;border:0;background:none;padding:0;box-shadow:none}
 .nw-st i{margin-bottom:5px;font-style:normal;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:conic-gradient(#0da9a6,#f0b34a,#f0892e,#0da9a6)}.nw-st.on i{box-shadow:0 0 0 3px var(--new)}
-.nw-sts{padding-top:6px}.nw-st i{position:relative}.nw-st .nw-num{position:absolute;top:-3px;inset-inline-start:-3px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:800;line-height:1;background:var(--new);color:#3b2a06;border:2px solid var(--surface);font-variant-numeric:tabular-nums}
+.nw-order{display:flex;gap:6px;margin:0 0 6px}.lnw .nw-order button{min-height:34px;padding:4px 14px;border-radius:99px;font-size:.8rem;color:var(--muted)}.lnw .nw-order button[aria-pressed=true]{background:var(--newbg);border-color:var(--new);color:var(--newink)}.nw-sts{padding-top:6px}.nw-st i{position:relative}.nw-st .nw-num{position:absolute;top:-3px;inset-inline-start:-3px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:800;line-height:1;background:var(--new);color:#3b2a06;border:2px solid var(--surface);font-variant-numeric:tabular-nums}
 .nw-st .nw-av{width:58px;height:58px;font-size:1.05rem;border:3px solid var(--surface)}.nw-st>span{max-width:72px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.76rem;color:var(--muted)}.nw-st.on>span{color:var(--ink);font-weight:800}
 .nw-feed{max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
 .nw-feed .nw-rc{display:flex;align-items:flex-start;gap:11px;padding:14px 13px;border:0;border-radius:0;box-shadow:none;background:none;cursor:pointer;overflow:visible}.nw-feed .nw-rc+.nw-rc{border-top:1px solid var(--line)}
@@ -344,7 +344,7 @@ html{scroll-padding-top:96px}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=36"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=37"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);

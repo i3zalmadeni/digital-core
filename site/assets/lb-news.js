@@ -165,13 +165,15 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       (x.images[0] ? '<div class="nw-shot">' + pic(x.images[0]) + (x.images.length > 1 ? "<span>" + x.images.length + " صور</span>" : "") + "</div>" : "") +
       '<div class="nw-pa">' + (x.location ? "<span>" + I.pin + esc(x.location) + "</span>" : "") + '<button type="button" class="nw-open" data-r="' + esc(x.rid) + '">التقرير كاملاً</button></div></div></article>';
   }
+  var order = "most";
   // دوائر المنفّذين أعلى الخط الزمني، والضغط عليها يفرز تقاريره
   function faces(L) {
     var seen = {}, list = [];
     L.forEach(function (x) { if (x.who && !seen[x.who]) list.push(x); if (x.who) seen[x.who] = (seen[x.who] || 0) + 1; });
-    list.sort(function (a, b) { return short(a.who).localeCompare(short(b.who), "ar"); });
+    list.sort(function (a, b) { return (order === "most" && seen[b.who] - seen[a.who]) || short(a.who).localeCompare(short(b.who), "ar"); });
+    var by = function (k, t) { return '<button type="button" data-sort="' + k + '" aria-pressed="' + (order === k) + '">' + t + "</button>"; };
     var one = function (v, face, label, sid) { return '<button type="button" class="nw-st' + (pick.who === v ? " on" : "") + '"' + (sid ? ' data-sid="' + esc(sid) + '"' : "") + ' data-face="' + esc(v) + '" aria-pressed="' + (pick.who === v) + '"><i>' + face + "</i>" + label.map(function (t) { return t ? "<span>" + esc(t) + "</span>" : ""; }).join("") + "</button>"; };
-    return '<div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face) + '<em class="nw-num" aria-label="عدد التقارير ' + seen[x.who] + '">' + seen[x.who] + "</em>", parts(x.who), x.sid); }).join("") + "</div>";
+    return '<div class="nw-order" role="group" aria-label="ترتيب المعلمين">' + by("most", "الأكثر تقارير") + by("abc", "أبجديًا") + '</div><div class="nw-sts">' + one("", '<span class="nw-av">الكل</span>', ["الجميع"]) + list.map(function (x) { return one(x.who, avatar(x.who, x.face) + '<em class="nw-num" aria-label="عدد التقارير ' + seen[x.who] + '">' + seen[x.who] + "</em>", parts(x.who), x.sid); }).join("") + "</div>";
   }
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
@@ -382,6 +384,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
       if (his) { pick.who = his.who; shown = 10; keep = 0; if (location.hash === "#news/done") paint(); else location.hash = "news/done"; return; }
     }
     if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
+    if (b.dataset.sort) { order = b.dataset.sort; keep = scrollY; paint(); return; }
     if ("back" in b.dataset) { history.back(); return; }
     if ("face" in b.dataset) { pick.who = b.dataset.face; shown = 10; keep = scrollY; var x = box.querySelector(".nw-sts").scrollLeft; paint().then(function () { box.querySelector(".nw-sts").scrollLeft = x; }); return; }
     if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
