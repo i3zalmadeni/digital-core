@@ -145,11 +145,10 @@ window.lbNews = function (sb, box, esc, whoami) {
   function reportPage(x) {
     var part = function (t, v) { return v ? "<h4>" + t + "</h4><p>" + esc(v) + "</p>" : ""; };
     var meta = [["مكان التنفيذ", x.location], ["الوقت / المدة", x.time], ["المشاركون", x.participants], ["المستفيدون", x.beneficiaries]].filter(function (m) { return m[1]; });
-    return '<button type="button" class="back" data-list>→ كل التقارير</button><article class="nw-page"><h2>' + esc(x.title) + "</h2>" + person(x, "big") + facts(x) +
-      (x.images.length ? '<div class="nw-pics">' + pic(x.images[0]) + "</div>" : "") +
+    return '<button type="button" class="back" data-list>→ كل التقارير</button><article class="nw-page"><header class="nw-hero' + (x.images[0] ? "" : " none") + '">' + (x.images[0] ? pic(x.images[0]).replace('loading="lazy" ', "") : "") + "<h2>" + esc(x.title) + '</h2></header><div class="nw-in">' + person(x, "big") + facts(x) +
       part("ما نُفِّذ", x.description) + part("المخرجات", x.outputs) + part("التحديات", x.challenges) + part("التوصيات", x.corrective) +
       (meta.length ? "<dl>" + meta.map(function (m) { return "<dt>" + m[0] + "</dt><dd>" + esc(m[1]) + "</dd>"; }).join("") + "</dl>" : "") +
-      '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></article>';
+      '<a class="nw-b pri nw-go" href="/smart-plans/' + (x.programId != null ? "#p-" + encodeURIComponent(x.programId) : "") + '" target="_blank" rel="noopener">اطّلع على التقرير في بوابة الخطط الذكية</a></div></article>';
   }
   var DRAW = {
     next: function (L) {
