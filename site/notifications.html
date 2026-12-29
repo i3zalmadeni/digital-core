@@ -148,11 +148,12 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 }
 /* يحدث في لبيد */
 @media (max-width:430px){.top1{gap:8px}.bar .mark{width:40px;height:40px}.bar .top1 button{width:38px;height:38px;border-radius:12px}.bar .ttl h1{font-size:1.18rem;white-space:nowrap}.ttl small{font-size:.74rem;white-space:nowrap}}
-#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}#nwk:empty{display:none}
-.lnw #nwk button{display:flex;gap:9px;align-items:center;text-align:start;padding:8px;min-height:62px;border-radius:16px;box-shadow:var(--shadow);min-width:0}
-#nwk button>span:last-child{flex:1;min-width:0;display:block}#nwk button>span:last-child b{display:block;color:var(--brand2);font-size:.76rem;line-height:1.45}
-#nwk small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:.72rem;font-weight:500;line-height:1.45}
-.nw-mini{flex:none;width:42px;height:46px;border-radius:12px;object-fit:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0a4750,#052b33);color:#cfe8ec;font-size:.6rem;font-weight:500;line-height:1.2}.nw-mini b{font-size:1.15rem;color:var(--new);line-height:1.15}.nw-mini .i{width:20px;height:20px}
+.mark{cursor:pointer;-webkit-tap-highlight-color:transparent}.mark:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+#nwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0 6px}
+.lnw #nwk button{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 8px;min-height:54px;border-radius:16px;box-shadow:var(--shadow);font-size:.86rem;line-height:1.45;min-width:0}
+.lnw #nwk button.d{background:linear-gradient(160deg,#0a4750,#052b33);border-color:#0a4750;color:#fff}.lnw #nwk .d .i{color:var(--new)}
+.lnw #nwk button.g{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
+#nwk .i{width:20px;height:20px}
 /* الخانتان في أسفل الصفحة فوق التذييل */
 @media (max-width:999px){main.lnw{display:flex;flex-direction:column}main.lnw>*{width:100%}#app:not([hidden]),#home:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}#nwk{margin-top:auto}}
 .nw-to{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border:1px solid var(--brand2);border-radius:13px;color:var(--brand2);font-weight:800;font-size:.9rem;text-decoration:none;text-align:center}
@@ -194,7 +195,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 </head>
 <body class="pubsite">
 <div class="bar" id="bar"><div class="in">
-  <div class="top1"><span class="mark" id="mark"></span><div class="ttl"><h1>إشعارات لبيد</h1><small>متوسطة لبيد بن ربيعة</small></div>
+  <div class="top1"><span class="mark" id="mark" role="button" tabindex="0" aria-label="الصفحة الرئيسية للإشعارات"></span><div class="ttl"><h1>إشعارات لبيد</h1><small>متوسطة لبيد بن ربيعة</small></div>
     <button type="button" id="nws" aria-label="يحدث في لبيد" title="يحدث في لبيد" hidden></button><button type="button" id="ref" aria-label="تحديث" hidden></button><button type="button" id="out" aria-label="تسجيل الخروج" hidden></button></div>
   <div class="who" id="who" hidden><span class="av" id="av"></span><div><b id="nm"></b><small id="job"></small></div><p class="cnt" id="cnt" style="margin:0"><strong></strong><span></span></p></div>
 </div></div>
@@ -207,7 +208,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     <div class="note warn" id="warn" role="alert" hidden><span>تعذر تحميل بعض الأقسام.</span><button type="button" id="retry">إعادة المحاولة</button></div>
     <div class="seg" id="seg"><i></i><button type="button" data-tab="new"></button><button type="button" data-tab="ok"></button></div>
     <div id="list" aria-live="polite"><div class="empty">جارٍ التحميل…</div></div>
-    <div id="nwk" aria-label="يحدث في لبيد"></div>
+    <div id="nwk" aria-label="يحدث في لبيد"><button type="button" class="d" data-news="news">مواعيدك القادمة</button><button type="button" class="g" data-news="news/done">اطّلع على آخر الأعمال</button></div>
   </div>
   <div id="detail" hidden></div>
 </div>
@@ -217,7 +218,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=6"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=7"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -235,6 +236,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
     x: '<path d="M6 6l12 12M18 6L6 18"/>', pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', clear: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
   $("mark").innerHTML = icon("bell") + "<u></u>"; $("ref").innerHTML = icon("ref"); $("out").innerHTML = icon("out"); $("nws").innerHTML = icon("pulse"); $("hide").innerHTML = icon("x");
+  [].forEach.call($("nwk").children, function (b, i) { b.insertAdjacentHTML("afterbegin", icon(i ? "task" : "cal")); });
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var rows = [], items = [], filter = "", tab = "new", prev = null, chain = Promise.resolve(), seen = [], reg = null, key = null, me = null, mySig = "", failed = false, current = null;
@@ -578,6 +580,15 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   var me_in = false;
   $("nwk").onclick = function (e) { var b = e.target.closest("[data-news]"); if (b) location.hash = b.dataset.news; };
   $("nws").onclick = function () { location.hash = /^#news/.test(location.hash) ? "" : "news"; };
+  // الجرس يعيدك إلى الصفحة الرئيسية للإشعارات من أي مكان
+  $("mark").onclick = function () {
+    if ($("app").hidden && $("news").hidden) return;
+    current = null; filter = ""; tab = "new"; $("msg").textContent = "";
+    if (location.hash) history.pushState(null, "", location.pathname + location.search);
+    if (!$("news").hidden) route(); else { layout(); draw(); }
+    scrollTo(0, 0);
+  };
+  $("mark").onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.click(); } };
   function openLinked() {
     var m = location.hash.match(/^#go=(.+)$/); if (!m || $("app").hidden) return;
     var u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
@@ -587,7 +598,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   }
   $("tabs").onclick = function (e) { var b = e.target.closest("[data-s]"); if (b) swap(function () { filter = filter === b.dataset.s ? "" : b.dataset.s; draw(); enter(); }); };
   $("seg").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); enter(); } };
-  $("ref").onclick = async function () { if (!$("news").hidden) { await news.refresh(); return; } news.peek(true); await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
+  $("ref").onclick = async function () { if (!$("news").hidden) { await news.refresh(); return; } await load(); toast(failed ? "لم يكتمل التحديث" : "حُدّثت القائمة"); };
   $("retry").onclick = load;
   $("hide").onclick = function () { $("act").hidden = true; try { localStorage.setItem("lbeed-nopush", "1"); } catch (e) {} };
   $("list").onclick = async function (e) { if (e.target.closest("#all")) { await read(); load(); return; } var b = e.target.closest("[data-key]"); if (!b) return; var x = items.find(function (i) { return i.key === b.dataset.key; }); if (x) openItem(x); };
@@ -616,7 +627,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
   async function show() {
     var s = (await sb.auth.getSession()).data.session;
     $("login").hidden = !!s; $("app").hidden = !s; $("out").hidden = $("ref").hidden = $("nws").hidden = !s; me_in = !!s; $("bar").classList.toggle("tall", !!s);
-    if (s) { layout(); await profile(s.user.id); news.peek(); await load(); device(); openLinked(); route(); }
+    if (s) { layout(); await profile(s.user.id); await load(); device(); openLinked(); route(); }
   }
   $("login").onsubmit = async function (e) {
     e.preventDefault(); var v = $("u").value.trim().toLowerCase(); $("msg").textContent = "جارٍ الدخول…";

@@ -198,19 +198,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     else if ("more" in b.dataset) { shown += 10; keep = scrollY; paint(); }
   });
   box.addEventListener("change", function (e) { if (e.target.id === "nwP") { prog = e.target.value; shown = 10; keep = 0; paint(); } });
-  // خانتا أسفل الصفحة: مواعيدك القادمة، وآخر الأعمال
-  async function peek() {
-    var el = document.getElementById("nwk"); if (!el) return;
-    var got = await Promise.all(["next", "done"].map(function (k) { return soft(async function () { return (data[k] = data[k] || (await LOAD[k]())); }); }));
-    var L = got[0] || [], own = L.find(function (e) { return e.why; }), e = own || L[0], x = got[1] && got[1][0];
-    var card = function (to, pre, title, sub) { return '<button type="button" data-news="' + to + '">' + pre + "<span><b>" + title + "</b><small>" + esc(sub) + "</small></span></button>"; };
-    el.innerHTML = card("news", '<span class="nw-mini">' + (e ? "<b>" + esc(date(e.day, { day: "numeric" })) + "</b>" + esc(date(e.day, { month: "short" })) : I.cal) + "</span>",
-        own || !e ? "مواعيدك القادمة" : "المواعيد القادمة", e ? e.title : got[0] ? "لا مواعيد قريبة" : "اعرض المواعيد") +
-      card("news/done", x && x.images[0] ? '<img class="nw-mini" alt="" src="' + esc(x.images[0]) + '">' : '<span class="nw-mini">' + I.plan + "</span>",
-        "اطّلع على آخر الأعمال", x ? x.title : got[1] ? "لا تقارير بعد" : "اعرض التقارير");
-  }
   return {
-    peek: function (fresh) { if (fresh) data = {}; return peek(); },
     open: function () { data = {}; prog = ""; shown = 10; keep = 0; paint(); },
     show: paint,
     refresh: function () { data = {}; return paint(); }
