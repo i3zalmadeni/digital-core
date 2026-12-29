@@ -334,10 +334,18 @@ html{scroll-padding-top:96px}
 .lbf{background:#042028;border-top:0}
 .lbf-top{position:relative}.lbf-top::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
 .lbf-core{color:#fff}.lbf-moe b{color:#fff}.lbf-moe small{color:#9fc4cb}
-/* الشريط داخل الترويسة */
-.bar .lbf-row{position:relative;z-index:1;margin-top:2px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.lbf-row[hidden],.bar:has(#who[hidden]) .lbf-row{display:none}
-@media print{.lbf,.lbf-row{display:none}}
+/* خط فوق شريط الأنظمة يفصله عن محتوى الصفحة، مثل الخط الذي تحته */
+.lbf::before{content:"";height:3px;background:linear-gradient(90deg,#0f8a94,#22b3b8 45%,#f0a530 75%,#0f8a94)}
+.lbf-row[hidden],.lbf:has(.lbf-row[hidden])::before{display:none}
+/* شريط الأنظمة ذهبي ليتميّز عن التذييل الداكن، والضغط يبيّض الأيقونة */
+.lbf .lbf-row{background:linear-gradient(135deg,#f8d183,#f0b34a 55%,#e9a23b)}
+.lbf .lbf-sys a{color:#2e2004}.lbf .lbf-sys a+a::before{background:rgba(46,32,4,.22)}
+.lbf .lbf-sys span{background:#052b33;border-color:#052b33;color:#f8d183}
+.lbf .lbf-sys a:active span,.lbf .lbf-sys a:focus-visible span,.lbf .lbf-sys a:hover span{background:#fff;border-color:#fff;color:#8a5a00}
+.lbf .lbf-sys a:active small,.lbf .lbf-sys a:focus-visible small,.lbf .lbf-sys a:hover small{color:#000}
+.lbf .lbf-row .lbf-ar{width:28px;height:28px;border-radius:50%;background:#fff;color:#052b33;font-size:1.3rem;display:grid;place-items:center;padding-bottom:3px;box-shadow:0 2px 6px rgba(46,32,4,.3)}
+.lbf .lbf-row .lbf-ar[hidden]{display:none}
+@media print{.lbf{display:none}}
 /* رقم المطلوب اعتماده فوق صورة المعلم */
 #cnt{display:none!important}
 .bar .av#av{position:relative}
@@ -379,7 +387,7 @@ html{scroll-padding-top:96px}
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var SYS = { smart_plans: "الخطط الذكية", qiyami: "قيمي", indibati: "انضباطي", smart_exams: "الاختبارات الذكية", core: "النواة الرقمية", teachers_community: "المجتمع المهني", self_evaluation: "التقويم المدرسي", facilities: "احجز مرفق", athar: "أثر", meetings: "الاجتماعات الذكية", mirat: "مرآة" };
   $("ftr").outerHTML = '<footer class="lbf"><div class="lbf-top"><span class="lbf-core"><img src="assets/core-logo.svg" alt="" width="34" height="34"><b>النواة الرقمية</b></span><span class="lbf-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></span></div>' +
-    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">‹</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">›</button></div>' +
+    '<div class="lbf-row"><button type="button" class="lbf-ar" data-d="1" aria-label="الأنظمة السابقة">‹</button><nav class="lbf-sys" aria-label="لوحات تحكم أنظمة النواة الرقمية">' + UB_SYS.map(function (s, k) { return '<a href="/' + s[0] + '" target="_blank" rel="noopener" title="' + s[1] + '" aria-label="لوحة تحكم ' + s[1] + '"><span>' + ubIco(s[2]) + "</span><small>" + s[1] + "</small></a>"; }).join("") + '</nav><button type="button" class="lbf-ar" data-d="-1" aria-label="الأنظمة التالية">›</button></div>' +
     '</footer>';
   /* صف الأنظمة: سهمان للتنقل، ولمس الأيقونة يلوّنها بالذهبي (سفاري يحتاج مستمع اللمس) */
   (function () {
@@ -388,8 +396,8 @@ html{scroll-padding-top:96px}
     /* السهمان يظهران فقط إن لم تتسع الشاشة لكل الأنظمة */
     var fit = function () { var ar = document.querySelectorAll(".lbf-ar"); ar[0].hidden = ar[1].hidden = true; var over = row.scrollWidth > row.clientWidth + 2; ar[0].hidden = ar[1].hidden = !over; row.style.justifyContent = over ? "" : "center"; };
     addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(row); fit();
-    /* شريط الأنظمة في أعلى الصفحة، ولا يظهر إلا بعد تسجيل الدخول */
-    var strip = document.querySelector(".lbf-row"); strip.hidden = true; $("who").before(strip);
+    /* شريط الأنظمة لا يظهر إلا بعد تسجيل الدخول */
+    var strip = document.querySelector(".lbf-row"); strip.hidden = true;
     [].forEach.call(document.querySelectorAll(".lbf-ar"), function (b) { b.onclick = function () { row.scrollBy({ left: b.dataset.d * row.clientWidth, behavior: "smooth" }); }; });
   })();
   var P = {
