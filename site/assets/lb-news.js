@@ -1,5 +1,5 @@
 /* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: المواعيد القادمة وتقارير التنفيذ. قراءة فقط ولا تكتب شيئاً. */
-window.lbNews = function (sb, box, esc, whoami, turned) {
+window.lbNews = function (sb, box, esc, whoami, turned, headed) {
   var data = {}, keep = 0, pick = { plan: "", who: "" }, find = "", finding = false, shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
   var TABS = [["next", "المواعيد القادمة"], ["done", "التقارير"]];
   var KIND = { meeting: "اجتماع", program: "برنامج", task: "مهمة", deadline: "موعد", calendar: "تقويم" };
@@ -196,7 +196,7 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
     var find1 = function (L, k) { return (L || []).find(function (x) { return String(x[k]) === String(id); }); };
     var s = find1(r[0], "id"), p = find1(r[1], "staff_id") || {}, c = find1(r[3], "staff_id") || {};
     var back = '<button type="button" class="back" data-back>→ رجوع</button>';
-    if (!s) return back + '<div class="empty">تعذر عرض الملف.</div>';
+    if (!s) return { head: null, html: back + '<div class="empty">تعذر عرض الملف.</div>' };
     var job = ((r[5] || []).find(function (j) { return j.code === s.job_title && j.category === s.category; }) || {}).name_ar || "";
     var chips = function (a) { return '<div class="nw-chips">' + a.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; };
     var some = function (v) { return Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []; };
@@ -214,12 +214,13 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
       return g ? esc(g.name) : "";
     }).filter(Boolean);
     var head = [p.headline, [job, s.specialty].filter(Boolean).join("، ")].filter(Boolean);
-    return back + '<article class="nw-prof"><header>' + avatar(s.full_name, P[s.id], "big") + "<h2>" + esc(s.full_name) + "</h2>" + head.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + '</header><i class="nw-strip"></i>' +
+    // الاسم والصورة في ترويسة الصفحة كالرئيسية، والبيانات تحتها
+    return { head: { name: s.full_name, sub: head.join("\n"), face: P[s.id] }, html: back + '<article class="nw-prof">' +
       part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
       part("معلومات عامة", box1(about)) +
       part("المهارات", skills.length ? box1(chips(skills)) : "") +
       part("المجتمعات المنضم إليها", groups.length ? box1('<div class="nw-chips">' + groups.map(function (g) { return "<span>" + g + "</span>"; }).join("") + "</div>") : "") +
-      '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>';
+      '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>' };
   }
   var DRAW = {
     next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
@@ -263,10 +264,11 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
   }
   async function paint() {
     var w = at(), k = w.tab, n = ++seq;
+    if (headed) headed(w.person ? { name: "", sub: "", face: null } : null);
     if (w.person) {
       box.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
       var card = await profile(w.person);
-      if (n === seq) { box.innerHTML = card; moveTo(w); scrollTo(0, 0); }
+      if (n === seq) { if (headed) headed(card.head); box.innerHTML = card.html; moveTo(w); scrollTo(0, 0); }
       return;
     }
     var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">' + (k === "done" ? "تقارير لبيد" : "المواعيد القادمة") + "</h2>";
