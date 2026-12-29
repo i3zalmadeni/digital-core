@@ -75,6 +75,8 @@ body.pubsite>.bar,body.pubsite>#ftr,body.pubsite>footer{flex:none}body.pubsite>m
 .lnw .tiles button.on{background:linear-gradient(135deg,#f6c25e,#f0a530);border-color:#f0a530;color:#2b1d03}
 .lnw .tiles button.on b{background:var(--lbn);color:#fff}
 .lnw .tiles.ok button.on{background:var(--okc);border-color:var(--okc);color:#fff}
+/* على الجوال: بطاقات الفرز أصغر وبهامش أوسع من الجانبين */
+@media (max-width:699px){.tiles{margin-inline:18px;gap:8px}.lnw .tiles button{padding:7px 2px 6px;gap:2px;border-radius:14px;font-size:.72rem;min-height:0}.tiles button .i{width:18px;height:18px}.tiles button b{min-width:17px;height:17px;line-height:17px;font-size:.66rem;top:-6px;inset-inline-start:-12px}}
 
 /* الجديد / المعتمد */
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px;margin:14px 0 4px}
@@ -284,8 +286,8 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 @keyframes pgu{from{opacity:0;transform:translateY(18px)}}
 .nw-rc:active,.nw-ev:active{transform:scale(.97);transition:transform .12s}
 /* المنشور تحت الإصبع أغمق قليلًا، حتى أثناء التمرير */
-.nw-feed .nw-rc{transition:background-color .18s}.nw-feed .nw-rc.touch,.nw-feed .nw-rc:active{background:color-mix(in srgb,var(--brand) 14%,var(--surface));transform:none}
-@media (hover:hover){.nw-feed .nw-rc:hover{background:color-mix(in srgb,var(--brand) 9%,var(--surface))}}
+.nw-feed .nw-rc{transition:background-color .18s}.nw-feed .nw-rc.touch,.nw-feed .nw-rc:active{background:color-mix(in srgb,var(--brand) 6%,var(--surface));transform:none}
+@media (hover:hover){.nw-feed .nw-rc:hover{background:color-mix(in srgb,var(--brand) 4%,var(--surface))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/arabic-400.css">
