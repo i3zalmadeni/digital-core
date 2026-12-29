@@ -375,9 +375,13 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
   box.addEventListener("click", function (e) {
     var b = e.target.closest("button"), post = e.target.closest("[data-post]");
     if (!b) { if (post) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(post.dataset.post); } return; }
+    // في التقارير: الضغط على صورة المعلم يفرز تقاريره، لا يفتح ملفه
+    if (b.dataset.p && /^#news\/(done$|r\/)/.test(location.hash)) {
+      var his = (data.done || []).find(function (i) { return String(i.sid) === b.dataset.p; });
+      if (his) { pick.who = his.who; shown = 10; keep = 0; if (location.hash === "#news/done") paint(); else location.hash = "news/done"; return; }
+    }
     if (b.dataset.p) { if (!/^#news\/p\//.test(location.hash)) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.p); } return; }
     if ("back" in b.dataset) { history.back(); return; }
-    if (b.dataset.sid && e.target.closest(".nw-av")) { keep = scrollY; location.hash = "news/p/" + encodeURIComponent(b.dataset.sid); return; }
     if ("face" in b.dataset) { pick.who = b.dataset.face; shown = 10; keep = scrollY; var x = box.querySelector(".nw-sts").scrollLeft; paint().then(function () { box.querySelector(".nw-sts").scrollLeft = x; }); return; }
     if (b.dataset.t) { keep = 0; location.hash = b.dataset.t === "done" ? "news/done" : "news"; }
     else if (b.dataset.r) { keep = scrollY; location.hash = "news/r/" + encodeURIComponent(b.dataset.r); }
