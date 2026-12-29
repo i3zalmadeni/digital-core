@@ -1,5 +1,5 @@
 /* «يحدث في لبيد» المصغّرة داخل «إشعارات لبيد»: المواعيد القادمة وتقارير التنفيذ. قراءة فقط ولا تكتب شيئاً. */
-window.lbNews = function (sb, box, esc, whoami) {
+window.lbNews = function (sb, box, esc, whoami, turned) {
   var data = {}, keep = 0, pick = { plan: "", who: "" }, find = "", finding = false, shown = 10, A = "ar-SA-u-ca-gregory-nu-latn";
   var TABS = [["next", "المواعيد القادمة"], ["done", "التقارير"]];
   var KIND = { meeting: "اجتماع", program: "برنامج", task: "مهمة", deadline: "موعد", calendar: "تقويم" };
@@ -212,7 +212,8 @@ window.lbNews = function (sb, box, esc, whoami) {
       part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
       part("المجتمعات المنضم إليها", groups ? '<ul class="nw-gs">' + groups + "</ul>" : "") +
       part("معلومات عامة", info.length ? "<dl>" + info.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "") +
-      part("نبذة", p.bio ? "<p>" + esc(p.bio) + "</p>" : "") + "</div></article>";
+      part("نبذة", p.bio ? "<p>" + esc(p.bio) + "</p>" : "") +
+      '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></div></article>';
   }
   var DRAW = {
     next: function (L) { return '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>"; },
@@ -247,13 +248,19 @@ window.lbNews = function (sb, box, esc, whoami) {
 
   // العنوان: #news للمواعيد، و#news/done للتقارير، و#news/r/المعرّف لصفحة التقرير
   function at() { var p = location.hash.split("/"); return p[1] === "p" ? { tab: "done", person: decodeURIComponent(p[2] || "") } : p[1] === "r" ? { tab: "done", id: decodeURIComponent(p[2] || "") } : { tab: p[1] === "done" ? "done" : "next" }; }
-  var seq = 0;
+  var seq = 0, shownAt = "", depth = 0;
+  // تُحرَّك الصفحة عند الانتقال إليها فقط، لا عند الفرز داخلها
+  function moveTo(w) {
+    var h = location.hash; if (h === shownAt) return;
+    var d = w.person || w.id ? 2 : 1, back = d < depth || (d === 1 && depth === 1 && w.tab === "next");
+    shownAt = h; depth = d; if (turned) turned(back);
+  }
   async function paint() {
     var w = at(), k = w.tab, n = ++seq;
     if (w.person) {
       box.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
       var card = await profile(w.person);
-      if (n === seq) { box.innerHTML = card; scrollTo(0, 0); }
+      if (n === seq) { box.innerHTML = card; moveTo(w); scrollTo(0, 0); }
       return;
     }
     var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">يحدث في لبيد</h2><div class="nw-t">' +
@@ -269,6 +276,7 @@ window.lbNews = function (sb, box, esc, whoami) {
     } catch (e) { delete data[k]; html = '<div class="empty">تعذر التحميل. <button type="button" data-again>إعادة المحاولة</button></div>'; }
     if (n !== seq) return;
     box.innerHTML = head + html;
+    moveTo(w);
     scrollTo(0, w.id ? 0 : keep);
   }
 
@@ -381,7 +389,7 @@ window.lbNews = function (sb, box, esc, whoami) {
   });
   return {
     story: openStory,
-    open: function () { data = {}; pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); },
+    open: function () { shownAt = ""; depth = 0; data = {}; pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); },
     show: paint,
     refresh: function () { data = {}; return paint(); }
   };
