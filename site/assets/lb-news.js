@@ -182,7 +182,6 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
   }
   // ملف المنسوب بتوزيع «الملف المهني» في المجتمع المهني. التأمل المهني لا يُعرض هنا. ما لا تسمح القاعدة للمستخدم بقراءته لا يظهر
   var SKILLS = [["skills_pedagogical", "المهارات التربوية"], ["skills_digital", "المهارات الرقمية"], ["skills_specialty", "المهارات التخصصية"], ["skills_leadership", "مهارات القيادة"], ["skills_collab", "التواصل والتعاون"], ["skills_ai", "توظيف الذكاء الاصطناعي"]];
-  var GKIND = { course: "دورة", workshop: "ورشة", certificate: "شهادة", award: "تكريم / جائزة", visit: "زيارة", publication: "إنتاج معرفي", other: "أخرى" };
   async function profile(id) {
     var get = function (t, cols, key) { return soft(function () { var q = sb.from(t).select(cols); return rows(key ? q.eq(key, id) : q); }); };
     var P = await people();
@@ -192,9 +191,7 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
       get("pc_community_members", "community_id,role,status", "staff_id"),
       get("staff_private", "staff_id,phone,email", "staff_id"),
       get("pc_communities", "id,name,kind,status"),
-      get("job_titles", "code,category,name_ar"),
-      get("pc_profile_items", "staff_id,section,title,organization,year_from,year_to,description,verified", "staff_id"),
-      get("pc_growth_records", "staff_id,kind,title,provider,done_on,hours,status", "staff_id")
+      get("job_titles", "code,category,name_ar")
     ]);
     var find1 = function (L, k) { return (L || []).find(function (x) { return String(x[k]) === String(id); }); };
     var s = find1(r[0], "id"), p = find1(r[1], "staff_id") || {}, c = find1(r[3], "staff_id") || {};
@@ -205,44 +202,23 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
     var some = function (v) { return Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []; };
     var part = function (t, body) { return body ? '<section class="nw-ps"><h3>' + t + "</h3>" + body + "</section>" : ""; };
     var box1 = function (body) { return body ? '<div class="nw-pc">' + body + "</div>" : ""; };
-    // القوائم الطويلة: أول ثلاثة، والباقي عند الطلب
-    var cards = function (L) { return L.slice(0, 3).join("") + (L.length > 3 ? '<details class="nw-more"><summary>عرض الكل (' + L.length + ")</summary>" + L.slice(3).join("") + "</details>" : ""); };
-    var item = function (i) {
-      var years = i.year_from && i.year_to ? i.year_from + " – " + i.year_to : i.year_to || i.year_from || "";
-      var meta = [i.organization, years].filter(Boolean).join("، ");
-      return box1("<b>" + esc(i.title) + "</b>" + (meta ? "<small>" + esc(meta) + "</small>" : "") + (i.description ? "<p>" + esc(i.description) + "</p>" : "") + '<em class="' + (i.verified ? "ok" : "") + '">' + (i.verified ? "موثّق من الإدارة" : "بيان ذاتي لم يُتحقق منه") + "</em>");
-    };
-    var rec = function (g) {
-      var meta = [GKIND[g.kind] || "", g.provider, g.done_on ? date(g.done_on, { day: "numeric", month: "long", year: "numeric" }) : "", Number(g.hours) ? Number(g.hours) + " ساعة" : ""].filter(Boolean).join("، ");
-      return box1("<b>" + esc(g.title) + "</b><small>" + esc(meta) + "</small>");
-    };
-    var items = (r[6] || []).filter(function (i) { return String(i.staff_id) === String(id); }).sort(function (a, b) { return (b.year_to || 0) - (a.year_to || 0); });
-    var recs = (r[7] || []).filter(function (g) { return String(g.staff_id) === String(id) && g.status === "approved"; }).sort(function (a, b) { return String(b.done_on || "").localeCompare(String(a.done_on || "")); });
-    var by = function () { var k = [].slice.call(arguments); return cards(items.filter(function (i) { return k.indexOf(i.section) > -1; }).map(item)); };
-    var grow = function (bucket) { return cards(recs.filter(function (g) { return (g.kind === "award" || g.kind === "certificate" ? "ach" : g.kind === "publication" ? "pub" : "dev") === bucket; }).map(rec)); };
-    var skills = SKILLS.map(function (k) { var v = some(p[k[0]]); return v.length ? box1("<b>" + k[1] + "</b>" + chips(v)) : ""; }).join("");
     var tel = String(c.phone || "").replace(/[^\d+]/g, ""), wa = tel.replace(/^\+/, "").replace(/^00/, "").replace(/^0(?=5)/, "966");
     var contact = (tel ? '<a class="nw-c" href="tel:' + esc(tel) + '"><small>اتصال</small><b dir="ltr">' + esc(c.phone) + '</b></a><a class="nw-c" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener"><small>واتساب</small><b>مراسلة</b></a>' : "") +
       (c.email ? '<a class="nw-c wide" href="mailto:' + esc(c.email) + '"><small>البريد</small><b dir="ltr">' + esc(c.email) + "</b></a>" : "");
-    var meta = [s.qualification, p.experience_years != null && p.experience_years !== "" ? p.experience_years + " سنة خبرة" : ""].filter(Boolean).join("، ");
-    var labelled = function (t, v) { return some(v).length ? "<small>" + t + "</small>" + chips(some(v)) : ""; };
-    var about = (meta ? "<small>" + esc(meta) + "</small>" : "") + (p.bio ? "<p>" + esc(p.bio) + "</p>" : "") + labelled("المواد", p.subjects) + labelled("الصفوف", p.grades) + labelled("الاهتمامات المهنية", p.interests);
+    // مختصر: حقائق قليلة، وأبرز المهارات. التفاصيل كاملةً في الملف المهني
+    var facts = [["المؤهل", s.qualification], ["الخبرة", p.experience_years ? p.experience_years + " سنة" : ""], ["المواد", some(p.subjects).join("، ")]].filter(function (x) { return x[1]; });
+    var about = facts.length ? "<dl>" + facts.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "";
+    var skills = SKILLS.reduce(function (all, k) { return all.concat(some(p[k[0]])); }, []).slice(0, 6);
     var groups = (r[2] || []).filter(function (m) { return m.status === "active"; }).map(function (m) {
       var g = (r[4] || []).find(function (x) { return x.id === m.community_id && x.status === "active"; });
-      return g ? box1("<b>" + esc(g.name) + "</b><small>" + (g.kind === "team" ? "فريق" : g.kind === "committee" ? "لجنة" : "مجتمع تعلم مهني") + (m.role === "leader" ? "، قائد" : m.role === "secretary" ? "، مقرر" : "") + "</small>") : "";
-    }).join("");
+      return g ? esc(g.name) : "";
+    }).filter(Boolean);
     var head = [p.headline, [job, s.specialty].filter(Boolean).join("، ")].filter(Boolean);
     return back + '<article class="nw-prof"><header>' + avatar(s.full_name, P[s.id], "big") + "<h2>" + esc(s.full_name) + "</h2>" + head.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + '</header><i class="nw-strip"></i>' +
-      part("معلومات عامة", box1(about)) +
       part("التواصل", contact ? '<div class="nw-cs">' + contact + "</div>" : "") +
-      part("المؤهلات والتراخيص", by("qualification", "license")) +
-      part("المهارات والكفايات", skills) +
-      part("الخبرات المهنية", by("experience")) +
-      part("التطوير المهني", grow("dev")) +
-      part("الممارسات التعليمية", by("practice")) +
-      part("الإنجازات والشهادات", grow("ach")) +
-      part("الإنتاج المعرفي", grow("pub")) +
-      part("المجتمعات المنضم إليها", groups) +
+      part("معلومات عامة", box1(about)) +
+      part("المهارات", skills.length ? box1(chips(skills)) : "") +
+      part("المجتمعات المنضم إليها", groups.length ? box1('<div class="nw-chips">' + groups.map(function (g) { return "<span>" + g + "</span>"; }).join("") + "</div>") : "") +
       '<a class="nw-full" href="/teachers-community/#/teacher/' + esc(encodeURIComponent(s.id)) + '">انتقل إلى الملف المهني</a></article>';
   }
   var DRAW = {
@@ -293,8 +269,7 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
       if (n === seq) { box.innerHTML = card; moveTo(w); scrollTo(0, 0); }
       return;
     }
-    var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">يحدث في لبيد</h2><div class="nw-t">' +
-      TABS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (t[0] === k ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    var head = w.id ? "" : '<button type="button" class="back" data-home>→ إشعاراتي</button><h2 class="nw-h">' + (k === "done" ? "تقارير لبيد" : "المواعيد القادمة") + "</h2>";
     if (!data[k]) box.innerHTML = head + '<div class="empty">جارٍ التحميل…</div>';
     var html;
     try {
@@ -425,6 +400,18 @@ window.lbNews = function (sb, box, esc, whoami, turned) {
     story: openStory,
     open: function () { shownAt = ""; depth = 0; data = {}; pick = { plan: "", who: "" }; find = ""; finding = false; shown = 10; keep = 0; paint(); },
     show: paint,
+    // بطاقات المواعيد لخانة «مواعيد»؛ الدعوة التي تنتظر الرد موجودة في القائمة فلا تتكرر
+    upcoming: async function () {
+      var L = (await events()).filter(function (e) { return !(e.invite && e.rsvp === "pending"); });
+      return L.length ? '<div class="nw-grid">' + L.map(eventCard).join("") + "</div>" : '<div class="empty">' + EMPTY.next + "</div>";
+    },
+    auto: async function () {
+      var w = at(), old = data;
+      if (finding || closeStory) return;
+      data = {};
+      if (box.hidden || w.id || w.person) return;
+      try { var L = await LOAD[w.tab](); data[w.tab] = L; keep = scrollY; await paint(); } catch (e) { data = old; }
+    },
     refresh: function () { data = {}; return paint(); }
   };
 };
