@@ -148,7 +148,7 @@ window.lbNews = function (sb, box, esc, whoami, turned, headed) {
     return '<article class="nw-ev ' + e.kind + (e.why ? " mine" : "") + '"><div class="nw-when"><small>' + esc(when) + "</small><b>" + esc(date(e.day, { day: "numeric" })) + "</b><small>" + esc(date(e.day, { month: "long" })) + "</small></div>" +
       '<div class="nw-body">' + (e.why ? '<p class="nw-why">' + esc(e.why) + "</p>" : "") + "<em>" + KIND[e.kind] + (e.state === "running" ? " · جارٍ الآن" : "") + "</em><h3>" + esc(e.title) + "</h3>" +
       line(I.clock, clock(e.starts_at)) + line(I.pin, link ? "عن بعد" : e.place) + (e.why ? "" : line(I.plan, e.plan ? "ضمن " + e.plan : e.team)) +
-      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face, "", e.sid) + "<span><small>المنفّذ</small><b>" + esc(e.owner) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
+      (e.owner ? '<div class="nw-who">' + avatar(e.owner, e.face, "", e.sid) + "<span><small>المنفّذ</small><b>" + esc(short(e.owner)) + "</b></span></div>" : "") + join + go(e) + "</div></article>";
   }
   var person = function (x, cls) { return x.who ? '<div class="nw-who">' + avatar(x.who, x.face, cls, x.sid) + "<span><small>منفّذ البرنامج</small><b>" + esc(short(x.who)) + "</b></span></div>" : ""; };
   var facts = function (x) { return line(I.cal, "تاريخ التنفيذ: " + day(x.at)) + line(I.plan, x.plan); };

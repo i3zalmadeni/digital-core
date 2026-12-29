@@ -266,7 +266,7 @@ main .sheet h3{margin:18px 0 6px;font-size:.98rem;color:var(--brand2)}
 .nw-pc b{display:block;font-size:.95rem}.nw-pc small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem}.nw-pc p{margin:6px 0 0;font-size:.88rem;line-height:1.8;white-space:pre-line}
 .nw-pc em{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--muted);font-style:normal;font-size:.72rem;font-weight:700}.nw-pc em.ok{background:var(--okbg);color:var(--okink)}
 .nw-pc dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.nw-pc dt{color:var(--muted);font-size:.82rem}.nw-pc dd{margin:0;font-weight:700;font-size:.88rem}
-#list .nw-grid{display:grid;gap:10px}
+#list .nw-grid{grid-column:1/-1;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}#list section>.empty{grid-column:1/-1}
 .nw-list{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
 .nw-list>header{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}.nw-list>header h3{margin:0;flex:1;font-size:.98rem;color:var(--ink)}.nw-list>header span{padding:1px 10px;border-radius:99px;background:var(--brandsoft);color:var(--brand2);font-size:.76rem;font-weight:800}
 .nw-row{border-bottom:1px solid var(--line)}.nw-list>.nw-row:last-child,.nw-all>.nw-row:last-child{border-bottom:0}
@@ -394,7 +394,7 @@ html{scroll-padding-top:96px}
 <div id="toast" role="status"></div>
 <div id="ftr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=41"></script>
+<script src="assets/chrome.js"></script><script src="assets/config.js"></script><script src="assets/lb-news.js?v=42"></script>
 <script>
 (function () {
   var C = window.APP_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
