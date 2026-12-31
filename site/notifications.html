@@ -480,6 +480,28 @@ html{scroll-padding-top:96px}
         } };
     });
   }
+  // توقيعا سلامة المظروف (لمعلم المادة) والمناوبة (كنترول وإدارية)
+  async function attests() {
+    var P = (await soft(sb.from("ex_periods").select("id,status").order("created_at", { ascending: false }))) || [], per = P.find(function (x) { return x.status === "open"; });
+    if (!per) return [];
+    var today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+    var G = { m1: "الأول المتوسط", m2: "الثاني المتوسط", m3: "الثالث المتوسط" };
+    var T = { duty_control: ["إعلام المعلمين بأن التصحيح للمادة يكون في نفس اليوم", "عدم إخراج الأوراق خارج المدرسة", "إغلاق الكنترول بعد نهاية عمل اليوم والتأكد من استلام الأوراق", "كتابة تقرير يومي عن المتأخرين في التصحيح والمراجعة"],
+      duty_admin: ["متابعة تصحيح المعلمين والمراجعين أولاً بأول", "إغلاق المدرسة بعد نهاية عمل اليوم", "متابعة أي ظرف طارئ للمدرسة", "عدم خروج المناوب إلا بعد خروج آخر معلم من المصححين والمراجعين", "عدم إخراج الأوراق خارج المدرسة"] };
+    // مناوبة مضت دون توقيع تبقى؛ والمظروف لا يُوقَّع قبل يومه
+    return ((await soft(sb.rpc("ex_attest_mine", { p_period: per.id }))) || []).filter(function (k) { return k.signed_at || k.kind !== "envelope" || k.day_on <= today; }).map(function (k) {
+      var env = k.kind === "envelope";
+      var name = env ? "سلامة مظروف " + k.subject + "، " + (G[k.grade] || k.grade) : k.kind === "duty_control" ? "مناوبة الكنترول" : "المناوبة الإدارية";
+      var ack = env ? "أشهد بأن المظروف سليم ولم يُفتح، وأعتمد ذلك بتوقيعي." : "اطّلعت على تكليفي بالمناوبة ومهامها وألتزم بها.";
+      var lines = env ? ["المظروف سليم الأختام.", "لم يُفتح قبل موعده ولم يُعبث به."] : T[k.kind];
+      return { key: "at:" + [k.day_id, k.kind, k.grade, k.subject_code].join(":"), cat: "s", sys: "الاختبارات الذكية", kind: env ? "إقرار سلامة المظروف" : "توقيع بالعلم بالمناوبة", title: name + " — " + day(k.day_on), url: "/smart-exams/signatures.html",
+        done: k.signed_at ? "تم التوقيع" : "",
+        async view() {
+          return { html: dl([["اليوم", day(k.day_on)]]) + sec(env ? "الإقرار" : "المهام", list(lines)) + (this.done ? oath(ack) : ""),
+            stamp: JSON.stringify([k.day_id, k.kind, k.grade, k.subject_code]), sig: true, checks: this.done ? [] : [ack], actions: [{ label: "وقّع واعتمد", run: function () { return rpc("ex_attest_sign", { p_day: k.day_id, p_kind: k.kind, p_grade: k.grade, p_subject: k.subject_code }); } }] };
+        } };
+    });
+  }
   async function assignments() {
     if (!me) return [];
     var A = (await soft(sb.from("assignments").select("*,assignment_versions(*)").eq("staff_id", me).eq("status", "issued"))) || [];
@@ -620,7 +642,7 @@ html{scroll-padding-top:96px}
   async function fetchAll() {
     failed = false;
     try {
-      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), meetings(), plc(), absences()]));
+      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), attests(), meetings(), plc(), absences()]));
       var sig = await soft(sb.rpc("core_my_signature"));
       mySig = sig && /^data:image\//.test(sig.image || "") ? sig.image : "";
       items = live.concat(await notices(live));
