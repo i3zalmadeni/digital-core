@@ -585,6 +585,16 @@ html{scroll-padding-top:96px}
     }));
     return toApprove.concat(out.filter(Boolean));
   }
+  async function lateMemos() {
+    return ((await soft(sb.rpc("ex_late_mine", {}))) || []).map(function (k) {
+      var x = k.snapshot || {}, ack = "أقرّ بصحة ما ورد في محضر تأخر الطالب «" + x.name + "» وأعتمده بتوقيعي.";
+      return { key: "lt:" + k.sign_id, cat: "s", sys: "الاختبارات الذكية", kind: "توقيع محضر تأخر", title: "محضر تأخر: " + x.name, url: "/smart-exams/signatures.html", done: k.status === "signed" ? "تم التوقيع على المحضر" : "",
+        async view() {
+          return { html: dl([["صفتك", k.label], ["الطالب", x.name], ["اللجنة", x.committee], ["التاريخ", day(x.day_on)], ["سبب التأخر", k.reason]]) + (this.done ? oath(ack) : ""),
+            stamp: JSON.stringify(x), sig: true, checks: this.done ? [] : [ack], actions: [{ label: "وقّع واعتمد", run: function () { return rpc("ex_late_sign", { p_sign: k.sign_id }); } }] };
+        } };
+    });
+  }
   async function absences() {
     return ((await soft(sb.rpc("ex_absence_mine", {}))) || []).filter(function (k) { return k.status === "signed" || !k.blocked; }).map(function (k) {
       var x = k.snapshot || {}, subj = (x.subjects || []).map(function (t) { return t.name + (t.teacher ? " (معلم المادة: " + t.teacher + ")" : ""); }).join("، ");
@@ -676,7 +686,7 @@ html{scroll-padding-top:96px}
   async function fetchAll() {
     failed = false;
     try {
-      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), attests(), meetings(), plc(), absences(), planApproval()]));
+      var live = [].concat.apply([], await Promise.all([assignments(), duties(), observers(), attests(), meetings(), plc(), absences(), lateMemos(), planApproval()]));
       var sig = await soft(sb.rpc("core_my_signature"));
       mySig = sig && /^data:image\//.test(sig.image || "") ? sig.image : "";
       items = live.concat(await notices(live));
